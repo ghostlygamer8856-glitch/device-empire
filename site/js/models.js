@@ -27,15 +27,18 @@ class Dev {
   }
   solder(name, pts, closed, x = {}) {
     const cur = new T.CatmullRomCurve3(pts.map(q => new T.Vector3(...q)), !!closed, 'catmullrom', .05), n = 26, path = cur.getSpacedPoints(closed ? n : n - 1).slice(0, n);
-    const len = cur.getLength(), m = this.e > 5 ? glow(this.E.glow, 1.5) : solderM, ge = new T.SphereGeometry(Math.max(.018, Math.min(.034, len / n * .42)), 8, 6); ge.scale(1.1, 1.1, .6);
-    return this._multi('solder', this.e > 5 ? name.replace('Solder', 'Fuse') : name, path.map(v => { const k = new T.Mesh(ge, m); k.position.copy(v); return k; }), {path, ...x});
+    const len = cur.getLength(), r = Math.max(.02, Math.min(.034, len / n * .42)), me = new T.Mesh(solderGeo(path, r, !!closed), this.e > 5 ? glow(this.E.glow, 1.5) : solderM); me.material.side = 2;
+    return this._multi('solder', this.e > 5 ? name.replace('Solder', 'Fuse') : name, [me], {path, r, closed: !!closed, ...x});
   }
   cable(name, a, b, col = '#d3392f', r = .028, x = {}) {
     // ribbons, flex and data cables are flat; mains and CPU power cables are bundles; the rest are single wires
     const flat = /ribbon|flex|display|drive|antenna/i.test(name) || /battery/i.test(name) && this.e > 2; if (flat) { if (col === '#d3392f' || col === '#c98a2b') col = this.e > 3 ? '#2a2723' : '#c98a2b'; r = -r; } else if (/power cable/i.test(name)) r = 1 + r * .55;
-    const m = flat ? flexMat(col) : mat(col, 0, .45), me = new T.Mesh(cableGeo(a, b, r), m), W = Math.abs(r > 1 ? (r - 1) * 2 : r); me.castShadow = true; const an = Math.atan2(b[1] - a[1], b[0] - a[0]) - PI / 2;
-    const plugs = [a, b].map(q => { const k = bag(); if (flat) { k.box(W * 5.6, .07, .035, dark, 0, 0, 0).box(W * 5.2, .05, .012, steel, 0, 0, .02); for (let i = 0; i < 6; i++) k.box(W * .4, .02, .01, gold, (i - 2.5) * W * .8, .042, 0); } else { k.box(.13, .1, .06, white, 0, 0, 0).box(.1, .03, .012, dark, 0, .02, .029); for (let i = 0; i < 3; i++) k.box(.018, .04, .014, gold, (i - 1) * .038, -.04, .028); } const o = k.build(); o.rotation.z = an; o3(o, q); return o; });
-    const p = this._multi('cable', name, [me, ...plugs], {a, b, r, m, ...x}); return p;
+    const W = Math.abs(r > 1 ? (r - 1) * 2 : r), P = x.port ? PORTS[x.port] : flat ? {w: W * 5.7, h: .07, n: 8, rows: 1} : /power/i.test(name) ? PORTS.pow : /battery/i.test(name) ? PORTS.jst : PORTS.wire, m = flat ? flexMat(col) : mat(col, 0, .45);
+    // plugs sit square on the board, with the cable coming out of the side that faces where it is going
+    const snap = (p, q, ax) => { const X = q[0] - p[0], Y = q[1] - p[1], h = ax ? ax === 'x' : Math.abs(X) > Math.abs(Y); return h ? (X >= 0 ? 0 : PI) : (Y >= 0 ? PI / 2 : -PI / 2); }, da = x.da == null ? snap(a, b, x.axa) : x.da, db = x.db == null ? snap(b, a, x.axb) : x.db, out = P.h / 2 + .06;
+    const me = new T.Mesh(cableGeo(a, b, r, .28, da, db, out), m); me.castShadow = true; const pm = x.pm || (flat ? mat('#3a3d44', 0, .5) : white), sm = x.sm || (flat ? mat('#d9d4c6', 0, .5) : mat('#e8e2d0', 0, .55)), at = (o, q, g, dz = 0) => { o.rotation.z = g - PI / 2; o3(o, [q[0], q[1], q[2] + dz]); return o; };
+    const plugs = [at(plugObj(P, pm), a, da), at(plugObj(P, pm), b, db)], sk = at(portObj(P, sm), b, db, -.012), sa = at(portObj(P, sm), a, da, -.012);
+    const p = this._multi('cable', name, [me, ...plugs, sk, sa], {a, b, r, m, da, db, out, ...x}); return p;
   }
   paint(mode, name, w, h, pos, front) {
     const nx = Math.max(4, Math.round(w / Math.max(w, h) * 9)), ny = Math.max(4, Math.round(h / Math.max(w, h) * 9)), cells = [];
@@ -64,7 +67,7 @@ function holoObj(c, s = .5, kind = 0) { const g = new T.Group(), m = mat(c, 0, .
 // Board, chip, battery, cables and small modules laid out along the long side of a rectangle.
 // o.k < 1 flattens everything for thin devices (heights shrink, layout stays)
 function guts(D, o) { D._g = 1; const k = o.k || 1; if (k < 1) { const P0 = D.part, M0 = D._multi, z = v => o.z + (v - o.z) * k; D.part = (n, ob, p, x) => Dev.prototype.part.call(D, n, squash(ob, k), [p[0], p[1], z(p[2])], x); for (const f of ['screws', 'solder', 'cable']) D[f] = (n, a, b, ...r) => f === 'cable' ? Dev.prototype.cable.call(D, n, [a[0], a[1], z(a[2])], [b[0], b[1], z(b[2])], ...r) : Dev.prototype[f].call(D, n, a.map(q => [q[0], q[1], z(q[2])]), b, ...r); guts_(D, o); for (const f of ['part', 'screws', 'solder', 'cable']) delete D[f]; } else guts_(D, o); D._g = 0; }
-function squash(o, k) { if (o instanceof Bag) o = o.build(); o.traverse(m => { if (m.isMesh) m.geometry.scale(1, 1, k); m.position.z *= k; }); return o; }
+function squash(o, k) { if (o instanceof Bag) o = o.build(); o.traverse(m => { if (m.isMesh) m.geometry.scale(1, 1, k); m.position.z *= k; if (m.userData.comps) m.userData.comps.k = k; }); return o; }
 function motor(r, e) { // coin motor, or a linear haptic engine from era 4
   const b = bag(); if (e < 4) { skin(b, {R: r, n: 30}, [[.01, -.045], [0, -.035], [0, .03], [.012, .045]], steel); b.cyl(r * .3, .004, dark, 0, 0, .046).box(r * .5, r * .9, .02, mat('#c98a2b', 0, .5), 0, -r * 1.05, -.03); for (const s of [-1, 1]) b.cyl(.01, r * .8, mat(s > 0 ? '#c8372c' : '#25457e', 0, .5), s * .025, -r * .9, -.01, 'y', 6); return b; }
   skin(b, {w: r * 2.4, h: r * 1.7, r: .03, k: 3}, [[.012, -.05], [0, -.038], [0, .038], [.012, .05]], mat('#c3c8ce', .95, .3)); b.plane(r * 1.6, r * .9, decal(['HAPTIC', 'X-AXIS 150 Hz'], '#4a4f56', 256, 128), 0, 0, .051); for (const s of [-1, 1]) b.rbox(r * .3, r * .5, .02, .03, steel, s * r * 1.3, 0, -.035, .004); return b; }
@@ -144,7 +147,16 @@ function book(D, w, h, d, kind, name) { // unfolds sideways, two screens
 const orb = (D, b, x, y, z, r = .1) => b.ball(r, glow(D.E.glow, 1.6), x, y, z);
 const veins = (D, w, h, d) => b => { const r = rng(D.seed); for (let i = 0; i < 6; i++) { const y = -h * .4 + i * h * .15, p = []; for (let j = 0; j < 5; j++) p.push([(j / 4 - .5) * w * .8, y + (r() - .5) * .4, d]); b.tube(p, .016, glow(D.E.glow, 1.5)); } };
 
+// Extra hand work added to every device: fill the circuit board before it goes in, and peel the film off the screen at the end.
+const COMPN = {ic: ['Memory chip', 'Power chip', 'Radio chip', 'Sound chip', 'Timer chip'], core: ['Light core'], can: ['Shield can'], con: ['Connector'], cap: ['Capacitor'], coil: ['Coil'], xtal: ['Crystal']};
+function handWork(D) {
+  let B_ = null; const i = D.steps.findIndex(s => s.t === 'place' && s.view !== 'front' && (B_ = null, s.p.obj.traverse(m => { if (!B_ && m.userData.comps && m.userData.comps.list.length > 3) B_ = m; }), B_));
+  if (i >= 0) { const p = D.steps[i].p, c = B_.userData.comps, cap = {ic: 4, core: 2, can: 2, con: 2, cap: 3, coil: 3, xtal: 1}, n = {}, pick = c.list.slice().sort((x, y) => y.a * y.c - x.a * x.c).filter(q => (n[q.kind] = (n[q.kind] || 0) + 1) <= cap[q.kind]).slice(0, 12), m = {}; pick.forEach(q => { const l = COMPN[q.kind]; q.n = l[(m[q.kind] = (m[q.kind] || 0) + 1) % l.length]; });
+    const solo = {p, g: B_, pick, list: c.list, w: c.w, h: c.h, k: (c.k || 1) * B_.scale.z}, st = (t, name) => ({t, name, p, solo}); D.steps.splice(i, 0, st('print', D.e > 6 ? 'Spread the bonding gel' : 'Spread the solder paste'), st('mount', 'Fill the circuit board'), st('reflow', D.e > 6 ? 'Set it with the beam' : 'Melt it with hot air'), st('probe', 'Test the board')); D.board = solo; }
+  const j = D.steps.findIndex(s => s.t === 'polish'); if (j >= 0) { const s = D.steps[j]; D.steps.splice(j + 1, 0, {t: 'peel', name: 'Peel off the film', p: s.p, w: s.w, h: s.h, pos: s.pos, view: s.view}); }
+}
+
 const D3 = mat('#33363d', .3, .5);
 
 function make(type, e, opt = {}) { trimCache(); // era palette is patched while building so custom colours reach every part
-  const keep = ERAS[e], nm = opt.nm || {}; ERAS[e] = {...keep, glow: opt.glow || keep.glow, pcb: opt.pcb || keep.pcb, chip: nm.chip || keep.chip, cell: nm.batt || keep.cell}; curWall = opt.wall || 0; let D; try { D = new Dev(type, e, opt); B[type](D); } finally { ERAS[e] = keep; curWall = 0; } D.box = new T.Box3(); D.parts.forEach(p => { if (!p.tool) { p.box = new T.Box3().setFromObject(p.obj); D.box.union(p.box); } }); D.size = D.box.getSize(new T.Vector3()); D.mid = D.box.getCenter(new T.Vector3()); if (D.extra.on) D.extra.userData.always = 1; return D; }
+  const keep = ERAS[e], nm = opt.nm || {}; ERAS[e] = {...keep, glow: opt.glow || keep.glow, pcb: opt.pcb || keep.pcb, chip: nm.chip || keep.chip, cell: nm.batt || keep.cell}; curWall = opt.wall || 0; let D; try { D = new Dev(type, e, opt); B[type](D); } finally { ERAS[e] = keep; curWall = 0; } handWork(D); D.box = new T.Box3(); D.parts.forEach(p => { if (!p.tool) { p.box = new T.Box3().setFromObject(p.obj); D.box.union(p.box); } }); D.size = D.box.getSize(new T.Vector3()); D.mid = D.box.getCenter(new T.Vector3()); if (D.extra.on) D.extra.userData.always = 1; return D; }

@@ -486,10 +486,12 @@ const TREE_ICONS = {
 
 const Tree = (() => {
   // ---- building the nodes
-  const LANES = [['Phones', 1], ['Parts', 3], ['Software', 2], ['Factory', 2], ['Business', 2], ['Lab and tools', 2], ['Other devices', 3]];
-  const CW = 122, W = 98, H = 94, CH = 118, COLS = 8, EW = COLS * CW + 40, LG = 36;
-  const laneY = []; let wh = 24; LANES.forEach(([, r]) => { laneY.push(wh); wh += r * CH + LG; });
-  const WW = EW * 8, WH = wh;
+  // Each section of the tree has its own lanes and its own width: the company tree, then one section per device you can make.
+  const CW = 122, W = 98, H = 94, CH = 118, LG = 36, GEO = {};
+  const geo = (k, L, cols, e0, e1) => { const y = []; let h = 24; L.forEach(([, r]) => { y.push(h); h += r * CH + LG; }); const ew = cols * CW + 40; GEO[k] = {k, L, y, EW: ew, E0: e0, E1: e1, WW: ew * (e1 - e0 + 1), WH: h}; };
+  geo('main', [['Phones', 1], ['Shared parts', 3], ['Software', 2], ['Factory', 2], ['Business', 2], ['Lab and tools', 2], ['New devices', 2]], 8, 1, 8);
+  DEVS.forEach(d => geo(d.k, [[DEV1[d.k] + ' parts', 2], ['Extras', 1], ['Know-how', 1]], 5, d.a, d.b));
+  let tab = 'main', LANES, laneY, EW, WW, WH, E0, E1; const useGeo = k => { const g = GEO[k]; tab = k; LANES = g.L; laneY = g.y; EW = g.EW; WW = g.WW; WH = g.WH; E0 = g.E0; E1 = g.E1; }; useGeo('main');
   const FAM = ['pc', 'console', 'laptop', 'tv', 'handheld', 'camera', 'music', 'tablet', 'watch', 'earbuds', 'speaker', 'headset', 'drone'];
   // the first model of a family opens its division and hangs off this family, or off the era's first phone when 0
   const ROOTS = {pc: 0, console: 'pc', laptop: 'console', tv: 'pc', handheld: 0, camera: 'handheld', music: 'handheld', tablet: 0, watch: 0, earbuds: 'watch', speaker: 'earbuds', headset: 0, drone: 'headset'};
@@ -503,7 +505,7 @@ const Tree = (() => {
   const TNICE = [5, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 75, 90, 105, 120, 150, 180, 210, 240, 300, 360, 420, 480, 600, 720, 900, 1080, 1200, 1500, 1800, 2100, 2400, 2700, 3600, 4500, 5400, 6300, 7200, 9000, 10800, 12600, 14400];
   const nodes = [], by = {}, edges = [], noCam = (e, c) => !(e === 1 && c === 'cam'); // era 1 phones have no camera
   function add(id, e, lane, row, col, n, d, req, w, o = {}) {
-    const f = Math.min(1, Math.max(0, Math.log(w / .4) / Math.log(7.5) * .95)), N = {id, n, d, e, b: lane, row, col, x: (e - 1) * EW + 20 + CW / 2 + col * CW, y: laneY[lane] + row * CH + CH / 2, req, rp: Math.max(1, nice(12 * Math.pow(8, e - 1) * w)), sec: nice(TMIN[e - 1] * Math.pow(TMAX[e - 1] / TMIN[e - 1], f), TNICE), fx: {}, ...o};
+    const f = Math.min(1, Math.max(0, Math.log(w / .4) / Math.log(7.5) * .95)), N = {id, n, d, e, tab, b: lane, ln: LANES[lane][0], row, col, x: (e - E0) * EW + 20 + CW / 2 + col * CW, y: laneY[lane] + row * CH + CH / 2, req, rp: Math.max(1, nice(12 * Math.pow(8, e - 1) * w)), sec: nice(TMIN[e - 1] * Math.pow(TMAX[e - 1] / TMIN[e - 1], f), TNICE), fx: {}, ...o};
     if (!N.ic) { const k = Object.keys(N.fx)[0], F = N.fx.feat; N.ic = F ? (TREE_ICONS[F[0]] ? F[0] : F[0] === 'stores' ? 'store' : F[0] === 'services' ? 'service' : 'hype') : k; }
     nodes.push(N); return by[id] = N;
   }
@@ -514,8 +516,8 @@ const Tree = (() => {
     lines(X.model).forEach(([id, d]) => {
       const M = MOD[id];
       if (M.k === 'phone') { const i = ph.length, prev = ph[i - 1]; ph.push(id); add(id, e, 0, 0, e === 1 ? i * 3 : i * 2, M.n, d, prev ? [prev] : e > 1 ? ['key' + (e - 1)] : [], [.4, 1.2, 1.6, 2.2][e === 1 && i ? 2 : i], {m: [id], ic: 'phone', ...(e === 1 && !i ? {rp: 4} : e === 8 && i === 3 ? {sec: TMAX[7]} : {})}); return; }
-      const i = FAM.indexOf(M.k), first = M.e === DEV[M.k].a, r = ROOTS[M.k], pv = M.k + (e - 1), dv = M.k + DEV[M.k].a;
-      add(id, e, 6, i % 3, 1 + Math.floor(i / 3), M.n, d, first ? [r ? r + e : root] : pv === dv ? [pv] : [pv, dv], first ? 1.7 : 1.1 + i % 4 * .2, {m: [id], ic: {tv: 'disp', camera: 'cam', music: 'audio', speaker: 'audio', handheld: 'console'}[M.k] || M.k, k: M.k, fx: first ? {feat: ['div:' + M.k]} : {}});
+      const i = FAM.indexOf(M.k), first = M.e === DEV[M.k].a; useGeo(first ? 'main' : M.k); const j = first ? FAM.filter(k => DEV[k].a === e).indexOf(M.k) : 0, r = ROOTS[M.k], pv = M.k + (e - 1), dv = M.k + DEV[M.k].a;
+      add(id, e, first ? 6 : 0, first ? j % 2 : 0, first ? 1 + (j >> 1) * 2 + j % 2 : 0, M.n, d, first ? [r ? r + e : root] : pv === dv ? [pv] : [pv, dv], first ? 1.7 : 1.1 + i % 4 * .2, {m: [id], ic: {tv: 'disp', camera: 'cam', music: 'audio', speaker: 'audio', handheld: 'console'}[M.k] || M.k, fam: M.k, fx: first ? {feat: ['div:' + M.k]} : {}}); useGeo('main');
     });
     const P = lines(X.parts), ids = (g, v) => g.filter(c => noCam(e, c)).map(c => partId(c, e, v));
     G1.forEach((g, i) => add('p' + e + '1' + i, e, 1, 0, G1C[i], ...P[i], [i ? 'p' + e + '1' + (i - 1) : root], [.5, .8, 1, 1.2][i], {p: ids(g, 1), ic: g[g.length > 2 || !noCam(e, g[0]) ? g.length > 2 && i === 0 ? 0 : g.length - 1 : 0] === 'shell' ? 'disp' : !noCam(e, g[0]) ? 'audio' : g[0]}));
@@ -529,17 +531,24 @@ const Tree = (() => {
     if (e < 8) { const [n, d] = X.key.split('|'); add('key' + e, e, 0, 0, 7, n, d, [ph[e === 1 ? 1 : 2], 'p' + e + '11', 'os' + e + '1', 'fac' + e + '2', 'biz' + e + '2', 'lab' + e + '2', KEYDEV[e] ? KEYDEV[e] + e : 'p' + e + '12'], 3, {rp: nice(60 * Math.pow(9, e - 1)), sec: TMAX[e - 1], next: e + 1, ic: 'key'}); }
   }
 
+  // ---- one section per device: its own parts, extras and know-how in every era it exists
+  DEVS.forEach(D => { useGeo(D.k); const k = D.k, v = SPECV[k], N1 = DEV1[k]; for (let e = D.a; e <= D.b; e++) {
+    const root = k === 'phone' ? (e === 1 ? [] : ['phone' + e]) : [k + e], u = uses(k, e), cs = Object.keys(u).sort((a, b) => u[b] - u[a]).slice(0, 4), nid = i => k + '_' + e + i;
+    cs.forEach((c, i) => { const p = part(partId(c, e, v)); add(nid('p' + i), e, 0, i >> 1, 1 + (i & 1) * 2, p.n, `Our own ${CATS[c].n.toLowerCase()} design, shaped to fit ${/^(PC|TV)/.test(D.n) ? D.n : D.n.toLowerCase()} and nothing else.`, i & 1 ? [nid('p' + (i - 1))] : root, [.7, 1.15, .85, 1.3][i], {p: [p.id], ic: {store: 'ram', shell: 'phone'}[c] || c, bolts: i & 1 ? 1 + (e >> 1) : 0}); });
+    [0, 1].forEach(j => { const x = EXTRA['x' + k + e + j]; add(nid('x' + j), e, 1, 0, 1 + j * 2, x.n, x.d + '.', j ? [nid('x0')] : root, [.6, 1][j], {ex: x.id, ic: EXE[x.f] ? EXE[x.f][1] : {store: 'ram', shell: 'phone'}[x.f] || x.f}); });
+    KNOW[e].forEach((n, j) => add(nid('k' + j), e, 2, 0, 1 + j * 2, N1 + ' ' + n, KNOWT[j], j ? [nid('k0')] : root, [.55, .95][j], {ic: j ? 'cost' : 'demand', fx: j ? {['cx:' + k]: 4} : {['dm:' + k]: 10}}));
+  } }); useGeo('main');
+
   // ---- elbow lines: try a few routes and keep the first one that touches no node
-  const hits = (p, a, b) => { for (let i = 1; i < p.length; i++) { const [x1, y1] = p[i - 1], [x2, y2] = p[i], l = Math.min(x1, x2), r = Math.max(x1, x2), t = Math.min(y1, y2), m = Math.max(y1, y2); for (const n of nodes) if (n !== a && n !== b && n.e >= a.e && n.e <= b.e && l < n.x + W / 2 + 2 && r > n.x - W / 2 - 2 && t < n.y + H / 2 + 2 && m > n.y - H / 2 - 2) return n; } return null; };
+  const hits = (p, a, b) => { for (let i = 1; i < p.length; i++) { const [x1, y1] = p[i - 1], [x2, y2] = p[i], l = Math.min(x1, x2), r = Math.max(x1, x2), t = Math.min(y1, y2), m = Math.max(y1, y2); for (const n of nodes) if (n.tab === a.tab && n !== a && n !== b && n.e >= a.e && n.e <= b.e && l < n.x + W / 2 + 2 && r > n.x - W / 2 - 2 && t < n.y + H / 2 + 2 && m > n.y - H / 2 - 2) return n; } return null; };
   function route(a, b) {
     const x1 = a.x + W / 2, x2 = b.x - W / 2, y1 = a.y, y2 = b.y, g1 = x1 + 12, g2 = x2 - 12, h = H / 2;
-    if (a.k && a.k === b.k) { const y = y1 + h + 5 + 4 * (a.col - 1); return [[a.x, y1 + h], [a.x, y], [b.x, y], [b.x, y2 + h]]; } // same family, next era: tray under the row
     if (a.x === b.x) return Math.abs(y2 - y1) <= CH ? [[a.x, y1 + h], [a.x, y2 - h]] : [[x1, y1], [g1, y1], [g1, y2], [x1, y2]];
     const s = Math.sign(y2 - y1) || 1, c = [[[x1, y1], [g1, y1], [g1, y2], [x2, y2]], [[x1, y1], [g2, y1], [g2, y2], [x2, y2]]];
     for (const y of [y1 + s * (h + 12), y1 - s * (h + 12), y2 - s * (h + 12), y2 + s * (h + 12)]) c.push([[x1, y1], [g1, y1], [g1, y], [g2, y], [g2, y2], [x2, y2]]);
     return c.find(p => !hits(p, a, b)) || c[2];
   }
-  nodes.forEach(b => b.req.forEach((r, i) => { const a = by[r]; if (!a || b.k && i) return; const p = route(a, b).filter((q, j, l) => !j || q[0] !== l[j - 1][0] || q[1] !== l[j - 1][1]), xs = p.map(q => q[0]), ys = p.map(q => q[1]); edges.push({a, b, p, l: Math.min(...xs), r: Math.max(...xs), t: Math.min(...ys), m: Math.max(...ys)}); }));
+  nodes.forEach(b => b.req.forEach((r, i) => { const a = by[r]; if (!a || a.tab !== b.tab || b.fam && i) return; const p = route(a, b).filter((q, j, l) => !j || q[0] !== l[j - 1][0] || q[1] !== l[j - 1][1]), xs = p.map(q => q[0]), ys = p.map(q => q[1]); edges.push({a, b, tab: a.tab, p, l: Math.min(...xs), r: Math.max(...xs), t: Math.min(...ys), m: Math.max(...ys)}); }));
 
   // ---- rules
   const QMAX = 5; let sums = {}, from = null, busy = false, badgeAt = 0, badgeV = false;
@@ -585,17 +594,18 @@ const Tree = (() => {
   function finishNow(id) { const l = inLab(id); if (!l) return false; const c = speedCost(left(l)); if (S.rare < c) return false; S.rare -= c; l.end = now(); tick(); return true; }
   function dirty() { sums = {}; badgeAt = 0; want(); }
   const badge = () => { const t = now(); if (Math.abs(t - badgeAt) > 700) { badgeAt = t; badgeV = S.labs.length < slots() && nodes.some(n => n.e <= S.era + 1 && available(n) && afford(n)); } return badgeV; };
-  const cheapest = () => { let b = null; for (const n of nodes) if (n.e <= S.era + 1 && available(n)) { const k = (afford(n) ? 0 : 1e30) + cost(n).rp; if (!b || k < b.k) b = {k, n}; } return b && b.n; };
+  const cheapest = () => { let b = null; for (const n of nodes) if (n.tab === tab && n.e <= S.era + 1 && available(n)) { const k = (afford(n) ? 0 : 1e30) + cost(n).rp; if (!b || k < b.k) b = {k, n}; } return b && b.n; };
 
   // ---- words for effects
   const pc = (a, b) => v => `${a}${v}%${b}`, one = t => () => t;
   const FXW = {speed: pc('Factory runs ', ' faster'), demand: pc('', ' more people want your devices'), price: pc('Buyers will pay ', ' more'), cost: pc('Parts cost ', ' less'), rp: pc('Researchers work ', ' faster'), hype: pc('Launches get ', ' more hype'), defect: pc('', ' fewer faulty units'), service: pc('Apps earn ', ' more'), hand: pc('Hand-built devices pay ', ' more'), bolts: pc('Find ', ' more bolts'), rush: pc('Labs finish research ', ' faster'), store: pc('Stores sell ', ' more'), offp: pc('Earn ', ' more while you are away'),
     offh: v => `Keep earning for ${v} more hours while you are away`, buffer: v => `Store ${v} more seconds of finished stock`, labs: v => `${v} more lab, so you can research more at once`, products: v => `${v} more product on sale at the same time`, lines: v => `${v} more factory line`, contracts: v => `${v} more contract at the same time`, magnet: one('Parts snap into place from further away'), driver: one('Screws turn faster and forgive more'), iron: one('Soldering forgives more wobble'), scope: one('Faults are easier to spot in repairs')};
   const FEAT = {ads: 'Opens ad campaigns', contracts: 'Opens big contracts', regions: 'Opens other countries', stores: 'Opens your own stores', services: 'Opens app and service income', auto: 'Opens the automatic line upgrader', keynote: 'Opens launch shows', trade: 'Opens trade-ins'};
+  const fxw = k => FXW[k] || (k.startsWith('dm:') ? pc('', ` more people want your ${DEV[k.slice(3)].n.toLowerCase().replace(/^pcs$/, 'PCs').replace(/^tvs$/, 'TVs')}`) : pc(`${DEV[k.slice(3)].n} cost `, ' less to make'));
   const words = n => [
-    ...(n.fx.feat || []).map(f => [n.ic, f.startsWith('div:') ? `Opens the ${DEV[f.slice(4)].n} division` : FEAT[f]]), ...(n.m || []).map(i => [n.ic, `New blueprint: ${MOD[i].n}${MOD[i].d ? ', a ' + MOD[i].d : ''}`]),
-    ...(n.p ? [[n.ic, 'New parts: ' + n.p.map(i => part(i).n).join(', ') + '. ' + MAKERS[part(n.p[0]).v].s]] : []), ...(n.os || []).map(i => ['os', `New operating system with room for ${OS_[i].slots} apps, quality ${OS_[i].soft} of 10`]), ...(n.app || []).map(i => ['app', `New app: ${APP_[i].n}`]),
-    ...Object.keys(n.fx).filter(k => k !== 'feat').map(k => [k, FXW[k](n.fx[k])]), ...(n.next ? [['key', `Moves the company to ${ERAS[n.next].n}, ${ERAS[n.next].y === '????' ? 'whenever that is' : ERAS[n.next].y}`]] : [])];
+    ...(n.fx.feat || []).map(f => [n.ic, f.startsWith('div:') ? `Opens the ${DEV[f.slice(4)].n} division and its own research section` : FEAT[f]]), ...(n.m || []).map(i => [n.ic, `New blueprint: ${MOD[i].n}${MOD[i].d ? ', a ' + MOD[i].d : ''}`]),
+    ...(n.p ? [[n.ic, 'New parts: ' + n.p.map(i => part(i).n).join(', ') + '. ' + MAKERS[part(n.p[0]).v].s]] : []), ...(n.ex ? [[n.ic, `New extra: ${exWord(EXTRA[n.ex])}. Fit it in the design studio.`]] : []), ...(n.os || []).map(i => ['os', `New operating system with room for ${OS_[i].slots} apps, quality ${OS_[i].soft} of 10`]), ...(n.app || []).map(i => ['app', `New app: ${APP_[i].n}`]),
+    ...Object.keys(n.fx).filter(k => k !== 'feat').map(k => [k.startsWith('dm:') ? 'demand' : k.startsWith('cx:') ? 'cost' : k, fxw(k)(n.fx[k])]), ...(n.next ? [['key', `Moves the company to ${ERAS[n.next].n}, ${ERAS[n.next].y === '????' ? 'whenever that is' : ERAS[n.next].y}`]] : [])];
 
   // ---- the map
   const V = {x: 0, y: 0, z: 1, set: false, era: 0}, TH = {}, P2 = {}, WRAP = {}, RUL = 34; let cv, c2, map, top_, card, vw = 1, vh = 1, sel = null, raf = 0, iv = 0, ro = null, sig = '', topK = '', cardK = '', cardH = 0, anim = null, pop = null, beforeAll = null;
@@ -638,20 +648,20 @@ const Tree = (() => {
     draw(); if (anim || pop && performance.now() - pop.t < 700) want();
   }
   function draw() {
-    const D = cv.width / vw, z = V.z, x0 = V.x, y0 = V.y, x1 = x0 + vw / z, y1 = y0 + vh / z, vis = Math.min(8, S.era + 1); c2.setTransform(D, 0, 0, D, 0, 0); c2.fillStyle = COL[Math.min(8, Math.max(1, S.era))].deep; c2.fillRect(0, 0, vw, vh);
+    const D = cv.width / vw, z = V.z, x0 = V.x, y0 = V.y, x1 = x0 + vw / z, y1 = y0 + vh / z, vis = Math.min(E1, S.era + 1); c2.setTransform(D, 0, 0, D, 0, 0); c2.fillStyle = COL[Math.min(8, Math.max(1, S.era))].deep; c2.fillRect(0, 0, vw, vh);
     c2.setTransform(D * z, 0, 0, D * z, -x0 * z * D, -y0 * z * D); c2.textBaseline = 'alphabetic';
-    for (let e = 1; e <= vis; e++) { const X = (e - 1) * EW; if (X > x1 || X + EW < x0) continue; c2.fillStyle = COL[e].bg; c2.fillRect(X, y0, EW + .5, y1 - y0); c2.fillStyle = 'rgba(255,255,255,.34)'; LANES.forEach(([, r], i) => { if (i % 2 === 0) c2.fillRect(X, laneY[i] - LG / 2, EW + .5, r * CH + LG); }); }
+    for (let e = E0; e <= vis; e++) { const X = (e - E0) * EW; if (X > x1 || X + EW < x0) continue; c2.fillStyle = COL[e].bg; c2.fillRect(X, y0, EW + .5, y1 - y0); c2.fillStyle = 'rgba(255,255,255,.34)'; LANES.forEach(([, r], i) => { if (i % 2 === 0) c2.fillRect(X, laneY[i] - LG / 2, EW + .5, r * CH + LG); }); }
     // lines, one path per look
-    const B = [[], [], []]; for (const g of edges) if (g.b.e <= vis && g.r >= x0 && g.l <= x1 && g.m >= y0 && g.t <= y1) B[has(g.b.id) ? 2 : has(g.a.id) ? 1 : 0].push(g);
+    const B = [[], [], []]; for (const g of edges) if (g.tab === tab && g.b.e <= vis && g.r >= x0 && g.l <= x1 && g.m >= y0 && g.t <= y1) B[has(g.b.id) ? 2 : has(g.a.id) ? 1 : 0].push(g);
     B.forEach((l, i) => { if (!l.length) return; c2.beginPath(); l.forEach(({p}) => { c2.moveTo(...p[0]); for (let j = 1; j < p.length - 1; j++) c2.arcTo(p[j][0], p[j][1], p[j + 1][0], p[j + 1][1], Math.min(9, Math.hypot(p[j][0] - p[j - 1][0], p[j][1] - p[j - 1][1]) / 2, Math.hypot(p[j][0] - p[j + 1][0], p[j][1] - p[j + 1][1]) / 2)); c2.lineTo(...p[p.length - 1]); }); c2.lineWidth = Math.max([2, 3, 4][i], [.7, 1, 1.4][i] / z); c2.strokeStyle = ['rgba(20,23,28,.2)', 'rgba(20,23,28,.75)', COL[Math.max(1, S.era)].done][i]; c2.stroke(); });
-    if (sel && by[sel] && by[sel].e <= vis) { c2.beginPath(); edges.forEach(g => { if (g.b.id !== sel) return; c2.moveTo(...g.p[0]); g.p.slice(1).forEach(q => c2.lineTo(...q)); }); c2.lineWidth = Math.max(4, 2 / z); c2.strokeStyle = '#14171c'; c2.lineJoin = 'round'; c2.stroke(); } // the chosen node shows its own roots
-    for (const n of nodes) if (n.e <= vis && n.x + 60 > x0 && n.x - 60 < x1 && n.y + 62 > y0 && n.y - 62 < y1) node(n);
+    if (sel && by[sel] && by[sel].tab === tab && by[sel].e <= vis) { c2.beginPath(); edges.forEach(g => { if (g.b.id !== sel) return; c2.moveTo(...g.p[0]); g.p.slice(1).forEach(q => c2.lineTo(...q)); }); c2.lineWidth = Math.max(4, 2 / z); c2.strokeStyle = '#14171c'; c2.lineJoin = 'round'; c2.stroke(); } // the chosen node shows its own roots
+    for (const n of nodes) if (n.tab === tab && n.e <= vis && n.x + 60 > x0 && n.x - 60 < x1 && n.y + 62 > y0 && n.y - 62 < y1) node(n);
     // screen space: fog, lane names, era ruler
     c2.setTransform(D, 0, 0, D, 0, 0); c2.textAlign = 'left';
-    for (let e = vis + 1; e <= 8; e++) { const l = ((e - 1) * EW - x0) * z, r = l + EW * z; if (l > vw || r < 0) continue; c2.fillStyle = COL[e].deep; c2.fillRect(l, 0, r - l + 1, vh); c2.save(); c2.beginPath(); c2.rect(l, 0, r - l, vh); c2.clip(); c2.fillStyle = 'rgba(255,255,255,.05)'; for (let i = 0; i < 9; i++) { c2.beginPath(); c2.arc(l + (r - l) * (i * .37 % 1), vh * (.12 + i * .29 % .9), (90 + i * 23) * Math.min(1, z * 2), 0, 7); c2.fill(); } const cx = (Math.max(l, 0) + Math.min(r, vw)) / 2; c2.textAlign = 'center'; if (r - l > 90) { glyph('lock', cx, vh * .4 - 34, 30, '#ffffff'); c2.fillStyle = '#ffffff'; c2.font = '700 24px ' + FONT; c2.fillText(ERAS[e].n, cx, vh * .4 + 10, r - l - 12); } c2.restore(); }
+    for (let e = vis + 1; e <= E1; e++) { const l = ((e - E0) * EW - x0) * z, r = l + EW * z; if (l > vw || r < 0) continue; c2.fillStyle = COL[e].deep; c2.fillRect(l, 0, r - l + 1, vh); c2.save(); c2.beginPath(); c2.rect(l, 0, r - l, vh); c2.clip(); c2.fillStyle = 'rgba(255,255,255,.05)'; for (let i = 0; i < 9; i++) { c2.beginPath(); c2.arc(l + (r - l) * (i * .37 % 1), vh * (.12 + i * .29 % .9), (90 + i * 23) * Math.min(1, z * 2), 0, 7); c2.fill(); } const cx = (Math.max(l, 0) + Math.min(r, vw)) / 2; c2.textAlign = 'center'; if (r - l > 90) { glyph('lock', cx, vh * .4 - 34, 30, '#ffffff'); c2.fillStyle = '#ffffff'; c2.font = '700 24px ' + FONT; c2.fillText(ERAS[e].n, cx, vh * .4 + 10, r - l - 12); } c2.restore(); }
     const leg = legend(); if (leg) { c2.fillStyle = '#14171c'; c2.fillRect(0, 0, LEG, vh); }
-    const lx = leg ? 0 : Math.max(6, -x0 * z + 6), rx = (vis * EW - x0) * z; c2.font = '700 13px ' + FONT; c2.textAlign = 'left'; LANES.forEach(([t], i) => { const y = (laneY[i] - LG / 2 - y0) * z, w = c2.measureText(t).width + 16; if (leg) { c2.fillStyle = '#ffffff'; c2.fillText(t, 8, (laneY[i] - LG / 2 + LANES[i][1] * CH / 2 + LG / 2 - y0) * z + 5); return; } if (z < .4 || y < 8 || y > vh || lx + w > rx) return; rr(lx, y - 1, w, 21, 7); c2.fillStyle = 'rgba(20,23,28,.8)'; c2.fill(); c2.fillStyle = '#ffffff'; c2.fillText(t, lx + 8, y + 14); });
-    for (let e = 1; e <= 8; e++) { const l = ((e - 1) * EW - x0) * z, r = l + EW * z; if (l > vw || r < 0) continue; c2.fillStyle = COL[e].deep; c2.fillRect(l, 0, r - l + 1, RUL); c2.fillStyle = COL[e].mat; c2.fillRect(l, RUL - 4, r - l + 1, 4); c2.save(); c2.beginPath(); c2.rect(l, 0, r - l - 4, RUL); c2.clip(); c2.fillStyle = '#ffffff'; c2.font = '700 16px ' + FONT; const X = Math.max(l, leg ? LEG : 0) + 10, w = c2.measureText(ERAS[e].n).width; if (l + 14 + w > r) { c2.font = '700 14px ' + FONT; c2.fillText(ERAS[e].y, X, 21); c2.restore(); continue; } c2.fillText(ERAS[e].n, X, 21); c2.font = '500 14px ' + FONT; c2.fillStyle = 'rgba(255,255,255,.85)'; c2.fillText(ERAS[e].y, X + w + 9, 21); c2.restore(); }
+    const lx = leg ? 0 : Math.max(6, -x0 * z + 6), rx = ((vis - E0 + 1) * EW - x0) * z; c2.font = '700 13px ' + FONT; c2.textAlign = 'left'; LANES.forEach(([t], i) => { const y = (laneY[i] - LG / 2 - y0) * z, w = c2.measureText(t).width + 16; if (leg) { c2.fillStyle = '#ffffff'; c2.fillText(t, 8, (laneY[i] - LG / 2 + LANES[i][1] * CH / 2 + LG / 2 - y0) * z + 5); return; } if (z < .4 || y < 8 || y > vh || lx + w > rx) return; rr(lx, y - 1, w, 21, 7); c2.fillStyle = 'rgba(20,23,28,.8)'; c2.fill(); c2.fillStyle = '#ffffff'; c2.fillText(t, lx + 8, y + 14); });
+    for (let e = E0; e <= E1; e++) { const l = ((e - E0) * EW - x0) * z, r = l + EW * z; if (l > vw || r < 0) continue; c2.fillStyle = COL[e].deep; c2.fillRect(l, 0, r - l + 1, RUL); c2.fillStyle = COL[e].mat; c2.fillRect(l, RUL - 4, r - l + 1, 4); c2.save(); c2.beginPath(); c2.rect(l, 0, r - l - 4, RUL); c2.clip(); c2.fillStyle = '#ffffff'; c2.font = '700 16px ' + FONT; const X = Math.max(l, leg ? LEG : 0) + 10, w = c2.measureText(ERAS[e].n).width; if (l + 14 + w > r) { c2.font = '700 14px ' + FONT; c2.fillText(ERAS[e].y, X, 21); c2.restore(); continue; } c2.fillText(ERAS[e].n, X, 21); c2.font = '500 14px ' + FONT; c2.fillStyle = 'rgba(255,255,255,.85)'; c2.fillText(ERAS[e].y, X + w + 9, 21); c2.restore(); }
   }
   // ---- moving around
   const LEG = 98, legend = () => V.z < .4 && V.z > .15;
@@ -659,11 +669,11 @@ const Tree = (() => {
   function clampV() { V.z = Math.max(zMin(), Math.min(1.6, V.z)); const z = V.z, w = vw / z, mx = 24 / z, ml = (legend() ? LEG + 8 : 24) / z, t = -(RUL + 4) / z, b = WH + padB() / z - vh / z; V.x = w > WW + 2 * mx ? (WW - w) / 2 : Math.max(-ml, Math.min(WW + mx - w, V.x)); V.y = b < t ? t : Math.max(t, Math.min(b, V.y)); }
   function to(x, y, z = V.z) { const o = [V.x, V.y, V.z]; V.x = x; V.y = y; V.z = z; clampV(); const b = [V.x, V.y, V.z]; if (!root_()) return; if (matchMedia('(prefers-reduced-motion:reduce)').matches) anim = null; else { [V.x, V.y, V.z] = o; anim = {t: performance.now(), d: 320, a: o, b}; } want(); }
   function focus(id, z) { const n = by[id]; if (!n) return; z = z || Math.max(V.z, .9); const free = vh - RUL - (cardH || 60); to(n.x - vw / z / 2, n.y - (RUL + free / 2) / z, z); }
-  const home_ = e => { const n = by[e === 1 ? 'phone1c' : 'phone' + e]; return [n.x - 78, -(RUL + 4)]; };
+  const home_ = e => { if (tab !== 'main') return [(Math.min(E1, Math.max(E0, e)) - E0) * EW - 4, -(RUL + 4)]; const n = by[e === 1 ? 'phone1c' : 'phone' + e]; return [n.x - 78, -(RUL + 4)]; };
   const zoomAt = (x, y, k) => { const z = Math.max(zMin(), Math.min(1.6, V.z * k)); V.x += x / V.z - x / z; V.y += y / V.z - y / z; V.z = z; clampV(); want(); };
-  function tapAt(x, y) { const wx = V.x + x / V.z, wy = V.y + y / V.z, s = Math.max(0, 22 / V.z - W / 2), e = Math.floor(wx / EW) + 1; if (y < RUL && e >= 1 && e <= 8) return e > S.era + 1 ? fog(e) : to(...home_(e), Math.max(.9, V.z)); if (e > S.era + 1) return fog(e); let b = null, bd = 1e9; for (const n of nodes) { const dx = Math.abs(n.x - wx), dy = Math.abs(n.y - wy); if (n.e <= S.era + 1 && dx < W / 2 + 4 + s && dy < H / 2 + 8 + s && dx + dy < bd) { bd = dx + dy; b = n; } } pick(b && b.id); }
-  const fog = e => { if (e <= 8) UI.toast(`Reach ${ERAS[e - 1].n} to see what is in here`); };
-  function pick(id, jump) { sel = id || null; if (id) { Snd.tick(); buzz(8); } paintCard(); if (id) { const n = by[id], sx = (n.x - V.x) * V.z, sy = (n.y - V.y) * V.z, m = 52 * V.z; if (jump || V.z < .62) focus(id); else if (sy + m > vh - cardH - 10 || sy - m < RUL || sx - m < 0 || sx + m > vw) focus(id, V.z); } want(); }
+  function tapAt(x, y) { const wx = V.x + x / V.z, wy = V.y + y / V.z, s = Math.max(0, 22 / V.z - W / 2), e = Math.floor(wx / EW) + E0; if (y < RUL && e >= E0 && e <= E1) return e > S.era + 1 ? fog(e) : to(...home_(e), Math.max(.9, V.z)); if (e > S.era + 1) return fog(e); let b = null, bd = 1e9; for (const n of nodes) { const dx = Math.abs(n.x - wx), dy = Math.abs(n.y - wy); if (n.tab === tab && n.e <= S.era + 1 && dx < W / 2 + 4 + s && dy < H / 2 + 8 + s && dx + dy < bd) { bd = dx + dy; b = n; } } pick(b && b.id); }
+  const fog = e => { if (e <= E1) UI.toast(`Reach ${ERAS[e - 1].n} to see what is in here`); };
+  function pick(id, jump) { if (id && by[id].tab !== tab) { go(by[id].tab); jump = 1; } sel = id || null; if (id) { Snd.tick(); buzz(8); } paintCard(); if (id) { const n = by[id], sx = (n.x - V.x) * V.z, sy = (n.y - V.y) * V.z, m = 52 * V.z; if (jump || V.z < .62) focus(id); else if (sy + m > vh - cardH - 10 || sy - m < RUL || sx - m < 0 || sx + m > vw) focus(id, V.z); } want(); }
   function hook() {
     const P = new Map(); let mv = 0, t0 = 0, vx = 0, vy = 0, lt = 0, multi = false; const at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (_) {} if (!P.size) { mv = 0; multi = false; t0 = e.timeStamp; vx = vy = 0; } else multi = true; P.set(e.pointerId, at(e)); lt = e.timeStamp; anim = null; });
@@ -704,7 +714,7 @@ const Tree = (() => {
       else if (!afford(n)) btn = `<button class="btn big no" data-a="trStart:${n.id}">You need ${lack}</button>`;
       else if (s === 'go' && free) btn = `<button class="btn big go" data-a="trStart:${n.id}">Start research</button>`;
       else btn = `<button class="btn big ${full ? 'no' : 'go'}" data-a="trStart:${n.id}">${full ? 'The queue is full' : 'Add to queue'}</button>`;
-      card.innerHTML = `<div class="tr-head"><span class="tr-pic" style="background:${ERAS[n.e].mat}">${ico(n.ic)}</span><div><small>${LANES[n.b][0]}, ${ERAS[n.e].n}</small><h3>${esc(n.n)}</h3></div><button data-a="trClose" aria-label="Close">${ico('x')}</button></div><p>${esc(n.d)}</p>
+      card.innerHTML = `<div class="tr-head"><span class="tr-pic" style="background:${ERAS[n.e].mat}">${ico(n.ic)}</span><div><small>${n.ln}, ${ERAS[n.e].n}</small><h3>${esc(n.n)}</h3></div><button data-a="trClose" aria-label="Close">${ico('x')}</button></div><p>${esc(n.d)}</p>
       <ul>${words(n).map(([i, t]) => `<li>${ico(i)}<span>${esc(t)}</span></li>`).join('')}</ul>
       ${s !== 'done' && need.length ? `<div class="tr-need"><small>Needs</small>${need.map(r => { const t = state(by[r]); return `<button data-a="trGo:${r}" class="${t === 'done' ? 'on' : ''}">${ico(t === 'done' ? 'check' : t === 'lab' || t === 'queue' ? 'clock' : 'lock')}${esc(by[r].n)}</button>`; }).join('')}</div>` : ''}
       <div class="tr-act">${s === 'done' || s === 'lab' ? '' : `<div class="tr-cost"><span class="${S.rp < c.rp && s !== 'queue' ? 'warn' : ''}">${ico('rp')}${fmt(c.rp)} research</span>${c.bolts ? `<span class="${S.rare < c.bolts && s !== 'queue' ? 'warn' : ''}">${ico('bolts')}${c.bolts} bolts</span>` : ''}<span>${ico('clock')}${dur(Math.ceil(time(n))).replace(/ 0[ms]$/, '')}</span></div>`}${btn}</div>`;
@@ -713,27 +723,31 @@ const Tree = (() => {
     }
     if (l) { const t = card.querySelector('[data-trt]'), b = card.querySelector('[data-trb]'); if (t) { t.textContent = dur(Math.ceil(left(l))) + ' left'; b.style.width = Math.min(100, (now() - l.st) / Math.max(1, l.end - l.st) * 100) + '%'; } }
   }
-  const sign = () => { let s = S.era + '|'; for (const n of nodes) if (n.e <= S.era + 1 && available(n)) s += n.id + (afford(n) ? 1 : 0); return s; };
-  function repaint() { if (!root_()) return; paintTop(); paintCard(); sig = sign(); if (V.era !== S.era) { const up = S.era > V.era; V.era = S.era; if (up) { sel = null; paintCard(); to(...home_(S.era), 1); } } want(); }
+  const open = () => ['main', ...DEVS.filter(d => d.k === 'phone' || S.res[d.k + d.a]).map(d => d.k)], ready = k => S.labs.length < slots() && nodes.some(n => n.tab === k && n.e <= S.era + 1 && available(n) && afford(n));
+  const sign = () => { let s = S.era + '|' + open().length + '|'; for (const n of nodes) if (n.e <= S.era + 1 && available(n)) s += n.id + (afford(n) ? 1 : 0); return s; };
+  // the row of sections. A new one appears for every kind of device you learn to make
+  function paintTabs() { const b = document.querySelector('.tr-tabs'); if (!b) return; const h = open().map(k => `<button data-a="trTab:${k}" aria-pressed="${k === tab}">${ico(k === 'main' ? 'key' : {tv: 'disp', camera: 'cam', music: 'audio', speaker: 'audio', handheld: 'console'}[k] || k)}${k === 'main' ? 'Company' : DEV1[k] + ' parts'}${k !== tab && ready(k) ? '<i></i>' : ''}</button>`).join(''); if (b._h !== h) { const x = b.scrollLeft; b.innerHTML = b._h = h; b._h = h; b.scrollLeft = x; } }
+  const VS = {}; function go(k) { if (!GEO[k] || k === tab) return; VS[tab] = [V.x, V.y, V.z]; useGeo(k); sel = null; anim = null; beforeAll = null; if (VS[k]) [V.x, V.y, V.z] = VS[k]; else { V.z = 1; [V.x, V.y] = home_(S.era); } clampV(); if (root_()) { paintCard(); paintTabs(); const a = document.querySelector('.tr-tabs [aria-pressed=true]'); if (a) a.scrollIntoView({inline: 'center', block: 'nearest'}); want(); } }
+  function repaint() { if (!root_()) return; if (!open().includes(tab)) go('main'); paintTop(); paintTabs(); paintCard(); sig = sign(); if (V.era !== S.era) { const up = S.era > V.era; V.era = S.era; if (up) { sel = null; paintCard(); to(...home_(S.era), 1); } } want(); }
   let beat = 0;
-  function loop() { if (!root_()) return unmount(); tick(); if (!root_()) return; paintTop(); paintCard(); if (S.labs.length) want(); if (++beat % 4 === 0) { const s = sign(); if (s !== sig) { sig = s; want(); } } }
+  function loop() { if (!root_()) return unmount(); tick(); if (!root_()) return; paintTop(); paintCard(); if (S.labs.length) want(); if (++beat % 4 === 0) { const s = sign(); if (s !== sig) { sig = s; paintTabs(); want(); } } }
 
-  const html = () => `<div class="tr"><div class="tr-top"></div><div class="tr-map"><canvas aria-label="Research tree. Drag to move, pinch to zoom, tap a node to open it."></canvas><div class="tr-go"><button data-a="trEra">${ico('eye')}This era</button><button data-a="trCheap">${ico('rp')}Cheapest</button><button data-a="trAll">${ico('regions')}Overview</button></div><div class="tr-card" hidden></div></div></div>`;
+  const html = () => `<div class="tr"><div class="tr-top"></div><div class="tr-tabs"></div><div class="tr-map"><canvas aria-label="Research tree. Drag to move, pinch to zoom, tap a node to open it."></canvas><div class="tr-go"><button data-a="trEra">${ico('eye')}This era</button><button data-a="trCheap">${ico('rp')}Cheapest</button><button data-a="trAll">${ico('regions')}Overview</button></div><div class="tr-card" hidden></div></div></div>`;
   function mount() {
-    unmount(); const r = document.querySelector('.tr'); if (!r) return; map = r.querySelector('.tr-map'); top_ = r.querySelector('.tr-top'); card = r.querySelector('.tr-card'); cv = r.querySelector('canvas'); c2 = cv.getContext('2d'); c2.font = '600 14px ' + FONT; topK = cardK = ''; cardH = 0; if (sel && !by[sel]) sel = null; tick();
-    paintTop(); const b = map.getBoundingClientRect(); vw = b.width || 360; vh = b.height || 400; if (!V.set || S.era < V.era) { V.set = true; V.era = S.era; V.z = 1; [V.x, V.y] = home_(S.era); sel = null; } paintCard(); sig = sign(); hook(); size(); if (V.era !== S.era) repaint();
+    unmount(); const r = document.querySelector('.tr'); if (!r) return; map = r.querySelector('.tr-map'); top_ = r.querySelector('.tr-top'); card = r.querySelector('.tr-card'); cv = r.querySelector('canvas'); c2 = cv.getContext('2d'); c2.font = '600 14px ' + FONT; topK = cardK = ''; cardH = 0; if (sel && !by[sel]) sel = null; tick(); if (!open().includes(tab)) { useGeo('main'); V.set = false; sel = null; }
+    paintTop(); paintTabs(); const b = map.getBoundingClientRect(); vw = b.width || 360; vh = b.height || 400; if (!V.set || S.era < V.era) { V.set = true; V.era = S.era; V.z = 1; [V.x, V.y] = home_(S.era); sel = null; } paintCard(); sig = sign(); hook(); size(); if (V.era !== S.era) repaint();
     if (window.ResizeObserver) { ro = new ResizeObserver(size); ro.observe(map); } else addEventListener('resize', size); iv = setInterval(loop, 250);
     if (document.fonts && document.fonts.load) document.fonts.load('600 14px "Saira Semi Condensed"').then(() => { for (const k in WRAP) delete WRAP[k]; want(); }, () => {});
   }
   function unmount() { clearInterval(iv); iv = 0; if (raf) cancelAnimationFrame(raf); raf = 0; anim = null; if (ro) ro.disconnect(); ro = null; removeEventListener('resize', size); cv = null; }
   const jump = n => pick(n && n.id || n, 1); // from other screens, after the tab is open
-  return {jump, nodes, by, edges, hits, V, W, H, slots, has, sum, flag, dirty, available, queueable, afford, cost, time, start, cancel, tick, speedCost, finishNow, cheapest, badge, words, html, mount, unmount, repaint, pick, focus, state, get sel() { return sel; },
-    era() { sel = null; paintCard(); to(...home_(S.era), 1); }, all() { if (V.z > .4) { beforeAll = [V.x, V.y, V.z]; const z = (vh - RUL - 74) / WH; sel = null; paintCard(); to((S.era - 1) * EW - LEG / z, -(RUL + 4) / z, z); } else if (beforeAll) { to(...beforeAll); beforeAll = null; } else to(...home_(S.era), 1); }};
+  return {jump, go, open, get tab() { return tab; }, nodes, by, edges, hits, V, W, H, slots, has, sum, flag, dirty, available, queueable, afford, cost, time, start, cancel, tick, speedCost, finishNow, cheapest, badge, words, html, mount, unmount, repaint, pick, focus, state, get sel() { return sel; },
+    era() { sel = null; paintCard(); to(...home_(S.era), 1); }, all() { if (V.z > .4) { beforeAll = [V.x, V.y, V.z]; const z = (vh - RUL - 74) / WH; sel = null; paintCard(); to((Math.min(E1, S.era) - E0) * EW - LEG / z, -(RUL + 4) / z, z); } else if (beforeAll) { to(...beforeAll); beforeAll = null; } else to(...home_(S.era), 1); }};
 })();
 
 // Button handlers. The game merges these into A.
 const TreeA = {
-  trGo: id => Tree.pick(id, 1), trClose: () => Tree.pick(null), trEra: () => Tree.era(), trAll: () => Tree.all(),
+  trTab: k => { Tree.go(k); Snd.tick(); }, trGo: id => Tree.pick(id, 1), trClose: () => Tree.pick(null), trEra: () => Tree.era(), trAll: () => Tree.all(),
   trCheap() { const n = Tree.cheapest(); if (n) Tree.pick(n.id, 1); else UI.toast(S.labs.length || S.rq.length ? 'Everything you can reach is already on its way' : 'Nothing left to research here'); },
   trMiss(id) { const n = Tree.by[id], r = n.req.find(i => !Tree.has(i) && !Tree.queueable(Tree.by[i]) || Tree.queueable(Tree.by[i])); Tree.pick(r || 'key' + (n.e - 1), 1); },
   trStart(id) { const r = Tree.start(id); if (!r) { Snd.bad(); const n = Tree.by[id]; UI.toast(Tree.afford(n) ? 'The queue is full' : S.rp < Tree.cost(n).rp ? 'Not enough research points yet' : 'Not enough bolts. Orders and repairs give you some.'); } else { r === 'lab' ? Snd.good(1) : Snd.tick(); buzz(12); } Tree.repaint(); },

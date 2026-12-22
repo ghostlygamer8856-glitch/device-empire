@@ -57,7 +57,7 @@ const CATS = {
 // p power, c share of price, d power draw and heat, r research cost, rare = rare parts
 const MAKERS = [{n:'Pico',p:4,c:.02,d:3,r:0,rare:0,s:'Cheap and cool'},{n:'Norma',p:6.5,c:.045,d:5,r:.25,rare:0,s:'Solid all-rounder'},{n:'Apex',p:10,c:.09,d:9,r:.8,rare:0,s:'Fastest, but hot and hungry'},{n:'Oddly',p:8.5,c:.06,d:2.5,r:.6,rare:3,s:'Weirdly efficient'}];
 const partId = (c, e, v) => c + e + v;
-const part = id => { const m = /^([a-z]+)(\d)(\d)$/.exec(id), c = m[1], e = +m[2], v = +m[3]; return {id, c, e, v, n: MAKERS[v].n + ' ' + CATS[c].t[e - 1], ...{p: MAKERS[v].p, k: MAKERS[v].c, d: MAKERS[v].d}}; };
+var part = id => { const m = /^([a-z]+)(\d)(\d+)$/.exec(id), c = m[1], e = +m[2], v = +m[3]; return {id, c, e, v, n: MAKERS[v].n + ' ' + CATS[c].t[e - 1], ...{p: MAKERS[v].p, k: MAKERS[v].c, d: MAKERS[v].d}}; };
 // slots each device uses, with how much buyers care about each stat
 const USES = {
  phone:{chip:2,ram:1,store:1,disp:2,batt:2,cam:2,audio:1,shell:1}, pc:{chip:3,gpu:3,ram:2,store:1,batt:1,cool:2,shell:1}, console:{chip:2,gpu:3,ram:1,store:1,batt:1,cool:2,shell:1},

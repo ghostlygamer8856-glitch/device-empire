@@ -2,7 +2,7 @@
 const HQ = {
   yaw: -.7, pitch: .72, sel: null, place: null,
   init() { this.s = new T.Scene(); this.s.environment = Bench.env; this.g = new T.Group(); this.s.add(this.g); const L = this.L = new T.DirectionalLight('#fff4e4', 1.2); L.position.set(-5, 9, 7); L.castShadow = true; L.shadow.mapSize.set(1024, 1024); Object.assign(L.shadow.camera, {left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 34}); L.shadow.bias = -.002; L.shadow.normalBias = .03; this.s.add(L, new T.HemisphereLight('#fff', '#667', .35)); this.w = new T.PerspectiveCamera(30, 1, .1, 120); },
-  show(top, bottom) { if (!this.s) this.init(); Bench.mode = 'hq'; Bench.rect = {top, bottom}; this.build(); },
+  show(top, bottom) { if (!this.s) this.init(); Bench.mode = 'hq'; Bench.rect = {top, bottom}; Bench.camReset(); Bench.ratio(); this.build(); },
   build() {
     this.g.traverse(o => o.geometry && o.geometry.dispose()); this.g.clear(); const O = hqTier(), n = O.g, t = S.hq.t, fl = FLOORS[S.hq.fl] || O.f, wl = WALLC[S.hq.wl] || O.w, h = 1.9, b = bag(), H = n / 2; this.n = n;
     b.box(n + .3, .3, n + .3, mat('#3a3f46', 0, .8), 0, -.17, 0); const f1 = mat(fl, 0, t > 4 ? .3 : .7), f2 = mat('#' + new T.Color(fl).multiplyScalar(.9).getHexString(), 0, .7); for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) b.box(.98, .04, .98, (i + j) % 2 ? f1 : f2, i - H + .5, 0, j - H + .5);
@@ -12,9 +12,7 @@ const HQ = {
     this.g.add(b.build()); this.items = S.hq.it.map(it => { const o = this.model(it.k); o.position.set(it.x - H + .5, .02, it.y - H + .5); o.rotation.y = it.r * PI / 2; o.traverse(m => m.userData.it = it); this.g.add(o); return o; });
     const cu = this.cur = new T.Mesh(new T.BoxGeometry(1, .06, 1), new T.MeshBasicMaterial({color: '#ffd21f', transparent: true, opacity: .55})); cu.visible = false; this.g.add(cu);
     this.fk = new T.Mesh(new T.PlaneGeometry(n, n).rotateX(-PI / 2), new T.MeshBasicMaterial({visible: false})); this.g.add(this.fk);
-    const c = Math.min(16, 1 + sf('res') + sf('asm') + sf('sale') + sf('des') + sf('fix')); this.men = []; for (let i = 0; i < c; i++) { const m = this.man(i); m.position.set((Math.random() - .5) * n * .8, .02, (Math.random() - .5) * n * .8); m.go = null; this.g.add(m); this.men.push(m); }
   },
-  man(i) { const sk = ['#f0c8a0', '#8d5a3a', '#d9a27a', '#5f3b28', '#f5d6bd'][i % 5], sh = ['#e2402f', '#2456d6', '#3f9a53', '#f2cf2e', '#7a45c9', '#1596a8'][i % 6], b = bag(); b.add(new T.CapsuleGeometry(.13, .2, 5, 12), mat(sh, 0, .7), 0, .38, 0).ball(.13, mat(sk, 0, .6), 0, .7, 0).add(new T.SphereGeometry(.14, 14, 8, 0, 7, 0, 1.5), mat(['#2a1a12', '#111', '#c9963a', '#7a2f18'][i % 4], 0, .8), 0, .72, -.01); for (const s of [-1, 1]) b.cyl(.05, .2, mat('#2b3140', 0, .8), s * .07, .1, 0, 'y', 10).cyl(.035, .26, mat(sh, 0, .7), s * .17, .4, .03, 'y', 8).ball(.014, dark, s * .045, .72, .125, 8); return b.build(); },
   model(k) {
     const b = bag(), wd = mat('#a8794c', 0, .6), G = (c, i = 1.5) => glow(c, i), y = 'y'; let g;
     const M = {
@@ -61,10 +59,9 @@ const HQ = {
   free() { const n = hqTier().g; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!S.hq.it.some(i => i.x === x && i.y === y)) return [x, y]; return null; },
   frame(dt) {
     const B_ = Bench, c = B_.cam, n = this.n, t = B_.t; this.g.rotation.set(this.pitch, 0, 0); this.g.rotation.order = 'XYZ'; this.g.rotation.y = this.yaw;
-    const h = B_.H - B_.rect.top - B_.rect.bottom, ppu = Math.min(B_.W * .94 / (n * 1.36), h * .94 / (n * 1.12 + 1)); c.position.set(0, .4, B_.H / (2 * ppu * Math.tan(PI / 12)) / clamp(B_.zoom, .6, 3)); c.updateMatrixWorld(); this.g.position.y = 0;
+    const h = B_.H - B_.rect.top - B_.rect.bottom, ppu = Math.min(B_.W * .94 / (n * 1.5), h * .94 / (n * 1.12 + 1)); c.position.set(0, .4, B_.H / (2 * ppu * Math.tan(PI / 12)) / clamp(B_.zoom, .6, 3)); c.updateMatrixWorld(); this.g.position.y = 0;
     this.items.forEach((o, i) => { const u = o.userData, k = S.hq.it[i]; if (u.mv) u.mv.forEach((m, j) => m.position.x = ((t * .3 + j / 3) % 1) - .5); if (u.rot) u.rot.rotation.y = t * 1.2; if (u.sw) u.sw.rotation.y = Math.sin(t * 1.4 + i) * 1.1; if (u.fish) u.fish.forEach((f, j) => { const a = t * (.5 + j * .2) + j * 2; f.position.set(Math.sin(a) * .3, .55 + j * .1, Math.cos(a) * .08); f.rotation.y = Math.cos(a) > 0 ? 0 : PI; }); if (u.bob) o.position.y = .02 + Math.abs(Math.sin(t * 2)) * .03; });
     this.cur.visible = !!this.sel; if (this.sel) this.cur.position.set(this.sel.x - n / 2 + .5, .03, this.sel.y - n / 2 + .5);
-    this.men.forEach((m, i) => { if (!m.go) { if (Math.random() < dt * .4) for (let k = 0; k < 6; k++) { const x = Math.random() * n | 0, y = Math.random() * n | 0; if (!S.hq.it.some(q => q.x === x && q.y === y && q.k !== 'rug')) { m.go = V3(x - n / 2 + .5, .02, y - n / 2 + .5); break; } } return; } const d = m.go.clone().sub(m.position); d.y = 0; const l = d.length(); if (l < .06) { m.go = null; m.position.y = .02; return; } m.position.addScaledVector(d, dt * .9 / l); m.rotation.y = Math.atan2(d.x, d.z); m.position.y = .02 + Math.abs(Math.sin(t * 9 + i)) * .05; });
     this.s.background = B_.scene.background; const r = B_.r; r.setScissorTest(false); r.setViewport(0, 0, B_.W, B_.H); r.render(this.s, c);
   }
 };
