@@ -8,8 +8,8 @@ const TOUR = [
   {tab: 'research', t: 'Pick a project', d: 'Tap a bright circle, then Start. It takes real time and keeps going while you are away.', ok: () => S.labs.length || Object.keys(S.res).length, low: 1},
   {tab: 'bench', s: '[data-a="newline"]', t: 'Your first big goal', d: 'Save up for a factory line. After that, phones make themselves.', ok: () => S.lines.length},
   {s: '#nav [data-a="tab:prod"]', t: 'Company', d: 'Change prices, upgrade the factory and hire people here.', go: 'prod'},
-  {s: '#nav [data-a="tab:world"]', t: 'World', d: 'See how you rank against other phone brands, and read Yapper.', go: 'world'},
-  {s: '#nav [data-a="tab:empire"]', t: 'Empire', d: 'Claim goals here for cash, and level up as CEO. A red dot means something is waiting for you.', go: 'empire'}
+  {s: '#nav [data-a="tab:yap"]', t: 'Yapper', d: 'The app everybody is on. Read what people say, answer messages and get followers.', go: 'yap'},
+  {s: '#nav [data-a="tab:apps"]', t: 'Apps', d: 'Everything else is in here: goals, rivals, your HQ and more. New apps show up as you grow. A red number means something is waiting.', go: 'apps'}
 ];
 const HOWTO = {
   place: ['Placing a part', 'Put your finger on the part at the bottom and drag it onto the glowing shape. Let go when the shape turns green. If it is the wrong way round, tap the part to turn it.'],
@@ -24,7 +24,9 @@ const HELP = [
   ['research', 'Research', 'Spend RP on new parts, devices and upgrades. Each project takes real time. The key project at the end of an era opens the next one.'],
   ['fix', 'Repairs', 'Customers bring broken devices from Y2K on. Run tests, compare the results, then pick what is wrong. A right first guess and careful work pay a bigger tip. Old wrecks can be restored and kept for income.'],
   ['app', 'App Store', 'From Smartphone Dawn on you can open a store. Make apps in the studio, match the topic to the kind of app, and use your notebook to improve. At the review desk, let good apps in and turn bad ones away.'],
-  ['world', 'Rivals', 'Other brands launch phones too, and you share the same buyers. Your rank and star rating are under World. Challenge a brand near your rank to a head to head.'],
+  ['world', 'Rivals', 'Other brands launch phones too, and you share the same buyers. Your rank and star rating are in the Rivals app. Challenge a brand near your rank to a head to head.'],
+  ['yap', 'Yapper', 'Your followers bring buyers. Answer messages in your inbox, ask fans what they want, go live, or pay a creator to review your newest device. Build what fans voted for and it sells much better.'],
+  ['money', 'Money', 'The Money app shows where every dollar comes from and goes. Parts are your biggest cost. Wages and rent grow with your company. Devices sell best when they are new.'],
   ['hq', 'HQ', 'Furniture gives small bonuses. A bigger building gives a big one.'],
   ['empire', 'Rebirth', 'From era 3 you can start over with permanent bonuses and tokens. You go through the early eras much faster the next time.']
 ];
@@ -52,7 +54,7 @@ const GuideUI = {
   sc_: 0, fg: 0, busy() { return this.fg > 0 || performance.now() - this.sc_ < 420; },
   // a redraw nobody asked for waits until the page is still, so it never fights your finger
   soft() { if (this.busy()) { this.sf = 1; return; } this.sf = 0; this.render(); },
-  helpBtn() { const k = this.tab === 'prod' ? {sell: 'sell', fac: 'fac', fix: 'fix', app: 'app'}[this.sub.prod] || 'sell' : this.tab; return HELP.some(h => h[0] === k) ? `<button class="hlp" data-a="help:${k}">How does this work?</button>` : ''; }
+  helpBtn() { const k = this.tab === 'prod' ? {fac: 'fac', fix: 'fix', app: 'app', bank: 'money'}[this.sub.prod] || 'sell' : this.tab === 'empire' && this.sub.empire !== 'rebirth' ? '' : this.tab; return HELP.some(h => h[0] === k) ? `<button class="hlp" data-a="help:${k}">How does this work?</button>` : ''; }
 };
 const GuideA = {
   tournext() { Snd.tick(); Coach.next(); }, tourend() { Coach.end(); }, howok() { Coach.how = 0; Coach.hide(); }, tour() { UI.close(); if (UI.ui !== 'home') return UI.toast('Finish this device first'); S.tips = {}; UI.home('bench'); Coach.start(3, 1); },
@@ -60,7 +62,7 @@ const GuideA = {
   help(k) { const l = HELP.slice().sort((a, b) => (b[0] === k) - (a[0] === k)); UI.modal(`<h2>How to play</h2>${l.map(h => `<details class="hp" ${h[0] === k ? 'open' : ''}><summary>${h[1]}</summary><p>${h[2]}</p></details>`).join('')}<button class="btn big" data-a="tour">Show me around</button><button class="btn go big" data-a="close">Got it</button>`); },
   // try every part you own in every slot and keep what scores best without breaking the bank
   best() {
-    const M = MOD[DR.id], rich = S.st.b ? S.cash : 1e99, val = () => { const j = judge(M.k, M.e, DR.parts, .9, DR.os, DR.apps, DR.ex), c = basePrice(M) * j.cost; return j.score - (c > rich ? 100 + c / rich : 0) - j.cost * 6; }; let top = val();
+    const M = MOD[DR.id], rich = S.st.b ? S.cash : 1e99, val = () => { const j = judge(M.k, M.e, DR.parts, .9, DR.os, DR.apps, DR.ex), c = basePrice(M) * j.cost; return j.score - (c > rich ? 100 + c / rich : 0) - j.cost * 3.5; }; let top = val();
     for (let n = 0; n < 2; n++) for (const c of Object.keys(DR.parts)) { let keep = DR.parts[c]; for (let e = M.e; e >= Math.max(1, M.e - 2); e--) for (let v = 0; v <= 6; v++) { const id = partId(c, e, v); try { if (!part(id) || c === 'cam' && e === 1 || !hasPart(id)) continue; } catch (x) { continue; } DR.parts[c] = id; const s = val(); if (s > top + .01) { top = s; keep = id; } } DR.parts[c] = keep; }
     if (DR.os) { const l = OSES.filter(o => hasOS(o.id) && o.e <= M.e && o.e >= M.e - 1).sort((a, b) => b.soft - 4 * (M.e - b.e) - a.soft + 4 * (M.e - a.e)); if (l[0]) DR.os = l[0].id; DR.apps = APPS.filter(a => hasApp(a.id) && a.e <= M.e && a.e >= M.e - 1).sort((a, b) => b.e - a.e || b.soft - a.soft).slice(0, osSlots(DR.os)).map(a => a.id); }
     const ex = exOf(M.k, M.e).filter(x => hasEx(x.id)); for (const x of ex) if (DR.ex.length < exSlots() && !DR.ex.includes(x.id)) DR.ex.push(x.id); Snd.good(3); UI.toast('Best parts picked'); UI.redraw(); UI.render();

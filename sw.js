@@ -1,5 +1,5 @@
 // Offline play. The network always comes first, so updates show up right away; the saved copy is only used without a connection.
-const C = 'device-empire', FILES = ['./', 'style.css', 'tree.css', 'app.webmanifest', 'icons/192.png', 'lib/three.min.js', ...['data', 'extras', 'kit', 'models', 'dev_phones', 'dev_big', 'dev_small', 'brands', 'econ', 'tree', 'caps', 'bench', 'hq', 'show', 'more', 'rivals', 'yapper', 'fix', 'store', 'guide', 'saves', 'lab', 'game'].map(f => 'js/' + f + '.js')];
+const C = 'device-empire', FILES = ['./', 'style.css', 'tree.css', 'app.webmanifest', 'icons/192.png', 'lib/three.min.js', ...['data', 'extras', 'kit', 'models', 'dev_phones', 'dev_big', 'dev_small', 'brands', 'econ', 'tree', 'caps', 'bench', 'hq', 'show', 'more', 'rivals', 'yapper', 'people', 'social', 'apps', 'fix', 'store', 'guide', 'saves', 'lab', 'game'].map(f => 'js/' + f + '.js')];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {

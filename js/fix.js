@@ -15,7 +15,7 @@ const FAULTS = {
 const FIXWHO = ['Mrs. Pepper', 'Otto', 'a tired nurse', 'Bibi', 'the baker next door', 'Coach Lund', 'a very small wizard', 'Grandpa Jo', 'Nadia', 'a bus driver', 'Theo, age 9', 'the mayor', 'Captain Ruiz', 'Lina', 'a street magician', 'Mr. Okafor', 'a wedding DJ', 'Sister Agnes', 'Pim', 'a lighthouse keeper', 'Dr. Voss', 'Yuki', 'a birdwatcher', 'Femi', 'the school principal', 'a retired spy'];
 const FIXQ = [{n: 'Used part', d: 'Cheap, but it may break again', c: .05, s: -.5, t: 1}, {n: 'Standard part', d: 'Does the job', c: .15, s: 0, t: 1}, {n: 'Premium part', d: 'Bigger tip and happier customers', c: .3, s: .35, t: 1.45}];
 const FIXUP = [{k: 'room', n: 'Bigger counter', d: 'One more customer can wait', x: 4, c: 1}, {k: 'scope', n: 'Better test gear', d: 'One more free test per device', x: 2, c: 1.6}, {k: 'sign', n: 'Neon sign', d: 'Customers come faster and pay 8% more', x: 8, c: .8}, {k: 'bin', n: 'Parts cupboard', d: 'Replacement parts cost 10% less', x: 6, c: .7}, {k: 'tech', n: 'Technician', d: 'Fixes the easy ones for you, even while you are away', x: 15, c: 1.3}];
-const fup = k => S.fix.up[k] || 0, fupCost = u => 12000 * u.c * Math.pow(3.1, fup(u.k)), userBase = () => S.users * PB[S.era] * 1.4e-5 * revMul(); // what all your users are worth a second, before any service
+const fup = k => S.fix.up[k] || 0, fupCost = u => 12000 * u.c * Math.pow(3.1, fup(u.k)), userBase = () => S.users * PB[S.era] * side() * 1.4e-5 * revMul(); // what all your users are worth a second, before any service
 const fixRate = () => S.fix.on ? userBase() * 5 * fup('tech') * S.fix.s / 5 : 0, fixRoom = () => 3 + fup('room'), fixFree = () => 2 + fup('scope');
 
 const Fix = {

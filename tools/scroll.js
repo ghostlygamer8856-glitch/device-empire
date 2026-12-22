@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),P=+process.argv[2]||8760,srv=require('./s
 (async()=>{const b=await chromium.launch(),c=await b.newContext({viewport:{width:360,height:700},hasTouch:true,isMobile:true}),p=await c.newPage();let pe=0;p.on('pageerror',e=>{pe++;console.log('PE',e.message)});await p.goto('http://localhost:'+P);await p.waitForFunction(()=>document.body.dataset.ui==='home');
 await p.evaluate(()=>{UI.close();S.tut=99;S.nev=now()+1e9;S.gift=S.evAt=now()+1e7;S.brandName='Test Co';S.era=4;S.cash=1e13;S.st.b=5;S.st.l=3;S.fix.on=1;S.app.on=1;Tree.nodes.forEach(x=>{if(x.e<4)S.res[x.id]=1});Tree.dirty();setup();Bench.quality(0);S.lines=[5]});
 const cdp=await c.newCDPSession(p),bad=[];
-for(const [g,k] of [['bench'],['prod','sell'],['prod','fac'],['prod','fix'],['prod','app'],['world','market'],['world','news'],['empire','goals'],['hq']]){
+for(const [g,k] of [['bench'],['prod','sell'],['prod','fac'],['prod','fix'],['prod','app'],['world','market'],['yap'],['apps'],['empire','goals'],['hq']]){
  await p.evaluate(([g,k])=>{UI.Q=[];UI.close();if(k)UI.sub[g]=k;UI.home(g)},[g,k]);await p.waitForTimeout(150);
  const st=()=>p.evaluate(()=>{const e=[...document.querySelectorAll('main,#pane')].find(e=>e.scrollHeight>e.clientHeight+20&&/auto|scroll/.test(getComputedStyle(e).overflowY));return{y:e?e.scrollTop:-1,over:document.documentElement.scrollWidth}});
  await p.evaluate(()=>{window.RN=0;if(!window.OR){window.OR=UI.render;UI.render=function(){window.RN++;return OR.call(this)}}});
