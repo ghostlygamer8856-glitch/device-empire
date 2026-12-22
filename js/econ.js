@@ -32,7 +32,7 @@ const PERKS = [
 const SHOWS = [{n:'Main hall',c:0,h:0,d:'Spotlights, a drum roll and a silk cloth'},{n:'Laser storm',c:3,h:15,d:'Fans of lasers sweep the whole room'},{n:'Fireworks arena',c:6,h:30,d:'Flame jets on stage and fireworks overhead'},{n:'Drone swarm',c:10,h:50,d:'Glowing drones circle the stage, then draw a star'},{n:'Orbital stage',c:16,h:80,d:'Held in space, with a planet behind you'},{n:'Golden gala',c:28,h:130,d:'Everything at once, in solid gold'}];
 const ADS = [{n:'No campaign',c:0,h:0,d:'Word of mouth only'},{n:'Posters',c:25,h:.5,d:'Bus stops and shop windows'},{n:'TV spot',c:110,h:1.1,d:'Thirty loud seconds'},{n:'Celebrity deal',c:420,h:2,d:'Someone famous holds it'},{n:'Take over the city',c:1500,h:3.2,d:'Every screen, everywhere'}];
 
-const SAVEV = 7; // the save format. saves.js turns older ones into this one
+const SAVEV = 8; // the save format. saves.js turns older ones into this one
 const fresh = () => ({v: SAVEV, t: now(), cash: 50, rp: 0, rare: 2, era: 1, life: 0, tot: 0, res: {}, labs: [], rq: [], jobs: [], pr: [], pid: 1, q: {}, mus: {}, staff: {}, lines: [], gar: {tap: 0, help: 0}, ls: 0, loan: 0, inv: 0, acc: {}, bf: 0, bd: 0, mk: null, disc: 0, born: 0, reg: {home: 1}, store: {}, brand: 5, users: 0, ret: 0, riv: freshRiv(), star: 0, rk: 0, np: {}, war: null, hit: 0, duel: null, dcd: 0, nid: 0, nr: 0, nev: 0, mks: 0, yl: {}, yn: 0, fol: 0, tut: 0, tips: {}, rs: {},
   yap: {fw: {}, dm: [], nx: 0, id: 1, poll: null, pc: 0, want: null, lv: 0, gv: 0, cr: {}, job: [], fu: [], ans: {}, tc: 0, n: 0, bio: '', lk: ''},
   fix: {on: 0, s: 3, q: [], nx: 0, id: 1, up: {}, jk: null, own: null, ja: 0, n: 0, cur: 0}, ai: {on: 0, name: '', v: 0, gpu: 1, pw: 0, tr: 60, plan: 'sub', m: null, job: null, ft: {}, cw: {}, ev: 0, ea: 0, good: 0, best: 0}, app: {on: 0, name: '', cut: 30, trust: 65, lib: 0, up: {}, mine: [], id: 1, n: 0, job: null, sub: [], nx: 0, seen: 0, good: 0, bad: 0, run: 0, nb: {}, nf: {}, xp: {}, feat: 0, ev: 0, ea: 0, best: 0},
@@ -45,7 +45,12 @@ const hqTier = () => OFFICE[S.hq.t], hqSum = k => S.hq.it.reduce((a, i) => { con
 // ---- what research has unlocked
 const OWN = {};
 function nodeOf(kind, id) { if (!OWN.m) { for (const k of ['m', 'p', 'os', 'app', 'ex']) OWN[k] = {}; Tree.nodes.forEach(n => ['m', 'p', 'os', 'app', 'ex'].forEach(k => [].concat(n[k] || []).forEach(i => OWN[k][i] = n.id))); } return OWN[kind][id]; }
-const hasModel = id => { const n = nodeOf('m', id); return n ? !!S.res[n] : MOD[id].e <= S.era; };
+// Phones come with their era, other kinds once their division is open. Folding phones also need the hinge
+const FOLDS = {phone5: 'tphone5hinge', phone5b: 'tphone5hinge', phone6b: 'tphone6hinge'};
+const hasModel = id => { const M = MOD[id]; return M.e <= S.era && (M.k === 'phone' ? !FOLDS[id] || hasEx(FOLDS[id]) : !!S.res[M.k + DEV[M.k].a]); };
+const styleOf = m => m.e === 8 ? 'Beyond' : ERAS[m.e].y, autoName = id => { const b = MOD[id].n; let n = b, i = 1; while (live().some(p => p.mid !== id && p.name === n)) n = b + ' ' + ++i; return n; };
+// every type you can build, each with all of its looks, newest first
+const types = () => { const T = {}; MODELS.forEach(m => { if (hasModel(m.id)) (T[m.n] = T[m.n] || {n: m.n, k: m.k, l: []}).l.unshift(m); }); return Object.values(T).sort((a, b) => (b.k === 'phone') - (a.k === 'phone') || b.l[0].e - a.l[0].e || basePrice(b.l[0]) - basePrice(a.l[0])); };
 const hasPart = id => { const p = part(id); return p.v === 0 ? p.e <= S.era : !!S.res[nodeOf('p', id)]; };
 const hasEx = id => !!S.res[nodeOf('ex', id)];
 const hasOS = id => OS_[id].v === 0 ? OS_[id].e <= S.era : !!S.res[nodeOf('os', id)], hasApp = id => APP_[id].i < 2 ? APP_[id].e <= S.era : !!S.res[nodeOf('app', id)];
@@ -60,9 +65,9 @@ function judge(k, e, parts, q = .85, os, apps, ex) {
   let W = 0, s = 0; for (const c in u) { W += u[c]; s += u[c] * st[c]; } let soft = 0;
   if (HASOS[k]) { const O = OS_[os] || OSES.find(o => o.e === e && !o.v); soft = clamp_(O.soft - 4 * (e - O.e) + (apps || []).reduce((a, i) => a + Math.max(0, APP_[i].soft - .5 * (e - APP_[i].e)), 0) * .8, 0, 10); st.soft = soft; W += 2.5; s += 2.5 * soft; }
   const mk = {}; P.forEach(p => { if (p.v < 4) mk[p.v] = (mk[p.v] || 0) + 1; }); const set = Object.keys(mk).length <= 1;
-  const score = clamp_(s / W * 10 * (.72 + .28 * q) * (set ? 1.05 : 1) * 1.08 + X.reduce((a, x) => a + Math.max(.3, 1.4 - .4 * (e - x.e)), 0) + 4 * Math.min(1, TX.reduce((a, x) => a + techFresh(x, e), 0) / Math.max(1, techOf(k, e, 'phone4').length)), 1, 100);
+  const raw = s / W * 10 * (.72 + .28 * q) * (set ? 1.05 : 1) * 1.08 + X.reduce((a, x) => a + Math.max(.3, 1.4 - .4 * (e - x.e)), 0) + 4 * Math.min(1, TX.reduce((a, x) => a + techFresh(x, e), 0) / Math.max(1, techOf(k, e, 'phone4').length)), score = clamp_(raw, 1, 100);
   const cost = (P.reduce((a, p) => a + p.k * Math.pow(5, p.e - e), 0) + (st.soft ? .015 * (OS_[os] ? OS_[os].v : 0) : 0) * 1.1 + .16) * (1 - Math.min(55, fx('cost') + fx('cx:' + k) + 2 * sk('hag') + 3 * S.bf + (X.some(x => x.f === 'cheap') ? 8 : 0)) / 100);
-  return {st, score, cost, set, hot: u.cool && st.cool < 4, thirsty: st.batt < 3.5};
+  return {st, raw, score, cost, set, hot: u.cool && st.cool < 4, thirsty: st.batt < 3.5};
 }
 const defParts = (k, e) => Object.fromEntries(Object.keys(uses(k, e)).map(c => { let b = partId(c, Math.min(e, S.era), 0), bp = -1; for (const v of [0, 1, 3, BRUTUS, SPECV[k]]) { const id = partId(c, e, v); if (hasPart(id) && part(id).p > bp) { bp = part(id).p; b = id; } } return [c, b]; }));
 const exSlots = () => S.era > 5 ? 4 : S.era > 2 ? 3 : 2, exOf = (k, e) => EXTRAS.filter(x => !x.sl && x.k === k && x.e <= e && x.e > e - 3), exHas = (l, f) => (l || []).some(i => EXTRA[i] && !EXTRA[i].sl && EXTRA[i].f === f), defTech = (k, e, id) => techOf(k, e, id).map(s => s.it.filter(x => x.e <= e && hasEx(x.id)).pop()).filter(Boolean).map(x => x.id),

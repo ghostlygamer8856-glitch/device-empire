@@ -4,9 +4,7 @@
 // ---- words, one block per era. Lines are "id or name|sentence|effects".
 // parts: 4 Norma bundles, 6 Apex, 6 Oddly. soft: os 1, os 2, apps 2 to 5, one service upgrade. fac 6, biz 6, lab 8 upgrades. key: the way out.
 const TREE_TXT = [0,
-{model: `phone1c|Same phone, fewer corners to poke you in the leg.
-phone1d|A whole office that shuts with a very satisfying clack.
-pc1|It is beige, it hums, and it takes two people to lift.
+{model: `pc1|It is beige, it hums, and it takes two people to lift.
 console1|If a game will not start, blow on it. That is the official fix.
 laptop1|Portable, as long as you have strong arms and a short walk.
 tv1|Fourteen inches of picture and forty inches of everything else.`,
@@ -55,17 +53,9 @@ Junk drawer sort|Under the old menus we found a surprising number of bolts.|bolt
 Second-hand scope|It shows a wavy green line, and we nod at it wisely.|rp 8,hand 6`,
 key: `Beat the Y2K bug|Two digits were not enough. Fix the date, then welcome a new century.`},
 
-{model: `phone2|Slide it open to answer, and slide it shut to win an argument.
-phone2b|So thin that you will lose it inside a magazine.
-phone2c|A full keyboard for people with a lot of feelings and small thumbs.
-phone2d|The screen spins around, for no reason that anyone could explain.
-pc2|See-through plastic, so everyone can admire the dust.
-console2|Tiny discs, a big handle, and nowhere to put the memory card.
-laptop2|Comes in tangerine and looks like something you could lick.
-handheld2|Games in full color, provided you sit directly under a lamp.
+{model: `handheld2|Games in full color, provided you sit directly under a lamp.
 camera2|Two million pixels, and a few thousand of them are your thumb.
-music2|Spins discs in your pocket and skips whenever you do.
-tv2|The tube is still huge, but now it is silver, so it is modern.`,
+music2|Spins discs in your pocket and skips whenever you do.`,
 parts: `Thirty-two bits|Twice as many bits, and we are using nearly all of them.
 Color and curves|Color screens, better batteries and a shell you can see through.
 Triangle starter pack|Everything in games is now made of pointy triangles.
@@ -111,18 +101,7 @@ Broken gadget bin|People drop off old gadgets, and we keep the good bits.|bolts 
 Whiteboard wall|There is one drawing nobody understands, and we do not dare wipe it.|rp 15`,
 key: `One sheet of glass|What if we took away all the buttons? The button supplier is in tears.`},
 
-{model: `phone3|One round button and a big shiny idea.
-phone3b|For people who love touchscreens but do not trust them yet.
-phone3c|Comes with a pen, so you can lose something new.
-phone3d|It fell down a well. We pulled it out, and it had two missed calls.
-pc3|Matte black, very serious, and wakes the whole house when it boots.
-console3|The controller has no wire, so now it lives between the sofa cushions.
-laptop3|A wide screen for watching two halves of a film at once.
-handheld3|Two screens, because one eye was getting bored.
-camera3|Ten times zoom, for birds and for nosy people.
-music3|A thousand songs and a wheel that is hard to stop turning.
-tablet3|It is a phone for giants, and everybody wants one on the sofa.
-tv3|Flat enough to hang on a wall, and heavy enough to take the wall with it.`,
+{model: `tablet3|It is a phone for giants, and everybody wants one on the sofa.`,
 parts: `System on a chip|We put the whole computer on one chip and then lost the chip.
 Fingers welcome|A screen that likes being poked, and a battery flat enough to hide.
 Shader starter kit|Water in games finally looks wet.
@@ -168,20 +147,8 @@ Recycling partner|They keep the plastic, and we keep the interesting screws.|bol
 Search engine habit|Someone already asked your exact question, four years ago.|rp 20`,
 key: `Everything thinner|Make it thinner, then thinner again, until it needs a case to be safe.`},
 
-{model: `phone4|A flat metal rectangle. Critics called it the flattest one yet.
-phone4b|Too big for any pocket, and loved by everyone who ignored that.
-phone4c|Bright plastic for people who enjoy fun and do not enjoy paying.
-phone4d|It is mostly a lens. You can also make calls with it.
-pc4|A window on the side, so you can watch your money glow.
-console4|A black slab that sits under the TV and asks for updates.
-laptop4|Fits in an envelope, and has already been posted by mistake once.
-handheld4|Console games on the bus, and a very missed bus stop.
-camera4|They took out the mirror and nobody could find what it did.
-music4|The size of a postage stamp, and far too easy to wash.
-tablet4|Lighter than the cookbook it replaced, with the same flour on it.
-watch4|Tells you to stand up, exactly when you got comfy.
+{model: `watch4|Tells you to stand up, exactly when you got comfy.
 earbuds4|No wires, so you can lose them one at a time.
-tv4|It curves around you like a hug from a cinema.
 speaker4|Small, round, and hated by exactly one neighbor.`,
 parts: `Sixty-four bit club|We doubled the bits again, because it worked last time.
 Needle-sharp kit|Pixels so small that they have to be introduced to you.
@@ -228,23 +195,8 @@ Teardown club|We take apart rival phones and keep the bolts as trophies.|bolts 1
 Patent wall|Two hundred framed ideas and one framed napkin.|rp 15`,
 key: `Glass that folds|It bends in the middle and does not break. Mostly. Okay, now it does not.`},
 
-{model: `phone5|Opens like a book, and people open it just to show you.
-phone5b|The flip is back, and so is hanging up with attitude.
-phone5c|Titanium, four lenses, and a camera bump with its own zip code.
-phone5d|It has a fan, triggers and a loud opinion about your aim.
-pc5|Somewhere under all those lights there is a computer.
-console5|So large that it counts as a building in some towns.
-laptop5|For creators, and for people who tell others that they are creators.
-handheld5|Play it on the train, then dock it and keep ignoring people at home.
-camera5|Strapped to a helmet, it proves that you did fall off.
-music5|For people who can hear the difference, or say they can.
-tablet5|It replaced a laptop, once you bought the keyboard, pen and stand.
-watch5|Made for divers and mountaineers, and worn by accountants.
-earbuds5|They block out the world, which is really what we were selling.
-headset5|Visit another planet and kick your own coffee table.
-drone5|Films you from above and finds your bald spot.
-tv5|Shows famous paintings when it is off, so you look clever.
-speaker5|Answers any question except where the other speaker went.`,
+{model: `headset5|Visit another planet and kick your own coffee table.
+drone5|Films you from above and finds your bald spot.`,
 parts: `Three nanometers|The chip is so small that we count the atoms twice.
 Smooth scroll kit|A hundred and twenty frames a second of your aunt's holiday photos.
 Light bounce kit|Every puddle now reflects a neon sign.
@@ -290,23 +242,7 @@ Right-to-repair stand|Fix it here, and leave the leftover bolts in the jar.|bolt
 Model training run|It cost a fortune in power, and it can draw a horse now.|rp 30`,
 key: `Screens that roll|Pull the edge and there is more of it. Physicists asked us to stop.`},
 
-{model: `phone6|Pull the side and the screen keeps coming, like a magic scarf.
-phone6b|Unfolds twice, so you can read a map like it is 1985.
-phone6c|A clear phone. Put it down on a glass table and say goodbye.
-phone6d|No ports, no buttons, no idea how to restart it.
-pc6|It finishes your work and then asks how you are feeling.
-console6|The games live in the cloud. The puck is just here to look nice.
-laptop6|Two screens and no keys, for people who type on tables anyway.
-handheld6|Bend the whole thing to steer. Do not bend it when you lose.
-camera6|Take the photo first and decide what it was of later.
-music6|A humming crystal that plays whatever you were about to pick.
-tablet6|Roll it up and swat a fly, then wipe it and send an email.
-watch6|A soft band that shows the time on your actual arm.
-earbuds6|Every language sounds like your own, even the rude bits.
-headset6|Looks like normal glasses, until someone asks why you are waving.
-drone6|Carries your shopping home, and the eggs mostly make it.
-tv6|A pane of glass until you turn it on, and then it is the news.
-speaker6|It knows which room you are in, and it is trying to be cool about it.`,
+{model: ``,
 parts: `Thinking core kit|It learns what you like and pretends it was your idea.
 Roll-out kit|Screens on a spool, and cells with no liquid left to leak.
 Neural picture kit|Draws half the frame and guesses the rest correctly.
@@ -352,22 +288,7 @@ Bolt-sniffing dog|A robot dog that finds lost hardware. Good boy.|bolts 25
 Toaster peer review|Every appliance in the lab gets one vote.|rp 10`,
 key: `Hold light in your hand|Bend a beam, freeze it, polish it. Now put it in a phone.`},
 
-{model: `phone7|Cut from one crystal, with gold rails and zero crumbs.
-phone7b|A ring that throws a screen in the air. Wash your hands with care.
-phone7c|A metal card that knows everyone and never says who.
-phone7d|A little moon that floats over your palm and takes messages.
-pc7|It has finished, and not started, and both of those are fine.
-console7|The game surrounds you, and so do the snacks.
-laptop7|A hinge with a beam of light. The keyboard is only a rumor.
-handheld7|Tiny worlds stand up out of the pad and wave at you.
-camera7|Photographs the moment as you will remember it, a bit sunnier.
-tablet7|One sheet of thin air with a corner to hold on to.
-watch7|Shows the time here, there, and on two of the moons.
-earbuds7|You hear the song because you thought of the song.
-headset7|A ring of light around your head. Please stay humble.
-drone7|No propellers and no noise. The pigeons are upset.
-tv7|It shows the view from any window in the solar system.
-speaker7|Splits music into colors, and the drums are mostly orange.`,
+{model: ``,
 parts: `Maybe-yes core kit|Every bit is both one and zero, so the invoice was tricky.
 Light and fusion kit|A tiny star for power and a screen made of beams.
 Photon picture kit|Moves actual light around, which felt like cheating.
@@ -413,21 +334,7 @@ House that remembers|The lights are on before you get home, and the money is on 
 Resident philosopher|She asks "but why?" until the machine works.|rp 10`,
 key: `Knock on reality|The wall is thinner than you would think. Somebody knocked back.`},
 
-{model: `phone8|It is alive, it is fond of you, and it needs a cuddle at noon.
-phone8b|Pour it into your pocket. Pour it back out to answer.
-phone8c|A splinter of something bigger. It hums when the something calls.
-phone8d|One eye, no buttons. It already knows, and it is being kind about it.
-pc8|A dot that contains every other computer, plus your homework.
-console8|Start a new game and somewhere a small universe says hello.
-laptop8|You think, it types. Please think about work.
-handheld8|You play it asleep and wake up with a high score.
-tablet8|Hold it up and step through. Mind the edge.
-watch8|It beats along with you, and it skips when you do.
-earbuds8|Plant them behind your ear and water them with podcasts.
-headset8|You are the screen now. Take breaks.
-drone8|A friendly wisp that lights the way and judges your parking.
-tv8|Wipe your feet before you walk into the show.
-speaker8|Forty voices that you nearly recognize, all in tune.`,
+{model: ``,
 parts: `Living core kit|Feed it sugar water and it does your taxes.
 Skin and starlight kit|A display with goosebumps, in a case that fell from a star.
 Second reality kit|Like graphics, but you can trip over it.
@@ -489,7 +396,7 @@ const Tree = (() => {
   // Each section of the tree has its own lanes and its own width: the company tree, then one section per device you can make.
   const CW = 122, W = 98, H = 94, CH = 118, LG = 36, GEO = {};
   const geo = (k, L, cols, e0, e1) => { const y = []; let h = 24; L.forEach(([, r]) => { y.push(h); h += r * CH + LG; }); const ew = cols * CW + 40; GEO[k] = {k, L, y, EW: ew, E0: e0, E1: e1, WW: ew * (e1 - e0 + 1), WH: h}; };
-  geo('main', [['Phones', 1], ['Shared parts', 5], ['Software', 2], ['Factory', 2], ['Business', 2], ['Lab and tools', 2], ['New devices', 2]], 8, 1, 8);
+  geo('main', [['Next era', 1], ['Shared parts', 5], ['Software', 2], ['Factory', 2], ['Business', 2], ['Lab and tools', 2], ['New devices', 2]], 8, 1, 8);
   DEVS.forEach(d => geo(d.k, [[DEV1[d.k] + ' parts', 2], ['Tech', d.k === 'phone' ? 2 : 1], ['Add-ons', 1], ['Know-how', 1]], 5, d.a, d.b));
   let tab = 'main', LANES, laneY, EW, WW, WH, E0, E1; const useGeo = k => { const g = GEO[k]; tab = k; LANES = g.L; laneY = g.y; EW = g.EW; WW = g.WW; WH = g.WH; E0 = g.E0; E1 = g.E1; }; useGeo('main');
   const FAM = ['pc', 'console', 'laptop', 'tv', 'handheld', 'camera', 'music', 'tablet', 'watch', 'earbuds', 'speaker', 'headset', 'drone'];
@@ -512,29 +419,29 @@ const Tree = (() => {
   const lines = t => t.split('\n').map(l => l.split('|'));
   const fxOf = s => { const o = {}; if (s) s.split(',').forEach(p => { const [k, v] = p.split(' '); if (k === 'feat') (o.feat = o.feat || []).push(v); else o[k] = +v; }); return o; };
   for (let e = 1; e <= 8; e++) {
-    const X = TREE_TXT[e], root = e === 1 ? 'phone1c' : 'phone' + e, ph = [];
-    lines(X.model).forEach(([id, d]) => {
+    const X = TREE_TXT[e];
+    if (X.model) lines(X.model).forEach(([id, d]) => {
       const M = MOD[id];
-      if (M.k === 'phone') { const i = ph.length, prev = ph[i - 1]; ph.push(id); add(id, e, 0, 0, e === 1 ? i * 3 : i * 2, M.n, d, prev ? [prev] : e > 1 ? ['key' + (e - 1)] : [], [.4, 1.2, 1.6, 2.2][e === 1 && i ? 2 : i], {m: [id], ic: 'phone', ...(e === 1 && !i ? {rp: 4} : e === 8 && i === 3 ? {sec: TMAX[7]} : {})}); return; }
-      const i = FAM.indexOf(M.k), first = M.e === DEV[M.k].a; useGeo(first ? 'main' : M.k); const j = first ? FAM.filter(k => DEV[k].a === e).indexOf(M.k) : 0, r = ROOTS[M.k], pv = M.k + (e - 1), dv = M.k + DEV[M.k].a;
-      add(id, e, first ? 6 : 0, first ? j % 2 : 0, first ? 1 + (j >> 1) * 2 + j % 2 : 0, M.n, d, first ? [r ? r + e : root] : pv === dv ? [pv] : [pv, dv], first ? 1.7 : 1.1 + i % 4 * .2, {m: [id], ic: {tv: 'disp', camera: 'cam', music: 'audio', speaker: 'audio', handheld: 'console'}[M.k] || M.k, fam: M.k, fx: first ? {feat: ['div:' + M.k]} : {}}); useGeo('main');
+      // one project opens a whole kind of device. After that every new look arrives with its era
+      const i = FAM.indexOf(M.k), j = FAM.filter(k => DEV[k].a === e).indexOf(M.k), r = ROOTS[M.k];
+      add(id, e, 6, j % 2, 1 + (j >> 1) * 2 + j % 2, DEV[M.k].n, d, r ? [r + e] : [], 1.7, {m: [id], ic: {tv: 'disp', camera: 'cam', music: 'audio', speaker: 'audio', handheld: 'console'}[M.k] || M.k, fam: M.k, fx: {feat: ['div:' + M.k]}});
     });
     const P = lines(X.parts), ids = (g, v) => g.filter(c => noCam(e, c)).map(c => partId(c, e, v));
-    G1.forEach((g, i) => add('p' + e + '1' + i, e, 1, 0, G1C[i], ...P[i], [i ? 'p' + e + '1' + (i - 1) : root], [.5, .8, 1, 1.2][i], {p: ids(g, 1), ic: g[g.length > 2 || !noCam(e, g[0]) ? g.length > 2 && i === 0 ? 0 : g.length - 1 : 0] === 'shell' ? 'disp' : !noCam(e, g[0]) ? 'audio' : g[0]}));
+    G1.forEach((g, i) => add('p' + e + '1' + i, e, 1, 0, G1C[i], ...P[i], [i ? 'p' + e + '1' + (i - 1) : 0].filter(Boolean), [.5, .8, 1, 1.2][i], {p: ids(g, 1), ic: g[g.length > 2 || !noCam(e, g[0]) ? g.length > 2 && i === 0 ? 0 : g.length - 1 : 0] === 'shell' ? 'disp' : !noCam(e, g[0]) ? 'audio' : g[0]}));
     G2.forEach((g, i) => { const ic = noCam(e, g[0]) ? g[0] : 'audio'; add('p' + e + '2' + i, e, 1, 1, i + 1, ...P[4 + i], ['p' + e + '1' + G2P[i]], 1.2 + i * .14, {p: ids(g, 2), ic}); add('p' + e + '3' + i, e, 1, 2, i + 1, ...P[10 + i], ['p' + e + '2' + i], 1.8 + i * .16, {p: ids(g, 3), bolts: g.length > 1 ? 1 + 2 * e : 1 + e, ic});
       [[BRUTUS, 4, 3], [LUXOR, 5, 4]].forEach(([v, r, row], j) => add('p' + e + r + i, e, 1, row, i + 1, ...DEEP[j * 6 + i], ['p' + e + (r - 1) + i], [1.5, 2.1][j] + i * .1, {p: ids(g, v), ic, bolts: j ? 2 + e : 0})); });
     const Q = lines(X.soft), a = i => 'app' + e + i, os = v => ({os: ['os' + e + v], ic: 'os'}), ap = i => ({app: [a(i)], ic: 'app'});
-    add('os' + e + '1', e, 2, 0, 1, Q[0][0], Q[0][1], [root], 1.1, os(1)); add(a(2), e, 2, 1, 1, Q[2][0], Q[2][1], [root], .45, ap(2)); add(a(3), e, 2, 1, 2, Q[3][0], Q[3][1], [a(2)], .6, ap(3)); add(a(4), e, 2, 1, 3, Q[4][0], Q[4][1], [a(3)], .9, ap(4)); add(a(5), e, 2, 1, 5, Q[5][0], Q[5][1], [a(4)], 1.3, ap(5));
+    add('os' + e + '1', e, 2, 0, 1, Q[0][0], Q[0][1], [], 1.1, os(1)); add(a(2), e, 2, 1, 1, Q[2][0], Q[2][1], [], .45, ap(2)); add(a(3), e, 2, 1, 2, Q[3][0], Q[3][1], [a(2)], .6, ap(3)); add(a(4), e, 2, 1, 3, Q[4][0], Q[4][1], [a(3)], .9, ap(4)); add(a(5), e, 2, 1, 5, Q[5][0], Q[5][1], [a(4)], 1.3, ap(5));
     add('svc' + e, e, 2, 0, 3, Q[6][0], Q[6][1], ['os' + e + '1'], 1.2, {fx: fxOf(Q[6][2])}); add('os' + e + '2', e, 2, 0, 5, Q[1][0], Q[1][1], ['svc' + e, a(4)], 2.4, os(2));
     [['fac', 3, F6[(e + 3) % 5]], ['biz', 4, F6[(e * 2 - 2) % 5]], ['lab', 5, L8[(e - 1) % 3]]].forEach(([k, lane, sh]) => lines(X[k]).forEach(([n, d, f], i) => {
-      const fx = fxOf(f), [r, c, ...pr] = sh[i], big = fx.labs ? 1 : fx.lines || fx.products || fx.contracts ? .4 : 0; add(k + e + i, e, lane, r, c, n, d, pr.length ? pr.map(j => k + e + j) : [root], Math.min(3, .25 + c * .34 + big), {fx});
+      const fx = fxOf(f), [r, c, ...pr] = sh[i], big = fx.labs ? 1 : fx.lines || fx.products || fx.contracts ? .4 : 0; add(k + e + i, e, lane, r, c, n, d, pr.length ? pr.map(j => k + e + j) : [], Math.min(3, .25 + c * .34 + big), {fx});
     }));
-    if (e < 8) { const [n, d] = X.key.split('|'); add('key' + e, e, 0, 0, 7, n, d, [ph[e === 1 ? 1 : 2], 'p' + e + '11', 'os' + e + '1', 'fac' + e + '2', 'biz' + e + '2', 'lab' + e + '2', KEYDEV[e] ? KEYDEV[e] + e : 'p' + e + '12'], 3, {rp: nice(60 * Math.pow(9, e - 1)), sec: TMAX[e - 1], next: e + 1, ic: 'key'}); }
+    if (e < 8) { const [n, d] = X.key.split('|'); add('key' + e, e, 0, 0, 7, n, d, ['p' + e + '11', 'os' + e + '1', 'fac' + e + '2', 'biz' + e + '2', 'lab' + e + '2', KEYDEV[e] ? KEYDEV[e] + e : 'p' + e + '12'], 3, {rp: nice(60 * Math.pow(9, e - 1)), sec: [120, 600, 720, 2400, 4500, 8400, 12600][e - 1], next: e + 1, ic: 'key'}); }
   }
 
   // ---- one section per device: its own parts, extras and know-how in every era it exists
   DEVS.forEach(D => { useGeo(D.k); const k = D.k, v = SPECV[k], N1 = DEV1[k]; for (let e = D.a; e <= D.b; e++) {
-    const root = k === 'phone' ? (e === 1 ? [] : ['phone' + e]) : [k + e], u = uses(k, e), cs = Object.keys(u).sort((a, b) => u[b] - u[a]).slice(0, 4), nid = i => k + '_' + e + i;
+    const root = k === 'phone' ? [] : [k + D.a], u = uses(k, e), cs = Object.keys(u).sort((a, b) => u[b] - u[a]).slice(0, 4), nid = i => k + '_' + e + i;
     cs.forEach((c, i) => { const p = part(partId(c, e, v)); add(nid('p' + i), e, 0, i >> 1, 1 + (i & 1) * 2, p.n, `Our own ${CATS[c].n.toLowerCase()} design, shaped to fit ${/^(PC|TV)/.test(D.n) ? D.n : D.n.toLowerCase()} and nothing else.`, i & 1 ? [nid('p' + (i - 1))] : root, [.7, 1.15, .85, 1.3][i], {p: [p.id], ic: {store: 'ram', shell: 'phone'}[c] || c, bolts: i & 1 ? 1 + (e >> 1) : 0}); });
     [0, 1].forEach(j => { const x = EXTRA['x' + k + e + j]; add(nid('x' + j), e, 2, 0, 1 + j * 2, x.n, x.d + '.', j ? [nid('x0')] : root, [.6, 1][j], {ex: x.id, ic: EXE[x.f] ? EXE[x.f][1] : {store: 'ram', shell: 'phone'}[x.f] || x.f}); });
     TECHS[k].map(s => s.it.find(x => x.e === e)).filter(Boolean).forEach((x, i) => add(nid('t' + x.sl), e, 1, i >> 2, 1 + i % 4, x.n, x.d + '.', i % 4 ? [nid('t' + TECHS[k].map(s => s.it.find(y => y.e === e)).filter(Boolean)[i - 1].sl)] : root, .45 + i * .1, {ex: x.id, ic: {store: 'ram', shell: 'phone'}[x.f] || x.f}));
@@ -605,7 +512,7 @@ const Tree = (() => {
   const FEAT = {ads: 'Opens ad campaigns', contracts: 'Opens big contracts', regions: 'Opens other countries', stores: 'Opens your own stores', services: 'Opens app and service income', auto: 'Opens the automatic line upgrader', keynote: 'Opens launch shows', trade: 'Opens trade-ins'};
   const fxw = k => FXW[k] || (k.startsWith('dm:') ? pc('', ` more people want your ${DEV[k.slice(3)].n.toLowerCase().replace(/^pcs$/, 'PCs').replace(/^tvs$/, 'TVs')}`) : pc(`${DEV[k.slice(3)].n} cost `, ' less to make'));
   const words = n => [
-    ...(n.fx.feat || []).map(f => [n.ic, f.startsWith('div:') ? `Opens the ${DEV[f.slice(4)].n} division and its own research section` : FEAT[f]]), ...(n.m || []).map(i => [n.ic, `New blueprint: ${MOD[i].n}${MOD[i].d ? ', a ' + MOD[i].d : ''}`]),
+    ...(n.fx.feat || []).map(f => [n.ic, f.startsWith('div:') ? `Opens the ${DEV[f.slice(4)].n} division. You get a new look for it in every era` : FEAT[f]]),
     ...(n.p ? [[n.ic, 'New parts: ' + n.p.map(i => part(i).n).join(', ') + '. ' + MAKERS[part(n.p[0]).v].s]] : []), ...(n.ex ? [[n.ic, EXTRA[n.ex].sl ? `New ${TECHS[EXTRA[n.ex].k].find(s => s.s === EXTRA[n.ex].sl).n.toLowerCase()} for your ${DEV[EXTRA[n.ex].k].n.replace(/^(?!PC|TV)./, c => c.toLowerCase())}: ${exWord(EXTRA[n.ex]).toLowerCase()}` : `New add-on: ${exWord(EXTRA[n.ex]).replace(/^./, c => c.toLowerCase())}`]] : []), ...(n.os || []).map(i => ['os', `New operating system with room for ${OS_[i].slots} apps, quality ${OS_[i].soft} of 10`]), ...(n.app || []).map(i => ['app', `New app: ${APP_[i].n}`]),
     ...Object.keys(n.fx).filter(k => k !== 'feat').map(k => [k.startsWith('dm:') ? 'demand' : k.startsWith('cx:') ? 'cost' : k, fxw(k)(n.fx[k])]), ...(n.next ? [['key', `Moves the company to ${ERAS[n.next].n}, ${ERAS[n.next].y === '????' ? 'whenever that is' : ERAS[n.next].y}`]] : [])];
 
@@ -671,7 +578,7 @@ const Tree = (() => {
   function clampV() { V.z = Math.max(zMin(), Math.min(1.6, V.z)); const z = V.z, w = vw / z, mx = 24 / z, ml = (legend() ? LEG + 8 : 24) / z, t = -(RUL + 4) / z, b = WH + padB() / z - vh / z; V.x = w > WW + 2 * mx ? (WW - w) / 2 : Math.max(-ml, Math.min(WW + mx - w, V.x)); V.y = b < t ? t : Math.max(t, Math.min(b, V.y)); }
   function to(x, y, z = V.z) { const o = [V.x, V.y, V.z]; V.x = x; V.y = y; V.z = z; clampV(); const b = [V.x, V.y, V.z]; if (!root_()) return; if (matchMedia('(prefers-reduced-motion:reduce)').matches) anim = null; else { [V.x, V.y, V.z] = o; anim = {t: performance.now(), d: 320, a: o, b}; } want(); }
   function focus(id, z) { const n = by[id]; if (!n) return; z = z || Math.max(V.z, .9); const free = vh - RUL - (cardH || 60); to(n.x - vw / z / 2, n.y - (RUL + free / 2) / z, z); }
-  const home_ = e => { if (tab !== 'main') return [(Math.min(E1, Math.max(E0, e)) - E0) * EW - 4, -(RUL + 4)]; const n = by[e === 1 ? 'phone1c' : 'phone' + e]; return [n.x - 78, -(RUL + 4)]; };
+  const home_ = e => { if (tab !== 'main') return [(Math.min(E1, Math.max(E0, e)) - E0) * EW - 4, -(RUL + 4)]; return [(e - E0) * EW + 3, -(RUL + 4)]; };
   const zoomAt = (x, y, k) => { const z = Math.max(zMin(), Math.min(1.6, V.z * k)); V.x += x / V.z - x / z; V.y += y / V.z - y / z; V.z = z; clampV(); want(); };
   function tapAt(x, y) { const wx = V.x + x / V.z, wy = V.y + y / V.z, s = Math.max(0, 22 / V.z - W / 2), e = Math.floor(wx / EW) + E0; if (y < RUL && e >= E0 && e <= E1) return e > S.era + 1 ? fog(e) : to(...home_(e), Math.max(.9, V.z)); if (e > S.era + 1) return fog(e); let b = null, bd = 1e9; for (const n of nodes) { const dx = Math.abs(n.x - wx), dy = Math.abs(n.y - wy); if (n.tab === tab && n.e <= S.era + 1 && dx < W / 2 + 4 + s && dy < H / 2 + 8 + s && dx + dy < bd) { bd = dx + dy; b = n; } } pick(b && b.id); }
   const fog = e => { if (e <= E1) UI.toast(`Reach ${ERAS[e - 1].n} to see what is in here`); };

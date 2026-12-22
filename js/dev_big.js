@@ -63,7 +63,7 @@ function txt(b, lines, col, w, h, x, y, z, rx = 0, ry = 0, rz = 0) {
 }
 const ribbon = (b, p, W, mt) => { const c = new T.CatmullRomCurve3(p.map(q => new T.Vector3(...q))).getPoints(20), P = [], U = []; for (let i = 0; i < 20; i++) { const a = c[i], d = c[i + 1], v = (q, s, u) => { P.push(q.x + W[0] * s, q.y + W[1] * s, q.z + W[2] * s); U.push(u, s); }; v(a, -.5, i); v(d, -.5, i + 1); v(d, .5, i + 1); v(a, -.5, i); v(d, .5, i + 1); v(a, .5, i); } return b.add(smooth(P, U, 2), mt); };
 const ribM = c => mat(c, 0, .6, {side: 2}), wellAt = (b, p, r, z) => p.forEach(q => b.cyl(r, .004, voidM, q[0], q[1], z, 'z', 16));
-const nameOf = D => DEV[D.type].m[D.e - DEV[D.type].a];
+const nameOf = D => MOD[D.type + D.e].n;
 const ink = bg => lum(bg) > .5 ? '#2a2d33' : '#eef0f3';
 // small brand mark (the player's logo when there is one, else the model name) on any face
 function mark(D, b, bg, w, x, y, z, rx = 0, ry = 0, rz = 0) {

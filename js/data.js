@@ -9,37 +9,38 @@ const ERAS = [null,
  {n:'Far Future', y:'2070', mat:'#24519c', deep:'#0f2450', body:'#9fd8ff', trim:'#e9b949', pcb:'#1a2350', glow:'#6f9dff', chip:'Quantum chip', cell:'Fusion cell'},
  {n:'Beyond', y:'????', mat:'#3a1f3f', deep:'#170a1b', body:'#1a1420', trim:'#f0c35a', pcb:'#1b0f22', glow:'#ff5fa8', chip:'Living core', cell:'Antimatter cell'}];
 
-// k key, n name, a..b eras, v value multiplier, m model names from era a
+// k key, n name, a..b eras, v value multiplier
 const DEVS = [
- {k:'phone',n:'Phones',a:1,v:1,m:['Clamshell C1','Slidr S2','Touch One','Slab Pro','Fold X','Scroll R','Prism','Symbiote']},
- {k:'pc',n:'PCs',a:1,v:1.7,m:['Beige Box','Jellybean Tower','Midnight ATX','Window Beast','Glacier RGB','Cortex Cube','Qubit Tower','Singularity']},
- {k:'console',n:'Consoles',a:1,v:1.35,m:['Cart 64','Disc Cube','Arc 360','Slab Station','Wingtower','Cloud Puck','Holo Hex','Reality Engine']},
- {k:'laptop',n:'Laptops',a:1,v:2.1,m:['Luggable 95','Candy Book','Widebook','Air Thin','Creator 16','Duo Book','Light Book','Thought Slate']},
- {k:'handheld',n:'Handhelds',a:2,v:1.2,m:['Pocket Color','Dual Play','Vista Go','Swap Deck','Flex Deck','Holo Pad','Dream Deck']},
- {k:'camera',n:'Cameras',a:2,v:1.5,m:['Snap 2MP','Zoomer 10','Mirrorless M','Action 8K','Lightfield','Memory Eye']},
- {k:'music',n:'Music players',a:2,v:.9,m:['Discjog','Click Wheel','Nano Touch','Hi-Fi Vault','Aura Crystal']},
- {k:'tablet',n:'Tablets',a:3,v:1.8,m:['Pad One','Pad Air','Pad Studio','Paper Thin','Glass Sheet','Portal']},
- {k:'watch',n:'Watches',a:4,v:1.4,m:['Pulse','Pulse Ultra','Skin Band','Chrono Holo','Heartbeat']},
- {k:'earbuds',n:'Earbuds',a:4,v:1.1,m:['Airdrops','Airdrops Pro','Translate Buds','Neural Buds','Whisper Seeds']},
- {k:'headset',n:'Headsets',a:5,v:2.6,m:['VR One','AR Glasses','Halo Visor','Mind Crown']},
- {k:'drone',n:'Drones',a:5,v:2.3,m:['Quad Cam','Hexa Lift','Ion Glider','Wisp']},
- {k:'tv',n:'TVs',a:1,v:1.9,m:['Tube 14','Silver Tube','Flat Panel','Curve 4K','Gallery TV','Clear View','Window','Portal Wall']},
- {k:'speaker',n:'Speakers',a:4,v:1.2,m:['Boom One','Talkback','Room Sense','Sound Prism','Choir']}];
-// Phones come in four forms per era. Form 0 is the name in the list above.
+ {k:'phone',n:'Phones',a:1,b:8,v:1},
+ {k:'pc',n:'Computers',a:1,b:8,v:1.7},
+ {k:'console',n:'Consoles',a:1,b:8,v:1.35},
+ {k:'laptop',n:'Laptops',a:1,b:8,v:2.1},
+ {k:'handheld',n:'Handhelds',a:2,b:8,v:1.2},
+ {k:'camera',n:'Cameras',a:2,b:7,v:1.5},
+ {k:'music',n:'Music players',a:2,b:6,v:.9},
+ {k:'tablet',n:'Tablets',a:3,b:8,v:1.8},
+ {k:'watch',n:'Watches',a:4,b:8,v:1.4},
+ {k:'earbuds',n:'Earbuds',a:4,b:8,v:1.1},
+ {k:'headset',n:'Headsets',a:5,b:8,v:2.6},
+ {k:'drone',n:'Drones',a:5,b:8,v:2.3},
+ {k:'tv',n:'TVs',a:1,b:8,v:1.9},
+ {k:'speaker',n:'Speakers',a:4,b:8,v:1.2}];
+// Phones come in four shapes per era. A shape keeps its plain name from era to era.
 const PHONES = [0,
- [['Clamshell C1','flip phone with a stubby antenna'],['Brick 100','tall brick with rubber keys and a fat antenna'],['Bar 32','rounded candy bar with a tiny green screen'],['Pocket Office','sideways clamshell with a full keyboard inside']],
- [['Slidr S2','slider with a hidden keypad'],['Razor V','ultra-thin metal flip with an outer screen'],['Messenger Q','wide phone with a full keyboard under the screen'],['Swivel','screen that spins to show a keyboard']],
- [['Touch One','glass touchscreen with one round home button'],['Typo Slide','touchscreen that slides sideways to a keyboard'],['Stylus Pro','square-shouldered touch phone with a stylus'],['Tuff Touch','rubber-armored outdoor phone with screws showing']],
- [['Slab Pro','aluminum slab with thin side bezels'],['Note Max','huge phone with a pen that slides inside'],['Pop C','small colorful plastic phone'],['Shutter 41','camera phone with a giant round lens']],
- [['Fold X','book-style folding phone'],['Flip Z','clamshell folding phone with a cover screen'],['Ultra T','titanium flagship with a huge camera plateau'],['Rogue G','gaming phone with a fan, vents and shoulder triggers']],
- [['Scroll R','phone whose screen rolls out sideways'],['Trio','phone that unfolds twice into three panels'],['Clear One','see-through glass phone with visible insides'],['Feather','portless phone as thin as a card']],
- [['Prism','crystal phone with gold rails'],['Halo Ring','ring that projects a floating screen'],['Card Zero','metal card with an edge-to-edge light field'],['Orbit','puck with a hologram dome']],
- [['Symbiote','soft living phone with glowing veins'],['Quicksilver','liquid metal phone that ripples'],['Shard','floating crystal splinter'],['Oracle','smooth black stone with one eye']]];
+ [['Flip phone','flip phone with a stubby antenna'],['Brick phone','tall brick with rubber keys and a fat antenna'],['Bar phone','rounded candy bar with a tiny green screen'],['Keyboard phone','sideways clamshell with a full keyboard inside']],
+ [['Slider phone','slider with a hidden keypad'],['Flip phone','ultra-thin metal flip with an outer screen'],['Keyboard phone','wide phone with a full keyboard under the screen'],['Swivel phone','screen that spins to show a keyboard']],
+ [['Touch phone','glass touchscreen with one round home button'],['Slider phone','touchscreen that slides sideways to a keyboard'],['Pen phone','square-shouldered touch phone with a stylus'],['Tough phone','rubber-armored outdoor phone with screws showing']],
+ [['Touch phone','aluminum slab with thin side bezels'],['Pen phone','huge phone with a pen that slides inside'],['Mini phone','small colorful plastic phone'],['Camera phone','camera phone with a giant round lens']],
+ [['Folding phone','book-style folding phone'],['Flip phone','clamshell folding phone with a cover screen'],['Touch phone','titanium flagship with a huge camera plateau'],['Gaming phone','gaming phone with a fan, vents and shoulder triggers']],
+ [['Roll-out phone','phone whose screen rolls out sideways'],['Folding phone','phone that unfolds twice into three panels'],['Clear phone','see-through glass phone with visible insides'],['Touch phone','portless phone as thin as a card']],
+ [['Crystal phone','crystal phone with gold rails'],['Ring phone','ring that projects a floating screen'],['Touch phone','metal card with an edge-to-edge light field'],['Hologram phone','puck with a hologram dome']],
+ [['Living phone','soft living phone with glowing veins'],['Liquid phone','liquid metal phone that ripples'],['Crystal phone','floating crystal splinter'],['Stone phone','smooth black stone with one eye']]];
 const FORMS = ['', 'b', 'c', 'd'];
-DEVS.forEach(d => d.b = d.a + d.m.length - 1);
+// what one of each is called. Nothing has a fancy model name: a computer is a computer, and the specs make the difference
+const DEV1 = {phone: 'Phone', pc: 'Computer', console: 'Console', laptop: 'Laptop', handheld: 'Handheld', camera: 'Camera', music: 'Music player', tablet: 'Tablet', watch: 'Watch', earbuds: 'Earbud', headset: 'Headset', drone: 'Drone', tv: 'TV', speaker: 'Speaker'};
 const DEV = Object.fromEntries(DEVS.map(d => [d.k, d]));
 const MODELS = [];
-for (let e = 1; e <= 8; e++) DEVS.forEach((d, i) => { if (e < d.a || e > d.b) return; if (d.k === 'phone') PHONES[e].forEach((p, f) => MODELS.push({id: 'phone' + e + FORMS[f], k: 'phone', e, i: 0, f, n: p[0], d: p[1], v: [1, 1.15, .85, 1.3][f]})); else MODELS.push({id: d.k + e, k: d.k, e, i, f: 0, n: d.m[e - d.a], v: d.v}); });
+for (let e = 1; e <= 8; e++) DEVS.forEach((d, i) => { if (e < d.a || e > d.b) return; if (d.k === 'phone') PHONES[e].forEach((p, f) => MODELS.push({id: 'phone' + e + FORMS[f], k: 'phone', e, i: 0, f, n: p[0], d: p[1], v: [1, 1.15, .85, 1.3][f]})); else MODELS.push({id: d.k + e, k: d.k, e, i, f: 0, n: d.k === 'earbuds' ? 'Earbuds' : DEV1[d.k], v: d.v}); });
 const MOD = Object.fromEntries(MODELS.map(m => [m.id, m]));
 
 // ---- parts catalogue: 10 categories x 8 eras x 4 makers

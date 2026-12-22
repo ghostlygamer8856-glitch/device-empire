@@ -15,7 +15,6 @@ const SPEC = {
  drone: ['Skyhook', {batt: 'Long-hover', cam: 'Steady-cam', shell: 'Crash-proof', chip: 'Find-home', store: 'Black-box'}],
  tv: ['Wallflower', {disp: 'Deep-black', audio: 'Room-shake', gpu: 'Sport-smooth', chip: 'Instant-on', batt: 'Low-bill', shell: 'Thin-frame'}],
  speaker: ['Boomhouse', {audio: 'Deep-bass', chip: 'Good-listener', cool: 'Quiet', batt: 'Party-long', shell: 'Splashproof'}]};
-const DEV1 = {phone: 'Phone', pc: 'PC', console: 'Console', laptop: 'Laptop', handheld: 'Handheld', camera: 'Camera', music: 'Music player', tablet: 'Tablet', watch: 'Watch', earbuds: 'Earbud', headset: 'Headset', drone: 'Drone', tv: 'TV', speaker: 'Speaker'};
 const SPECV = {}; Object.keys(SPEC).forEach(k => { SPECV[k] = MAKERS.length; MAKERS.push({n: SPEC[k][0], p: 11.2, c: .07, d: 5.5, r: 1, rare: 0, s: 'Made only for ' + DEV[k].n, k}); });
 // Special parts carry the device's own word instead of a maker's name
 { const base = part; part = id => { const p = base(id), M = MAKERS[p.v]; if (M.k) p.n = (SPEC[M.k][1][p.c] || M.n) + ' ' + CATS[p.c].t[p.e - 1]; return p; }; }
