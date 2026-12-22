@@ -217,9 +217,10 @@ function emblem(g, k, x, y, r) { // simple bold marks
   if (k === 9) { g.moveTo(0, r * .9); g.bezierCurveTo(-r * 1.5, -r * .2, -r * .6, -r * 1.2, 0, -r * .4); g.bezierCurveTo(r * .6, -r * 1.2, r * 1.5, -r * .2, 0, r * .9); g.fill(); }
   if (k === 10) { g.ellipse(0, 0, r, r * .58, 0, 0, 7); g.stroke(); g.beginPath(); g.arc(0, 0, r * .32, 0, 7); g.fill(); } g.restore();
 }
+// Set D.logoAt = [x, y, width, lift] before the back is made to put the logo on a clear spot (nothing in front of it).
 function backArt(D, b, o, z, dir = 1, oy = 0) { // o outline
   const k = D.opt, w = o.R ? o.R * 2 : o.w, h = o.R ? o.R * 2 : o.h, base = k.color || D.E.body, auto = lum(base) > .55 ? '#23262c' : '#f1f3f5';
   if (k.pat) { const g = new T.ShapeGeometry(outline(o, .05), 7), P = g.attributes.position, uv = g.attributes.uv, M = Math.max(w, h); for (let i = 0; i < P.count; i++) uv.setXY(i, P.getX(i) / M + .5, P.getY(i) / M + .5); b.add(g, patMat(k.pat, k.patc || auto), 0, oy, z, 0, dir < 0 ? PI : 0); }
-  if (k.logo || k.emb) { const s = Math.min(w, h) * .62, c = k.logoc || auto, m = texMat(['logo', k.logo, k.emb, c].join('|'), 384, 256, g => { g.fillStyle = g.strokeStyle = c; if (k.emb) emblem(g, k.emb, 192, k.logo ? 88 : 128, k.logo ? 66 : 96); if (k.logo) { g.font = F(k.emb ? 58 : 84, 700); g.textAlign = 'center'; g.fillText(k.logo, 192, k.emb ? 224 : 156, 368); } }, {transparent: true, metalness: .3, roughness: .3, polygonOffset: true, polygonOffsetFactor: -3}); b.plane(s, s * .667, m, 0, oy + (o.R ? 0 : -h * .06), z + dir * .004, dir < 0); }
+  if (k.logo || k.emb) { const s = Math.min(w, h) * .62, c = k.logoc || auto, m = texMat(['logo', k.logo, k.emb, c].join('|'), 384, 256, g => { g.fillStyle = g.strokeStyle = c; if (k.emb) emblem(g, k.emb, 192, k.logo ? 88 : 128, k.logo ? 66 : 96); if (k.logo) { g.font = F(k.emb ? 58 : 84, 700); g.textAlign = 'center'; g.fillText(k.logo, 192, k.emb ? 224 : 156, 368); } }, {transparent: true, metalness: .3, roughness: .3, polygonOffset: true, polygonOffsetFactor: -3}); const at = D.logoAt || [0, o.R ? 0 : -h * .06, s]; b.plane(at[2], at[2] * .667, m, at[0], oy + at[1], z + dir * (at[3] || .006), dir < 0); }
   return b;
 }
