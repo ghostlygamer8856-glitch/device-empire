@@ -69,6 +69,7 @@ const UI = {
   fill() { $$('[data-th]').forEach(e => { const id = e.dataset.th, l = e.dataset.lk ? JSON.parse(e.dataset.lk) : lookOpt(lookOf(id)); delete e.dataset.th; Bench.want(id, l, u => { if (!e.isConnected) return; const i = new Image(); i.src = u; i.alt = ''; e.prepend(i); }); }); },
   tick() {
     $('#cash').textContent = money(S.cash); $('#inc').textContent = (NET < 0 ? '-' : '+') + money(Math.abs(NET)) + '/s'; $('#rp').textContent = fmt(S.rp); $('#rps').textContent = '+' + fmt(rps()) + '/s'; $('#rare').textContent = fmt(S.rare);
+    const fl = $('#fl'), ld = Math.round((S.load || 0) * 100); fl.hidden = !S.lines.length; if (S.lines.length) { fl.lastChild.textContent = ld > 999 ? '999%+' : ld + '%'; fl.classList.toggle('hot', ld > 105); fl.setAttribute('aria-label', `Factory ${ld}% busy. Open the factory`); }
     $$('[data-c]').forEach(e => e.classList.toggle('no', S.cash < +e.dataset.c)); $$('[data-b]').forEach(e => e.classList.toggle('no', S.rare < +e.dataset.b));
     $$('[data-t]').forEach(e => { const s = (+e.dataset.t - now()) / 1000; e.textContent = s > 0 ? dur(s) : e.dataset.z || ''; }); $$('[data-j]').forEach(e => { const [a, b] = e.dataset.j.split(',').map(Number); e.style.width = clamp((now() - a) / (b - a) * 100, 0, 100) + '%'; });
     $$('[data-jf]').forEach(e => { const s = (+e.dataset.jf - now()) / 1000, c = boltCost(s); e.innerHTML = c ? `${ic_('gem')} ${c}` : 'Finish free'; e.classList.toggle('no', S.rare < c); });
