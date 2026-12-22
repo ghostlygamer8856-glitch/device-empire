@@ -1,0 +1,5 @@
+// Lists posts that have fewer than two comments of their own: node tools/talk.js
+const fs=require('fs'),g=n=>fs.readFileSync(__dirname+'/../js/'+n+'.js','utf8');
+const src=g('people').split('const YH = {}')[0]+(g('people').match(/const HUMAI = \[[\s\S]*?\];/)||[''])[0]+g('comments').split('// a post\'s own')[0];
+const add=g('chatter').match(/^(PEOPLE\.push|Object\.assign\(PERS|HUM\.push|HUMAI\.push|const BITS|const GEN)[\s\S]*?(?=^(PEOPLE|Object|HUM|const|function|\/\/))/gm).join('\n');
+new Function(src+add+`;const own=t=>ON.filter(x=>x[0].test(t)).flatMap(x=>x[1]);let n=0;const say=(k,t)=>{const c=own(t).length;n++;if(c<2)console.log(k,c,t)};HUM.forEach(t=>say('hum',t));HUMAI.forEach(t=>say('ai',t));Object.entries(PERS).forEach(([k,l])=>l.forEach(t=>say(k,t)));for(const d of BITS.did)say('did','x '+d+'. y');BITS.thing.forEach(d=>say('thing','rating '+d));BITS.quest.forEach(d=>say('quest','day 4 of '+d));BITS.op.forEach(d=>say('op','unpopular opinion: '+d));BITS.lost.forEach(d=>say('lost','things i lost today: '+d));BITS.doing.forEach(d=>say('do','it is 2am and i am '+d));console.log(n,'posts checked')`)();

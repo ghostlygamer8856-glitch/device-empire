@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Device Empire: build phones by hand, then take over the world</title>
+<meta name="description" content="A free browser game. Start in a garage with $50, put together every phone yourself in 3D, and grow through eight eras of tech.">
+<meta property="og:title" content="Device Empire"><meta property="og:description" content="Start in a garage with $50. Put together every phone yourself."><meta property="og:image" content="https://ghostlygamer8856-glitch.github.io/device-empire/icons/share.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icons/192.png"><link rel="apple-touch-icon" href="../icons/192.png"><meta name="theme-color" content="#0d4650">
+<style>
+@font-face{font-family:Saira;font-weight:500;font-display:swap;src:url(../fonts/saira-500.woff2) format('woff2')}
+@font-face{font-family:Saira;font-weight:700;font-display:swap;src:url(../fonts/saira-700.woff2) format('woff2')}
+:root{--mat:#1b7f8f;--deep:#0d4650;--go:#ffd21f;--ink:#14171c;--w:min(1120px,100vw - 40px)}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}body{font:500 18px/1.5 Saira,system-ui,sans-serif;background:var(--deep);color:#fff;overflow-x:hidden}
+a{color:inherit}a:focus-visible,.line:focus-visible{outline:3px solid var(--go);outline-offset:3px}img{display:block;max-width:100%}
+.in{width:var(--w);margin:auto}
+/* the cutting mat from the game is the whole first screen */
+.mat{background-color:var(--mat);background-image:linear-gradient(#ffffff2e 2px,transparent 2px),linear-gradient(90deg,#ffffff2e 2px,transparent 2px),linear-gradient(#ffffff14 1px,transparent 1px),linear-gradient(90deg,#ffffff14 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;padding:max(28px,env(safe-area-inset-top)) 0 0}
+h1{font-size:clamp(52px,11vw,132px);line-height:.88;letter-spacing:-.02em;font-weight:700;max-width:9ch}
+.lead{font-size:clamp(19px,2.4vw,25px);line-height:1.35;max-width:31ch;margin:20px 0 26px}
+.go{display:flex;flex-wrap:wrap;gap:12px}.b{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:10px 26px;border-radius:13px;font-weight:700;font-size:20px;text-decoration:none;background:var(--go);color:var(--ink)}.b.two{background:#0d4650;color:#fff}.b:hover{filter:brightness(1.06)}
+.small{font-size:15px;opacity:.92;margin-top:12px}
+/* eight phones, one per era */
+.line{display:flex;gap:clamp(26px,4vw,54px);overflow-x:auto;padding:46px max(20px,calc((100vw - 1120px)/2)) 0;scroll-snap-type:x proximity;scrollbar-width:none;align-items:end;background:linear-gradient(var(--deep),var(--deep)) bottom/100% 76px no-repeat}.line::-webkit-scrollbar{display:none}
+.line figure{flex:none;scroll-snap-align:center;display:grid;justify-items:center;gap:18px}.line img{height:clamp(220px,34vw,330px);width:auto;max-width:none;filter:drop-shadow(26px 30px 14px #0006)}
+.line figcaption{height:76px;min-width:130px;text-align:center;padding-top:12px;line-height:1.2}.line figcaption b{display:block;font-size:24px}.line figcaption span{font-size:15px;opacity:.85;white-space:nowrap}
+.sec{padding:clamp(56px,9vw,110px) 0}h2{font-size:clamp(34px,5vw,60px);line-height:1;letter-spacing:-.01em;font-weight:700;max-width:16ch}.sec p{max-width:46ch;margin-top:16px}
+.duo{display:grid;grid-template-columns:1fr auto;gap:clamp(28px,6vw,90px);align-items:center}.ph{width:min(270px,40vw);height:auto;border-radius:26px;border:7px solid #06252b;box-shadow:0 26px 60px #0007}.pair{display:flex;gap:18px}.pair .ph+.ph{margin-top:54px}
+.y{background:#fff;color:var(--ink)}.y .duo{grid-template-columns:auto 1fr}.y .ph{border-color:var(--ink)}
+.say{display:grid;gap:12px;margin-top:28px}.say div{border:1px solid #dde1e6;border-radius:16px 16px 16px 4px;padding:12px 16px;max-width:440px}.say b{display:block;font-size:15px}.say div:nth-child(even){margin-left:clamp(0px,5vw,60px);border-radius:16px 16px 4px 16px}
+.pc img{border-radius:14px;box-shadow:0 30px 80px #0008;margin-top:40px;width:100%;height:auto}
+ol{padding-left:22px;margin-top:14px;max-width:52ch}li{margin:7px 0}
+.get{background:var(--ink)}.get .in{display:grid;grid-template-columns:1fr 1fr;gap:44px}.get h3{font-size:28px;line-height:1.1}
+footer{background:var(--ink);padding:0 0 40px;font-size:15px}footer .in{border-top:1px solid #fff2;padding-top:22px;opacity:.85}
+@media(min-width:900px){h1{max-width:none}}@media(max-width:760px){.duo,.y .duo,.get .in{grid-template-columns:1fr}.ph{width:min(230px,42vw)}.y .duo>img{justify-self:center;width:min(280px,72vw);order:2}.b{width:100%}.line img{height:230px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header class="mat"><div class="in"><h1>Device Empire</h1><p class="lead">Start in a garage with $50. Put together every phone yourself. End up selling things nobody has invented yet.</p>
+<div class="go"><a class="b" href="../">Play now</a><a class="b two" href="#windows">Get it for Windows</a></div><p class="small">Free, no account, works on phones and computers.</p></div>
+<div class="line" tabindex="0" role="group" aria-label="One phone from each of the eight eras">
+<figure><img src="img/era1.webp" alt="Grey flip phone with a green screen"><figcaption><b>1996</b><span>Brick and Flip</span></figcaption></figure>
+<figure><img src="img/era2.webp" alt="Light blue slider phone"><figcaption><b>2001</b><span>Y2K</span></figcaption></figure>
+<figure><img src="img/era3.webp" alt="Early touchscreen phone"><figcaption><b>2008</b><span>Smartphone Dawn</span></figcaption></figure>
+<figure><img src="img/era4.webp" alt="Thin glass and metal phone"><figcaption><b>2014</b><span>Slab Age</span></figcaption></figure>
+<figure><img src="img/era5.webp" alt="Folding phone, open"><figcaption><b>2024</b><span>Modern</span></figcaption></figure>
+<figure><img src="img/era6.webp" alt="Phone with a screen that rolls out"><figcaption><b>2035</b><span>Near Future</span></figcaption></figure>
+<figure><img src="img/era7.webp" alt="Crystal phone with a gold edge"><figcaption><b>2070</b><span>Far Future</span></figcaption></figure>
+<figure><img src="img/era8.webp" alt="Glowing dark red living phone"><figcaption><b>????</b><span>Beyond</span></figcaption></figure>
+</div></header>
+<main>
+<section class="sec"><div class="in duo"><div><h2>You really build them</h2><p>Spread the solder paste, place the chips, melt it with hot air, plug in the cables and hold the screws until they are tight. If you rush it, the phone may not turn on.</p><p>There are 111 devices: phones, PCs, laptops, consoles, cameras, TVs, drones and more. Each one has its own insides.</p></div><div class="pair"><img class="ph" src="img/board.webp" width="585" height="1170" loading="lazy" alt="Placing chips on a blue circuit board"><img class="ph" src="img/build.webp" width="585" height="1170" loading="lazy" alt="Fitting a processor into an open phone"></div></div></section>
+<section class="sec y"><div class="in duo"><img class="ph" src="img/yapper.webp" width="585" height="1170" loading="lazy" alt="Yapper, the social app inside the game"><div><h2>Everybody has an opinion</h2><p>Yapper is the app inside the game where rivals show off, customers complain and grandma posts by accident. Answer them, go live, or start a fight with a company worth a thousand times more than yours.</p>
+<div class="say"><div><b>burnt toast</b>the wifi went out and i met my family. they seem nice</div><div><b>zoe (tired)</b>what are their names</div><div><b>big mike</b>do they have a password too</div></div></div></div></section>
+<section class="sec pc"><div class="in"><h2>Then it runs without you</h2><p>Buy factory lines, research 460 projects, launch on stage, and pass 17 rival brands on the way to number one. Your company keeps earning while the game is closed.</p><img src="img/pc.webp" width="1440" height="855" loading="lazy" alt="Device Empire on a computer, with a folding phone on the workbench"></div></section>
+<section class="sec get" id="windows"><div class="in"><div><h3>Windows</h3><p>Installs like a normal game, works offline and updates itself.</p><p><a class="b" href="https://github.com/ghostlygamer8856-glitch/device-empire/releases/latest/download/DeviceEmpireSetup.exe">Download for Windows</a></p><p class="small">For 64-bit Windows 10 and 11. Windows may show a blue warning, because this is a small game without a paid certificate. To go on, choose More info, then Run anyway.</p></div>
+<div><h3>iPhone and Android</h3><p>No store needed. It gets its own icon and works offline.</p><ol><li><a href="../">Open the game</a> in your browser.</li><li>Open the share or browser menu.</li><li>Choose Add to Home Screen.</li></ol><p class="small">Saves stay on each device. To move one, copy the backup code in settings and load it on the other device.</p></div></div></section>
+</main><footer><div class="in">Every brand and person in Device Empire is made up.</div></footer>
+</body></html>

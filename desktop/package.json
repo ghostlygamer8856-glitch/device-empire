@@ -1,0 +1,9 @@
+{
+  "name": "device-empire",
+  "productName": "Device Empire",
+  "version": "1.0.0",
+  "description": "Build devices by hand and grow a tech empire.",
+  "author": "Device Empire",
+  "main": "main.js",
+  "private": true
+}

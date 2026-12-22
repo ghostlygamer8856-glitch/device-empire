@@ -10,7 +10,7 @@ const appHead = id => `<div class="ah"><button data-a="tab:apps" aria-label="Bac
 const inApp = () => ['apps', 'world', 'empire', 'hq'].includes(UI.tab) || UI.tab === 'prod' && !!APPX['prod:' + UI.sub.prod];
 const appDot = (d, id) => { const [g, k] = id.split(':'); return (d[g] || {})[k] || 0; };
 // apps that deserve a red dot on the bottom bar, not only on their own icon
-const appAlert = d => Object.values(d.empire).some(x => x) || ['trips', 'con', 'regions'].some(k => d.world[k]) || !S.fix.on && d.prod.fix || !S.app.on && d.prod.app || S.app.job && S.app.job.ok || d.prod.ai;
+const appAlert = d => Object.values(d.empire).some(x => x) || d.world.trips > 0 || S.app.job && S.app.job.ok || d.prod.ai > 0;
 const AppsUI = {
   apps() { const soon = []; return APPL.map(([n, l]) => { const o = l.filter(a => a[4]() || (soon.push(a), 0)); return o.length ? `<h2>${n}</h2><div class="apg">${o.map(a => `<button data-a="openapp:${a[0]}">${aicon(a)}<span>${a[1]}</span><i class="ct" data-n="${a[0]}" hidden></i></button>`).join('')}</div>` : ''; }).join('') + (soon.length ? `<h2>Unlock later</h2><div class="apg off">${soon.map(a => `<div>${aicon(a)}<span>${a[1]}</span><small>${a[5]}</small></div>`).join('')}</div>` : ''); },
   yap() { return this.news_(); }

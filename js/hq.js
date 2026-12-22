@@ -2,7 +2,7 @@
 const HQ = {
   yaw: -.7, pitch: .72, sel: null, place: null,
   init() { this.s = new T.Scene(); this.s.environment = Bench.env; this.g = new T.Group(); this.s.add(this.g); const L = this.L = new T.DirectionalLight('#fff4e4', 1.2); L.position.set(-5, 9, 7); L.castShadow = true; L.shadow.mapSize.set(1024, 1024); Object.assign(L.shadow.camera, {left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 34}); L.shadow.bias = -.002; L.shadow.normalBias = .03; this.s.add(L, new T.HemisphereLight('#fff', '#667', .35)); this.w = new T.PerspectiveCamera(30, 1, .1, 120); },
-  show(top, bottom) { if (!this.s) this.init(); Bench.mode = 'hq'; Bench.rect = {top, bottom}; Bench.camReset(); Bench.ratio(); this.build(); },
+  show(top, bottom) { if (!this.s) this.init(); Bench.mode = 'hq'; Bench.rect = {top, bottom}; Bench.camReset(); Bench.ratio(); Bench.hot = performance.now() + 600; this.build(); },
   build() {
     this.g.traverse(o => o.geometry && o.geometry.dispose()); this.g.clear(); const O = hqTier(), n = O.g, t = S.hq.t, fl = FLOORS[S.hq.fl] || O.f, wl = WALLC[S.hq.wl] || O.w, h = 1.9, b = bag(), H = n / 2; this.n = n;
     b.box(n + .3, .3, n + .3, mat('#3a3f46', 0, .8), 0, -.17, 0); const f1 = mat(fl, 0, t > 4 ? .3 : .7), f2 = mat('#' + new T.Color(fl).multiplyScalar(.9).getHexString(), 0, .7); for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) b.box(.98, .04, .98, (i + j) % 2 ? f1 : f2, i - H + .5, 0, j - H + .5);
@@ -59,7 +59,7 @@ const HQ = {
   free() { const n = hqTier().g; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!S.hq.it.some(i => i.x === x && i.y === y)) return [x, y]; return null; },
   frame(dt) {
     const B_ = Bench, c = B_.cam, n = this.n, t = B_.t; this.g.rotation.set(this.pitch, 0, 0); this.g.rotation.order = 'XYZ'; this.g.rotation.y = this.yaw;
-    const h = B_.H - B_.rect.top - B_.rect.bottom, ppu = Math.min(B_.W * .94 / (n * 1.5), h * .94 / (n * 1.12 + 1)); c.position.set(0, .4, B_.H / (2 * ppu * Math.tan(PI / 12)) / clamp(B_.zoom, .6, 3)); c.updateMatrixWorld(); this.g.position.y = 0;
+    const h = B_.H - B_.rect.top - B_.rect.bottom, ppu = Math.min(B_.wide() * .94 / (n * 1.5), h * .94 / (n * 1.12 + 1)); c.position.set(0, .4, B_.H / (2 * ppu * Math.tan(PI / 12)) / clamp(B_.zoom, .6, 3)); c.updateMatrixWorld(); this.g.position.y = 0;
     this.items.forEach((o, i) => { const u = o.userData, k = S.hq.it[i]; if (u.mv) u.mv.forEach((m, j) => m.position.x = ((t * .3 + j / 3) % 1) - .5); if (u.rot) u.rot.rotation.y = t * 1.2; if (u.sw) u.sw.rotation.y = Math.sin(t * 1.4 + i) * 1.1; if (u.fish) u.fish.forEach((f, j) => { const a = t * (.5 + j * .2) + j * 2; f.position.set(Math.sin(a) * .3, .55 + j * .1, Math.cos(a) * .08); f.rotation.y = Math.cos(a) > 0 ? 0 : PI; }); if (u.bob) o.position.y = .02 + Math.abs(Math.sin(t * 2)) * .03; });
     this.cur.visible = !!this.sel; if (this.sel) this.cur.position.set(this.sel.x - n / 2 + .5, .03, this.sel.y - n / 2 + .5);
     this.s.background = B_.scene.background; const r = B_.r; r.setScissorTest(false); r.setViewport(0, 0, B_.W, B_.H); r.render(this.s, c);
