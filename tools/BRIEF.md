@@ -1,5 +1,5 @@
 # Device Empire: shared brief for model makers
-Phone browser game (three.js r149, plain global scripts, no build step, no modules). Read `site/js/kit.js`, then `site/js/models.js`, then your own file. The code style is dense; match it, with short comments.
+Phone browser game (three.js r149, plain global scripts, no build step, no modules). Read `docs/js/kit.js`, then `docs/js/models.js`, then your own file. The code style is dense; match it, with short comments.
 
 ## How a device works
 `make(type, era, opt)` runs `B[type](D)`. Convention: the device is built from its BACK. +Z is the open side the player drops parts into; the finished FRONT faces -Z. (PC: open side panel is +Z and its front bezel is +X. Console, disc player, earbuds, drone: +Z is the top.)
