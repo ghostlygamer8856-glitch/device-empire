@@ -73,11 +73,11 @@ const COLORS = [['Factory',''],['Bone','#ebe6da'],['Ink','#17181c'],['Tomato','#
 const FINISH = [['Factory',null],['Matte',[0,.85]],['Gloss',[0,.12]],['Metal',[.95,.28]],['See-through','x']];
 const EVENTS = [
  {t:'A creator wants to review your newest device.',a:['Send it over','Income ×2 for 90 seconds',{b:[2,90]}],b:['Ask for a fee','Get 60 seconds of income',{s:60}]},
- {t:'Chip shortage! Suppliers are panicking.',a:['Buy scrap','Get 8 bolts',{r:8}],b:['Wait it out','Get research points',{p:60}]},
+ {t:'Chip shortage! Suppliers are panicking.',a:['Buy scrap','Get 8 gems',{r:8}],b:['Wait it out','Get research points',{p:60}]},
  {t:'A school needs a big batch of devices.',a:['Sell at full price','Get 3 minutes of income',{s:180}],b:['Give a discount','Income ×1.5 for 4 minutes',{b:[1.5,240]}]},
- {t:'Someone left a crate of old gadgets at your door.',a:['Strip it for parts','Get 10 bolts',{r:10}],b:['Study it','Get research points',{p:120}]},
+ {t:'Someone left a crate of old gadgets at your door.',a:['Strip it for parts','Get 10 gems',{r:10}],b:['Study it','Get research points',{p:120}]},
  {t:'Your device showed up in a movie!',a:['Run ads','Income ×3 for 60 seconds',{b:[3,60]}],b:['Sell the prop','Get 2 minutes of income',{s:120}]},
- {t:'A rival engineer wants to join you.',a:['Hire them','Get research points',{p:180}],b:['Ask for secrets','Get 6 bolts',{r:6}]}];
+ {t:'A rival engineer wants to join you.',a:['Hire them','Get research points',{p:180}],b:['Ask for secrets','Get 6 gems',{r:6}]}];
 
 // ---- headquarters
 const OFFICE = [{n:'Garage',g:5,f:'#8b8f94',w:'#b5a68f'},{n:'Shop',g:6,f:'#b98a5a',w:'#e8dcc4'},{n:'Loft office',g:7,f:'#a7683f',w:'#b5553c'},{n:'Studio',g:8,f:'#d8dce0',w:'#f2f4f6'},{n:'Campus',g:9,f:'#c9b491',w:'#5f8f63'},{n:'Skyscraper',g:10,f:'#3a4452',w:'#7fa6c9'},{n:'Undersea lab',g:11,f:'#2f6f7a',w:'#154a5e'},{n:'Orbital station',g:12,f:'#e4e7ec',w:'#1a1d33'}];

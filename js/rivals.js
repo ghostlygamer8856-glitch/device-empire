@@ -155,7 +155,7 @@ const RivA = {
 function rivalNotes() {
   if (UI.ui !== 'home') return;
   if (DUELR) { const {win, d, g} = DUELR, R = RIV_[d.k]; DUELR = null; win ? Snd.good(5) : Snd.bad(); UI.say(`<h2>${win ? 'You won!' : R.n + ' wins this one'}</h2><div class="vs dk"><div>${bmk('you')}<b>${fmt(d.me)}</b><small>${esc(you())}</small></div><i>vs</i><div>${bmk(d.k)}<b>${fmt(d.it)}</b><small>${R.n}</small></div></div><p>${win ? `${g}. ${R.n} lost some fans to you.` : 'Try a new phone, a campaign or a lower price just before the next one.'}</p><button class="btn go big" data-a="close">${win ? 'Nice' : 'Next time'}</button>`); if (UI.tab === 'world') UI.soft(); }
-  if (RKUP) { const u = RKUP; RKUP = null; Snd.good(4); UI.toast(`You are number ${u.m} in phones! +${money(u.c)} and a bolt`); }
+  if (RKUP) { const u = RKUP; RKUP = null; Snd.good(4); UI.toast(`You are number ${u.m} in phones! +${money(u.c)} and a gem`); }
   if (FLASH && UI.tab !== 'research') { const n = FLASH; FLASH = null; if (n.a === 'new' || n.a === 'ahead') UI.say(`${newsPic(n, 1)}<small>Breaking news</small><h2 class="hd">${esc(n.t)}</h2><button class="btn go big" data-a="art:${n.i}">Read the story</button><button class="btn big" data-a="close">Later</button>`); else UI.toast(n.t); }
   if (UI.tab === 'world' && UI.sub.world === 'market' && S.duel && $('#modal').hidden && $('#pane').scrollTop < 60) UI.soft();
 }

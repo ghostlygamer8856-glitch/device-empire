@@ -22,7 +22,7 @@ const REGN = Object.fromEntries(REGIONS.map(r => [r.k, r]));
 const CLIENTS = ['Brightline Mobile','Tallwave Telecom','Bright Futures School','City Hall','Skyport Duty Free','Gadget Harbor','Parcel Pals','Night Bus Co','Grand Hotel Group','Mountain Rescue','The Opera House','Fern Hospital'];
 const STAFF = [
  {k:'res',n:'Researchers',d:'+25% research points each',c:300,g:1.75},{k:'asm',n:'Factory workers',d:'+5% factory speed each',c:500,g:1.8},{k:'sale',n:'Salespeople',d:'+4% demand each',c:700,g:1.85},
- {k:'sup',n:'Support team',d:'Clear returned units on their own',c:1200,g:2.1},{k:'des',n:'Designers',d:'+6% launch hype and commission pay each',c:900,g:1.9},{k:'test',n:'Crash testers',d:'Drop, sink and crush your devices for you. Every level makes them better and faster',c:800,g:1.9},{k:'fix',n:'Scavengers',d:'Find bolts over time',c:4000,g:3}];
+ {k:'sup',n:'Support team',d:'Clear returned units on their own',c:1200,g:2.1},{k:'des',n:'Designers',d:'+6% launch hype and commission pay each',c:900,g:1.9},{k:'test',n:'Crash testers',d:'Drop, sink and crush your devices for you. Every level makes them better and faster',c:800,g:1.9},{k:'fix',n:'Scavengers',d:'Find gems over time',c:4000,g:3}];
 const PERKS = [
  {k:'cash',n:'Old money',d:'+50% revenue forever',x:20,c:2},{k:'rp',n:'Big brain',d:'+50% research points forever',x:20,c:2},{k:'fast',n:'Time bender',d:'Research and building finish 15% faster',x:6,c:3},
  {k:'crew',n:'Loyal crew',d:'One more building crew',x:2,c:5},{k:'lab',n:'Second lab',d:'One more research slot from the start',x:2,c:6},{k:'shelf',n:'Wide shelves',d:'Sell one more product at a time',x:3,c:4},
@@ -57,6 +57,8 @@ const hasOS = id => OS_[id].v === 0 ? OS_[id].e <= S.era : !!S.res[nodeOf('os', 
 
 // ---- design maths: stats 0-10, score 0-100
 const partPow = (p, e) => Math.max(.4, p.p - 4.2 * (e - p.e));
+// Free parts can take a device to about 90. The last stretch, up to 100, is what the gem parts are for
+const KTOP = {camera: .94, music: .95, earbuds: .93, speaker: .94, drone: .97}, scoreOf = raw => clamp_(raw <= 75 ? raw : raw <= 120 ? 75 + (raw - 75) / 3 : 90 + (raw - 120) * .9, 1, 100);
 function judge(k, e, parts, q = .85, os, apps, ex) {
   const XT = (ex || []).map(i => EXTRA[i]).filter(Boolean), X = XT.filter(x => !x.sl), TX = XT.filter(x => x.sl);
   const u = uses(k, e), P = Object.keys(u).map(c => part(parts[c])), pw = {}; P.forEach(p => pw[p.c] = partPow(p, e));
@@ -65,7 +67,7 @@ function judge(k, e, parts, q = .85, os, apps, ex) {
   let W = 0, s = 0; for (const c in u) { W += u[c]; s += u[c] * st[c]; } let soft = 0;
   if (HASOS[k]) { const O = OS_[os] || OSES.find(o => o.e === e && !o.v); soft = clamp_(O.soft - 4 * (e - O.e) + (apps || []).reduce((a, i) => a + Math.max(0, APP_[i].soft - .5 * (e - APP_[i].e)), 0) * .8, 0, 10); st.soft = soft; W += 2.5; s += 2.5 * soft; }
   const mk = {}; P.forEach(p => { if (p.v < 4) mk[p.v] = (mk[p.v] || 0) + 1; }); const set = Object.keys(mk).length <= 1;
-  const raw = s / W * 10 * (.72 + .28 * q) * (set ? 1.05 : 1) * 1.08 + X.reduce((a, x) => a + Math.max(.3, 1.4 - .4 * (e - x.e)), 0) + 4 * Math.min(1, TX.reduce((a, x) => a + techFresh(x, e), 0) / Math.max(1, techOf(k, e, 'phone4').length)), score = clamp_(raw, 1, 100);
+  const raw = (KTOP[k] || 1) * (s / W * 10 * (.72 + .28 * q) * (set ? 1.05 : 1) * 1.08 + X.reduce((a, x) => a + Math.max(.3, 1.4 - .4 * (e - x.e)), 0) + 4 * Math.min(1, TX.reduce((a, x) => a + techFresh(x, e), 0) / Math.max(1, techOf(k, e, 'phone4').length))), score = scoreOf(raw);
   const cost = (P.reduce((a, p) => a + p.k * Math.pow(5, p.e - e), 0) + (st.soft ? .015 * (OS_[os] ? OS_[os].v : 0) : 0) * 1.1 + .16) * (1 - Math.min(55, fx('cost') + fx('cx:' + k) + 2 * sk('hag') + 3 * S.bf + (X.some(x => x.f === 'cheap') ? 8 : 0)) / 100);
   return {st, raw, score, cost, set, hot: u.cool && st.cool < 4, thirsty: st.batt < 3.5};
 }
@@ -123,7 +125,7 @@ const linePow = lv => 60 * Math.pow(1.5, lv - 1), lineCost = i => linePow(S.line
   behind = () => clamp_(S.load || 0, 1, 6), lineSec = (i, n = 1) => Math.min(1200, 3 * Math.pow(1.13, S.lines[i] + n - 1)) * (1 + .15 * (n - 1)) / behind(),
   // the plan behind the "keep up" button: which lines need how many levels until everybody gets a device
   keepUp = () => { const free = S.lines.map((l, i) => i).filter(i => !jobFor('line', i)), L = [...S.lines], add = {}, sum = () => L.reduce((a, l) => a + linePow(l), 0), goal = sum() * (S.load || 0) * 1.25; S.jobs.forEach(j => { if (j.k === 'line') L[j.id] += j.n || 1; }); let c = 0, short = 0; for (let g = 0; g < 400 && free.length && sum() < goal; g++) { const i = free.reduce((a, b) => L[b] < L[a] ? b : a); if (!add[i] && Object.keys(add).length >= crews() - S.jobs.length) { const o = Object.keys(add); if (!o.length) break; const k = +o.reduce((a, b) => L[b] < L[a] ? b : a), p = linePow(L[k]) * 16; if (c + p > S.cash) { short = 1; break; } c += p; add[k]++; L[k]++; continue; } const p = linePow(L[i]) * 16; if (c + p > S.cash) { short = 1; break; } c += p; add[i] = (add[i] || 0) + 1; L[i]++; } return {add, c, short, n: Object.values(add).reduce((a, x) => a + x, 0), to: sum() / Math.max(1e-9, goal / 1.25)}; };
-const newLv = () => S.lines.length ? Math.max(1, Math.min(...S.lines) - 1) : 1, newLineCost = () => S.lines.length ? linePow(newLv()) * 60 : 3500 * Math.pow(6, S.era - 1);
+const newLv = () => S.lines.length ? Math.max(1, Math.min(...S.lines) - 1) : 1, newLineCost = () => S.lines.length ? linePow(newLv()) * 60 : 3500 * Math.pow(3, S.era - 1);
 // The garage: what your own hands and a few friends can make. Hands stay useful later through better tools.
 const factoryPow = () => S.lines.reduce((a, l) => a + linePow(l), 0) * (1 + fx('speed') / 100) * (1 + .05 * sf('asm')) * (1 + hqSum('spd') / 100) * (1 + .06 * S.bf) * (1 + .04 * sk('lead')) * (1 + .05 * aiLv('bot'));
 const tapPow = () => Math.max(TOOLS[S.gar.tap].p, factoryPow() * .12) * (1 + fx('hand') / 200) * (1 + .2 * sk('hands')), helpPow = () => 5 * S.gar.help * (1 + .3 * sk('lead')) * Math.pow(3, S.era - 1), helpCost = () => 140 * Math.pow(1.7, S.gar.help), makePow = () => factoryPow() + helpPow();
@@ -167,7 +169,7 @@ function jobsTick() { const d = S.jobs.filter(j => j.end <= now()); if (d.length
 const bfMax = 12, bfCost = () => nw(U0(S.era) * 160 * Math.pow(.55, S.era - 2)) * Math.pow(2.1, S.bf), bfSec = () => Math.min(3600, 60 * Math.pow(1.6, S.bf));
 // ---- money men
 const loanSize = () => Math.max(U(S.era) * 14, income() * 90), stakeGet = () => income() * 200 + U(S.era) * 6, stakeBack = () => income() * 520 + U(S.era) * 20;
-function newMarket() { const r = income() * 60 + U(S.era) * 1.5, D = [{t: 'Bag of bolts', d: '3 bolts, no questions asked', c: r * 1.4, r: 3}, {t: 'Borrowed notes', d: 'A stack of research points', c: r * 1.6, p: .7}, {t: 'Parts coupon', d: 'Parts cost 20% less for 5 minutes', c: r * 1.2, x: 1}, {t: 'Mystery box', d: 'It rattles. Could be worth a lot, or nothing', c: r, m: 1}, {t: 'Flyer kids', d: 'Your newest device gets extra hype', c: r * 1.3, h: .8}, {t: 'Old toolbox', d: '8 bolts and a smell of oil', c: r * 3.4, r: 8}]; if (S.bf) D.push({t: 'Spare circuit board', d: 'One board, ready to use', c: r * .8, b: 1}); D.sort(() => Math.random() - .5); S.mk = {until: now() + 300e3, l: D.slice(0, 3)}; }
+function newMarket() { const r = income() * 60 + U(S.era) * 1.5, D = [{t: 'Bag of gems', d: '3 gems, no questions asked', c: r * 1.4, r: 3}, {t: 'Borrowed notes', d: 'A stack of research points', c: r * 1.6, p: .7}, {t: 'Parts coupon', d: 'Parts cost 20% less for 5 minutes', c: r * 1.2, x: 1}, {t: 'Mystery box', d: 'It rattles. Could be worth a lot, or nothing', c: r, m: 1}, {t: 'Flyer kids', d: 'Your newest device gets extra hype', c: r * 1.3, h: .8}, {t: 'Old toolbox', d: '8 gems and a smell of oil', c: r * 3.4, r: 8}]; if (S.bf) D.push({t: 'Spare circuit board', d: 'One board, ready to use', c: r * .8, b: 1}); D.sort(() => Math.random() - .5); S.mk = {until: now() + 300e3, l: D.slice(0, 3)}; }
 const regionCost = r => r.c, storeCost = k => (REGN[k].c * .25 + 2500) * Math.pow(2.6, S.store[k] || 0), storeSec = k => Math.min(7200, 30 * Math.pow(2.1, S.store[k] || 0));
 const staffCost = k => { const t = STAFF.find(x => x.k === k); return t.c * Math.pow(t.g * .9, sf(k)); };
 
