@@ -48,7 +48,7 @@ const Coach = {
     const b = c.lastChild, H = innerHeight, h = b.offsetHeight; if (r) { const i = c.firstChild; [i.style.left, i.style.top, i.style.width, i.style.height] = box.split(',').map(x => x + 'px'); const below = r.bottom + 18 + h < H; b.style.top = clamp(below ? r.bottom + 18 : r.top - h - 18, 64, H - h - 10) + 'px'; } else b.style.top = (s.low ? H - h - 136 : H / 2 - h / 2) + 'px';
   },
   // the first time a kind of work comes up on the bench
-  step(t) { const h = HOWTO[t]; S.tips = S.tips || {}; if (!h || S.tips[t]) { if (this.how) { this.how = 0; this.hide(); } return; } S.tips[t] = 1; this.how = 1; const c = $('#coach'); c.className = 'how'; c.innerHTML = `<div><b>${h[0]}</b><p>${h[1]}</p><div><button class="btn go" data-a="howok">Got it</button></div></div>`; c.hidden = false; this.k = 'how'; }
+  step(t) { const h = HOWTO[t]; S.tips = S.tips || {}; if (!h || S.tips[t]) { if (this.how) { this.how = 0; this.hide(); } return; } S.tips[t] = 1; this.how = 1; const c = $('#coach'); c.className = 'how' + (['place', 'mount', 'cable', 'unplug'].includes(t) ? '' : ' low'); c.innerHTML = `<div><b>${h[0]}</b><p>${h[1]}</p><div><button class="btn go" data-a="howok">Got it</button></div></div>`; c.hidden = false; this.k = 'how'; }
 };
 const GuideUI = {
   sc_: 0, fg: 0, busy() { return this.fg > 0 || performance.now() - this.sc_ < 420; },
