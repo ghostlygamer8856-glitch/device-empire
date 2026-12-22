@@ -52,7 +52,7 @@ class Dev {
   holo(o, x, y, z) { o.position.set(x, y, z * .75); o.children.forEach(c => c.scale.setScalar(.72)); o.visible = false; this.root.add(o); this.holos.push(o); }
   // k 0..1: switch screens and lights on
   power(k) { this.screens.forEach(s => s.emissiveIntensity = k * (this.e === 1 ? .8 : 1)); this.holos.forEach(h => { h.visible = k > .02; h.scale.setScalar(Math.max(.01, k)); }); }
-  tick(t, k) { if (k > 0) { this.spins.forEach(s => s.rotation.z = t * 9); this.holos.forEach((h, i) => { h.rotation.y = t * .9; h.children.forEach((c, j) => { if (j) c.rotation.x = t * (.5 + j * .3); }); }); } }
+  tick(t, k) { if (this.anim) this.anim(t, k); if (k > 0) { this.spins.forEach(s => s.rotation.z = t * 9); this.holos.forEach((h, i) => { h.rotation.y = t * .9; h.children.forEach((c, j) => { if (j) c.rotation.x = t * (.5 + j * .3); }); }); } }
   explode(k) { const n = this.parts.length; this.parts.forEach(p => { const d = p.view === 'front' ? -1 : 1; p.obj.position.set(p.home.x + (p.ex ? p.ex[0] * k : 0), p.home.y + (p.ex ? p.ex[1] * k : 0), p.home.z + d * k * p.i * 3.4 / n * (p.ex ? .3 : 1)); }); }
   dispose() { this.root.traverse(o => { if (o.geometry) o.geometry.dispose(); }); this.screens.forEach(s => s.dispose()); }
 }
