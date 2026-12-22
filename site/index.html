@@ -4,7 +4,7 @@
 <meta name="claude:search" content="A 3D incremental tycoon game for phones and computers. The player designs devices from a big parts catalogue, puts them together by hand on a repair mat (snapping parts, driving screws, soldering, routing cables), sets a price, launches them, runs factory lines, researches eight eras from flip phones to the far future, and furnishes a 3D headquarters. A tycoon, idle, clicker and assembly simulator in one.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="tree.css">
 </head><body data-ui="load">
 <canvas id="cv" aria-label="3D workbench"></canvas>
 <div id="load"><h1>Device empire</h1><p id="loadt">Setting up the workbench…</p><div class="bar"><i id="loadb"></i></div></div>
@@ -30,7 +30,7 @@
 </defs></svg>
 <script>
 { // fetch scripts in order with a real progress bar
-  const files = ['lib/three.min', 'js/data', 'js/kit', 'js/models', 'js/econ', 'js/bench', 'js/hq', 'js/game']; let n = 0;
+  const files = ['lib/three.min', 'js/data', 'js/kit', 'js/models', 'js/dev_phones', 'js/dev_big', 'js/dev_small', 'js/econ', 'js/tree', 'js/bench', 'js/hq', 'js/game']; let n = 0;
   const go = () => { if (n >= files.length) return; const s = document.createElement('script'); s.src = files[n] + '.js'; s.onload = () => { n++; const l = document.getElementById('loadb'); if (l) l.style.width = n / files.length * 100 + '%'; go(); }; s.onerror = () => { document.getElementById('loadt').textContent = 'Something did not load. Reopen the page to try again.'; }; document.body.append(s); }; go();
 }
 </script></body></html>

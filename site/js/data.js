@@ -25,10 +25,21 @@ const DEVS = [
  {k:'drone',n:'Drones',a:5,v:2.3,m:['Quad Cam','Hexa Lift','Ion Glider','Wisp']},
  {k:'tv',n:'TVs',a:1,v:1.9,m:['Tube 14','Silver Tube','Flat Panel','Curve 4K','Gallery TV','Clear View','Window','Portal Wall']},
  {k:'speaker',n:'Speakers',a:4,v:1.2,m:['Boom One','Talkback','Room Sense','Sound Prism','Choir']}];
+// Phones come in four forms per era. Form 0 is the name in the list above.
+const PHONES = [0,
+ [['Clamshell C1','flip phone with a stubby antenna'],['Brick 100','tall brick with rubber keys and a fat antenna'],['Bar 32','rounded candy bar with a tiny green screen'],['Pocket Office','sideways clamshell with a full keyboard inside']],
+ [['Slidr S2','slider with a hidden keypad'],['Razor V','ultra-thin metal flip with an outer screen'],['Messenger Q','wide phone with a full keyboard under the screen'],['Swivel','screen that spins to show a keyboard']],
+ [['Touch One','glass touchscreen with one round home button'],['Typo Slide','touchscreen that slides sideways to a keyboard'],['Stylus Pro','square-shouldered touch phone with a stylus'],['Tuff Touch','rubber-armored outdoor phone with screws showing']],
+ [['Slab Pro','aluminum slab with thin side bezels'],['Note Max','huge phone with a pen that slides inside'],['Pop C','small colorful plastic phone'],['Shutter 41','camera phone with a giant round lens']],
+ [['Fold X','book-style folding phone'],['Flip Z','clamshell folding phone with a cover screen'],['Ultra T','titanium flagship with a huge camera plateau'],['Rogue G','gaming phone with a fan, vents and shoulder triggers']],
+ [['Scroll R','phone whose screen rolls out sideways'],['Trio','phone that unfolds twice into three panels'],['Clear One','see-through glass phone with visible insides'],['Feather','portless phone as thin as a card']],
+ [['Prism','crystal phone with gold rails'],['Halo Ring','ring that projects a floating screen'],['Card Zero','metal card with an edge-to-edge light field'],['Orbit','puck with a hologram dome']],
+ [['Symbiote','soft living phone with glowing veins'],['Quicksilver','liquid metal phone that ripples'],['Shard','floating crystal splinter'],['Oracle','smooth black stone with one eye']]];
+const FORMS = ['', 'b', 'c', 'd'];
 DEVS.forEach(d => d.b = d.a + d.m.length - 1);
 const DEV = Object.fromEntries(DEVS.map(d => [d.k, d]));
 const MODELS = [];
-for (let e = 1; e <= 8; e++) DEVS.forEach((d, i) => { if (e >= d.a && e <= d.b) MODELS.push({id: d.k + e, k: d.k, e, i, n: d.m[e - d.a], v: d.v}); });
+for (let e = 1; e <= 8; e++) DEVS.forEach((d, i) => { if (e < d.a || e > d.b) return; if (d.k === 'phone') PHONES[e].forEach((p, f) => MODELS.push({id: 'phone' + e + FORMS[f], k: 'phone', e, i: 0, f, n: p[0], d: p[1], v: [1, 1.15, .85, 1.3][f]})); else MODELS.push({id: d.k + e, k: d.k, e, i, f: 0, n: d.m[e - d.a], v: d.v}); });
 const MOD = Object.fromEntries(MODELS.map(m => [m.id, m]));
 
 // ---- parts catalogue: 10 categories x 8 eras x 4 makers
@@ -118,3 +129,11 @@ const FURN = [
  {k:'hole',n:'Pocket black hole',e:8,c:200,b:'rp',v:40},{k:'gate',n:'Time gate',e:8,c:260,b:'inc',v:45}];
 const FURN_ = Object.fromEntries(FURN.map(f => [f.k, f])), BON = {inc:'income', rp:'research', spd:'factory speed', hand:'hand-built pay'};
 const furnCost = (f, n) => 40 * Math.pow(11, f.e - 1) * f.c * 6 * Math.pow(1.75, n);
+
+// ---- software: three operating systems and six apps per era. soft = 0-10 quality of its own era
+const OS_NAMES = [0,['Keypad OS','Tonebox','Pocket Desk'],['Glide','Mosaic','Chirp OS'],['Ripple','Pane','Cascade'],['Orbit OS','Halcyon','Basalt'],['Crease','Folio','Nova UI'],['Lumen','Aether','Mindful'],['Photon','Lattice','Eventide'],['Dreamstate','Chorus','The Quiet']];
+const OSES = OS_NAMES.flatMap((l, e) => l ? l.map((n, v) => ({id: 'os' + e + v, e, v, n, soft: [4.5, 7, 9][v], slots: [2, 3, 4][v] + (e > 3 ? 1 : 0)})) : []);
+const OS_ = Object.fromEntries(OSES.map(o => [o.id, o]));
+const APP_NAMES = [0,['Memo Pad','Calculator','Block Snake','Alarm','Phone Book','Ringtones'],['Snapshot','Web Peek','Pocket Arcade','Tunes','Chat Bubble','Planner'],['Maps','App Shop','Mail','Bird Fling','Weather','Video Tube'],['Snapgrid','Rides','Pay','Stream Box','Fit Track','Candy Pop'],['Shorts','AI Helper','Photo Magic','Battle Drop','Mindful','Translate'],['Dream Log','Smart Home','AR Places','Tutor','Health Scan','Co-Pilot'],['Holo Call','Time Capsule','Star Maps','Skill Load','Mood Paint','Swarm'],['Memory Swap','Wish','Parallel','Soul Sync','Oracle','Nothing']];
+const APPS = APP_NAMES.flatMap((l, e) => l ? l.map((n, i) => ({id: 'app' + e + i, e, i, n, soft: .5 + i * .16, svc: 1 + i * .35})) : []); // first two of each era are free
+const APP_ = Object.fromEntries(APPS.map(o => [o.id, o]));

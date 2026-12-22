@@ -3,7 +3,19 @@ if ('enabled' in THREE.ColorManagement) THREE.ColorManagement.enabled = true; if
 const T = THREE, PI = Math.PI;
 const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const _m = {}, _t = {};
-function mat(c, m = 0, r = .5, x) { const k = c + m + '|' + r + (x ? JSON.stringify(x) : ''); return _m[k] || (_m[k] = new T.MeshStandardMaterial({color: c, metalness: m, roughness: r, ...x})); }
+// Glossy non-metals automatically get a clear coat, so plastic, paint and glass reflect like the real thing.
+function mat(c, m = 0, r = .5, x) { const key = c + m + '|' + r + (x ? JSON.stringify(x) : ''); if (_m[key]) return _m[key]; const coat = m < .5 && r <= .3 && !(x && (x.transparent || x.emissive)); return _m[key] = coat ? new T.MeshPhysicalMaterial({color: c, metalness: m, roughness: Math.max(r, .25), clearcoat: 1, clearcoatRoughness: r * .5, ...x}) : new T.MeshStandardMaterial({color: c, metalness: m, roughness: r, ...x}); }
+// Surface textures. ExtrudeGeometry UVs are in world units, so these tile at real scale on rbox/ext/shell parts.
+function surfTex(kind) {
+  const t = canvasTex('surf' + kind, 256, 256, (g, w) => {
+    const r = rng(kind.length * 77 + 5), im = g.createImageData(w, w), d = im.data;
+    for (let y = 0; y < w; y++) { const row = r(); for (let x = 0; x < w; x++) { let v = kind === 'brushed' ? 110 + row * 100 + r() * 45 : kind === 'grain' ? 95 + r() * 120 : kind === 'fabric' ? 70 + ((x >> 2) + (y >> 2) & 1) * 90 + r() * 60 : kind === 'carbon' ? (((x >> 4) + (y >> 4)) & 1 ? 60 + (x & 15) * 9 : 60 + (y & 15) * 9) : 128 + 60 * Math.sin(x * .37 + 3 * Math.sin(y * .11)) * Math.sin(y * .31 + 2 * Math.sin(x * .17)) + r() * 40; const i = (y * w + x) * 4; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; } } g.putImageData(im, 0, 0);
+  }); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(1.2, 1.2); t.encoding = T.LinearEncoding; return t;
+}
+// surf('grain'|'brushed'|'fabric'|'carbon'|'leather', colour, metalness, roughness)
+function surf(kind, c, m = 0, r = .6, x) { const key = 'S' + kind + c + m + r + (x ? JSON.stringify(x) : ''); if (_m[key]) return _m[key]; const t = surfTex(kind); return _m[key] = new T.MeshStandardMaterial({color: c, metalness: m, roughness: Math.min(1, r * 1.5), roughnessMap: t, bumpMap: t, bumpScale: {grain: .0025, brushed: .0008, fabric: .012, carbon: .004, leather: .01}[kind] || .003, ...x}); }
+// Printed text on a transparent plane: decal(['Model A1', 'Made here'], '#999', 512, 128) returns a material for bag().plane()
+function decal(lines, col = '#aab0b8', w = 512, h = 128, align = 'center', px) { return texMat(['dec', lines.join('/'), col, w, h, align, px].join('|'), w, h, g => { g.clearRect(0, 0, w, h); g.fillStyle = col; g.textAlign = align; const p = px || h / (lines.length + .6); g.font = F(p * .86, 600); lines.forEach((t, i) => g.fillText(t, align === 'center' ? w / 2 : 6, p * (i + 1), w - 12)); }, {transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2}); }
 const glow = (c, i = 1.6) => mat(c, 0, .4, {emissive: c, emissiveIntensity: i});
 const glass = (c = '#cfe8ff', o = .28) => mat(c, .1, .06, {transparent: true, opacity: o, depthWrite: false, side: 2});
 const steel = mat('#c3c8ce', .95, .3), dark = mat('#17181b', .1, .55), gold = mat('#e5b54a', 1, .28), copper = mat('#c9763f', 1, .32), white = mat('#eef0f2', 0, .45), rubber = mat('#222428', 0, .9), ic = mat('#1c1d21', .1, .5), solderM = mat('#dfe3e8', 1, .18);
@@ -171,7 +183,7 @@ function drawOS(g, w, h, e, kind) {
 }
 // Lit screen. Material is per-device so it can be switched on.
 function screen(w, h, e, kind, rad = .03) {
-  const k = 300 / Math.max(w, h), cw = Math.max(32, w * k | 0), ch = Math.max(32, h * k | 0);
+  const k = 640 / Math.max(w, h), cw = Math.max(32, w * k | 0), ch = Math.max(32, h * k | 0);
   const m = new T.MeshStandardMaterial({color: '#050608', roughness: .12, metalness: .2, emissive: '#fff', emissiveIntensity: 0, emissiveMap: canvasTex(['os', e, kind, cw, ch, curWall].join(), cw, ch, (g, a, b) => drawOS(g, a, b, e, kind)), transparent: e === 7, opacity: e === 7 ? .8 : 1, side: 2});
   const ge = new T.ShapeGeometry(rr(w, h, rad), 8), P = ge.attributes.position, uv = ge.attributes.uv; for (let i = 0; i < P.count; i++) uv.setXY(i, P.getX(i) / w + .5, P.getY(i) / h + .5);
   const me = new T.Mesh(ge, m); me.userData.screen = m; return me;
