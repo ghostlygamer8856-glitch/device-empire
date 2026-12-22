@@ -48,3 +48,66 @@ const KNOWT = ['Let people hold one, and they start doing the selling.', 'Order 
 const TOOLS = [{n: 'Bare hands', c: 0, p: 6.5}, {n: 'Screwdriver set', c: 90, p: 11}, {n: 'Soldering iron', c: 320, p: 18}, {n: 'Magnifier lamp', c: 1100, p: 30}, {n: 'Electric screwdriver', c: 4200, p: 52}, {n: 'Assembly jig', c: 16000, p: 95}];
 // ---- accessories sold to people who already own your devices. v = income weight
 const ACCS = [{k: 'case', n: 'Cases', d: 'Snap-on covers in loud colors', e: 1, c: 60, v: 1}, {k: 'chg', n: 'Spare chargers', d: 'Everyone loses theirs', e: 1, c: 140, v: 1.6}, {k: 'stk', n: 'Sticker packs', d: 'Your logo, on everything', e: 2, c: 90, v: 2}, {k: 'car', n: 'Car holders', d: 'Sticks to the dash, usually', e: 2, c: 200, v: 3}, {k: 'film', n: 'Screen film', d: 'One bubble in every pack', e: 3, c: 130, v: 4}, {k: 'dock', n: 'Docks', d: 'A little throne for your device', e: 4, c: 200, v: 6}, {k: 'strap', n: 'Designer straps', d: 'Fashion people got involved', e: 5, c: 220, v: 8}, {k: 'pet', n: 'Desk robots', d: 'Holds your phone and judges you', e: 6, c: 260, v: 11}, {k: 'charm', n: 'Gravity charms', d: 'They orbit your device', e: 7, c: 300, v: 15}, {k: 'soul', n: 'Spirit covers', d: 'They choose you', e: 8, c: 360, v: 20}];
+
+// ---- two more makers for every kind of part. They come last so that saved part ids keep their meaning.
+const BRUTUS = MAKERS.length, LUXOR = BRUTUS + 1; MAKERS.push({n: 'Brutus', p: 8.2, c: .035, d: 4.5, r: 1.1, rare: 0, s: 'Strong for very little money'}, {n: 'Luxor', p: 11.8, c: .125, d: 6, r: 1.6, rare: 2, s: 'The best there is, and priced like it'});
+const PICKV = k => [LUXOR, SPECV[k], 2, 3, BRUTUS, 1, 0]; // every maker a device can use
+const DEEP = [['Brutus core line', 'Twice the metal and half the marketing.'], ['Brutus memory crate', 'They ship it by weight.'], ['Brutus panel plant', 'The box says glass on all six sides.'], ['Brutus heavy pack', 'Dropped from a truck, then put back on the truck.'], ['Brutus wind tunnel', 'Loud people making quiet things.'], ['Brutus loud and clear', 'Tested by shouting at it.'],
+  ['Luxor atelier core', 'Signed by the person who polished it.'], ['Luxor velvet memory', 'It forgets nothing and tells nobody.'], ['Luxor gallery panel', 'Colors you will feel underdressed for.'], ['Luxor evening cell', 'Arrives in a drawer with a ribbon.'], ['Luxor silent engine', 'You will only know it is on by the bill.'], ['Luxor front row', 'The best seat in the house, but tiny.']];
+
+// ---- Tech: hinges, frames, charging and so on. Every slot has one choice per era and a device wears one from each slot.
+// key|name|what it improves|first era|one name per era|line
+const TECH_TXT = {
+ phone: `hinge|Hinge|shell|1|Steel pin hinge/Spring hinge/Slide rail/Geared hinge/Teardrop hinge/Zero-gap hinge/Liquid hinge/Living joint|Opens and shuts a hundred thousand times before it complains
+net|Network|audio|1|Mobile radio/Text and data/3G radio/4G radio/5G radio/Satellite link/Quantum link/Thought link|More bars in more places
+chg|Charging|batt|2|Mini plug/Micro plug/Fast charging/Wireless charging/Magnetic snap charging/Whole-room charging/Charges from nothing|Less time tied to the wall
+frame|Frame|shell|2|Painted metal frame/Polished steel frame/Aluminum unibody/Titanium frame/Ceramic frame/Carbon lattice frame/Star metal frame|Changes the metal around the edge, and you can see it
+lock|Unlock|chip|3|Slide to unlock/Fingerprint home key/Face unlock/Under-glass fingerprint/Palm reader/It simply knows you|Opens for you and for nobody else
+seal|Water seal|shell|3|Splash seal/Rain-proof seal/Pool-proof seal/Deep-sea seal/Outer-space seal/Time-proof seal|Survives the sink, and the story you tell about the sink
+lens|Lens tech|cam|3|Autofocus/Image stabilizer/Folded zoom/Liquid lens/Flat meta lens/Lens that remembers|Sharper photos of the same lunch
+glass|Front glass|disp|3|Tempered glass/Curved glass/Shatter-resist glass/Self-healing glass/Diamond glass/Glass that listens|Takes keys in the pocket without a scratch`,
+ pc: `psu|Power design|batt|1|Humming box/Quiet power/Modular power/Gold-rated power/Titanium-rated power/Solid-state power/Fusion feed/Endless feed|Clean power, fewer sparks
+fan|Fans|cool|1|Rattle fan/Ball-bearing fan/Clear glow fan/Silent fan/Magnet fan/Bladeless fan/Cold wind/Still air|Moves the heat somewhere else
+bus|Board slots|ram|1|ISA slots/AGP slot/PCI Express/Twin-channel board/Fifth-gen lanes/Light lanes/Qubit lanes/Board that grows|Lets the parts talk faster
+tower|Case design|shell|1|Steel tower/Tool-free tower/Airflow tower/Quiet tower/Fish tank case/Open frame/Folding case/Case from elsewhere|Room for hands, cables and pride`,
+ laptop: `hinge|Hinge|shell|1|Friction hinge/Click hinge/Flat-fold hinge/One-finger hinge/Flip-around hinge/Roll-out hinge/Floating hinge/No hinge at all|Stays exactly where you leave it
+keys|Keyboard|chip|1|Clacky keys/Soft keys/Island keys/Low-travel keys/Magnetic keys/Shape-shift keys/Keys of light/Thinking keys|Type faster than you think
+pad|Touchpad|disp|1|Tiny joystick/Two-button pad/Multi-touch pad/Clickpad/Haptic pad/Whole-deck pad/Air pad/Wish pad|The mouse stays home
+chg|Charging|batt|2|Lighter power brick/Snap-on plug/One-cable charging/Pocket charger/Desk charging/Whole-room charging/Charges from nothing|One less brick in the bag`,
+ console: `pad|Gamepad|chip|1|Two-button pad/Twin-stick pad/Wireless pad/Motion pad/Haptic pad/Mood pad/Air pad/Dream pad|Where the thumbs live
+media|Game format|store|1|Cartridge slot/Disc laser/Blue laser/Download shop/Instant streaming/Crystal cards/Shared worlds/Games that write themselves|How the game gets in
+out|Picture out|gpu|1|Antenna plug/Three-color cable/HD plug/4K output/8K output/Wall projector/Room projector/Straight to the mind|How the picture gets out`,
+ handheld: `stick|Controls|chip|2|Cross pad/Analog nub/Twin sticks/Hall sticks/Haptic grips/Air buttons/Thumb wishes|No more drifting to the left
+slot|Game slot|store|2|Tiny cartridge/Mini disc/Flash card/Download shop/Crystal chip/Shared library/Endless game|Carry them all
+link|Link play|audio|2|Link cable/Wireless link/Online play/Voice party/Shared screen/Ghost friends/Many-world play|Lose to people further away`,
+ camera: `lens|Lens mount|cam|2|Fixed lens/Pancake lens/Swap mount/Bright prime/Liquid lens/Flat meta lens|Let more light in
+shut|Shutter|chip|2|Click shutter/Burst shutter/Silent shutter/Global shutter/Pre-shot shutter/Shutter outside time|Never miss the blink
+grip|Grip|shell|2|Rubber strip/Hand strap/Deep grip/Weather grip/Self-steady grip/Weightless grip|Holds on when you do not`,
+ music: `dac|Sound chip|audio|2|Simple converter/Clean converter/Twin converter/Studio converter/Tube-warm converter|Hear the singer breathe
+ctl|Controls|chip|2|Big buttons/Click wheel/Touch strip/Milled dial/Hum to play|Find the song without looking
+plug|Headphone out|batt|2|Mini jack/Remote jack/Gold jack/Balanced jack/No plug needed|Less hiss, more hours`,
+ tablet: `pen|Pen input|disp|3|Rubber stylus/Pressure pen/Tilt pen/No-lag pen/Air pen/Drawn by thought|For drawing, or signing things you did not read
+case|Cover|shell|3|Folding cover/Keyboard cover/Hover stand/Paper-thin cover/Glass shell/Frameless field|Stands up for itself
+chg|Charging|batt|3|Slow plug/Fast charging/Magnetic stand/Desk charging/Whole-room charging/Charges from nothing|Ready when the kids are not`,
+ watch: `band|Band|shell|4|Rubber band/Steel link band/Skin-grip band/Woven light band/Grown band|On all day, off in one click
+sense|Sensors|chip|4|Pulse sensor/Heart tracing/Sugar sensor/Mood sensor/Future sensor|Knows before you do
+dial|Dial glass|disp|4|Hard glass/Sapphire dial/Bendy glass/Hologram dial/Living dial|Doorframes never win`,
+ earbuds: `drv|Driver|audio|4|Single driver/Twin driver/Planar driver/Bone driver/Song seed|A bigger band in a smaller room
+box|Charging case|batt|4|Click case/Wireless case/Sun case/Pocketless case/Nest|Three more days in your pocket
+mic|Microphones|chip|4|Two mics/Wind-proof mics/Beam mics/Thought mic/Inner voice|People finally hear you`,
+ headset: `opt|Optics|disp|5|Fresnel lens/Pancake optics/Light field optics/No optics at all|No more screen-door look
+track|Tracking|chip|5|Inside-out cameras/Eye tracking/Whole-body tracking/Intent tracking|It knows where your hands went
+strap|Fit|shell|5|Dial strap/Glasses frame/Halo float/Crown fit|Wear it all evening`,
+ drone: `rot|Rotors|batt|5|Quiet rotors/Folding rotors/Ion rings/Wisps|Longer in the air, softer on the ears
+gim|Gimbal|cam|5|Three-axis gimbal/Horizon lock/Field gimbal/Perfect stillness|Smooth as a paid cinema
+nav|Avoidance|shell|5|Four-way sensors/All-round sensors/Tree memory/Polite physics|Trees move, or it does`,
+ tv: `tune|Tuner|chip|1|Dial tuner/Remote tuner/HD tuner/Smart tuner/Cloud tuner/Room-aware tuner/Any-time tuner/Any-place tuner|Something good is always on
+back|Backlight|disp|1|Phosphor glow/Trinity mask/Edge light/Local dimming/Self-lit pixels/Clear pixels/Light field/Open portal|Blacker blacks, brighter brights
+stand|Stand|shell|1|Wooden feet/Swivel base/Glass foot/Slim mount/Art frame/Hidden mount/Floating mount/Nothing holds it|Hangs where the painting used to`,
+ speaker: `cone|Cone|audio|4|Paper cone/Metal cone/Woven cone/Plasma cone/Breath cone|Feel it in the floor
+room|Room sense|chip|4|Tap to pair/Far mics/Room mapping/Follow-me sound/Mood match|Fills the corners too
+base|Base|shell|4|Rubber foot/Carry strap/Spill-proof base/Crystal base/Rooted base|Stays put when the bass drops`};
+const TECHS = {}; Object.keys(TECH_TXT).forEach(k => { TECHS[k] = TECH_TXT[k].split('\n').map(l => { const [s, n, f, a, t, d] = l.trim().split('|'), S1 = {s, n, f, d, it: []}; t.split('/').forEach((nm, i) => { const e = +a + i, x = {id: 't' + k + e + s, k, e, n: nm, f, d, sl: s}; S1.it.push(x); EXTRAS.push(x); EXTRA[x.id] = x; }); return S1; }); });
+const HINGED = ['phone1', 'phone1d', 'phone2', 'phone2b', 'phone2d', 'phone3b', 'phone3c', 'phone4b', 'phone4d', 'phone5', 'phone5b', 'phone6', 'phone6b', 'phone8d']; // phones with something that folds, slides or turns
+const techOf = (k, e, id) => TECHS[k].filter(s => s.it[0].e <= e && !(k === 'phone' && s.s === 'hinge' && id && !HINGED.includes(id)));
+const techFresh = (x, e) => Math.max(0, 1 - .4 * (e - x.e));

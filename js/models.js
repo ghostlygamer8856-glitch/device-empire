@@ -13,12 +13,12 @@ class Dev {
     this.view = {yaw: 0, pitch: -.35}; this.fin = {yaw: PI, pitch: -.3}; this.extra = new T.Group(); this.extra.visible = false; this.root.add(this.extra);
     const c = opt.color || this.E.body, f = opt.fin, d = [0, [0, .6], [0, .22], [.1, .14], [.85, .35], [.4, .5], [0, .2], 'x', [.6, .18]][e], q = f || d;
     this.body = q === 'x' ? mat(c, .05, .08, {transparent: true, opacity: .42, side: 2, depthWrite: false}) : mat(c, q[0], q[1]);
-    this.trim = mat(opt.trim || this.E.trim, e === 1 ? 0 : .8, .3);
+    const F = FRAMES[opt.fr]; this.trim = F ? mat(opt.trim || F[0], F[1], F[2]) : mat(opt.trim || this.E.trim, e === 1 ? 0 : .8, .3);
   }
   part(name, o, pos, x = {}) {
-    const nm = this.opt.nm; if (nm) for (const [re, k] of [[/^(Display panel|Left display|Touch screen|Light field panel)/, 'disp'], [/^(Memory$|Memory stick A)/, 'ram'], [/(Video|Graphics|Reality) card/, 'gpu'], [/^(Hard drive|Storage|SSD|Storage crystal|Disc drive)$/, 'store'], [/^(Camera|Image sensor|Camera gimbal)$/, 'cam'], [/^(Speaker|Woofer)$/, 'audio'], [/^(Heatsink|Cooler|Liquid cooler|Heat pipe and fan)$/, 'cool'], [/^(Power supply|Power module)$/, 'batt'], [/CPU$|processor$|^Audio chip|^Flight chip/, 'chip'], [/^(Back cover|Back glass|Bottom cover|Top shell|Top cover)$/, 'shell']]) if (nm[k] && re.test(name)) name = nm[k] + (k === 'shell' ? ' back' : '');
+    const key = name, nm = this.opt.nm; if (nm) for (const [re, k] of [[/^(Display panel|Left display|Touch screen|Light field panel)/, 'disp'], [/^(Memory$|Memory stick A)/, 'ram'], [/(Video|Graphics|Reality) card/, 'gpu'], [/^(Hard drive|Storage|SSD|Storage crystal|Disc drive)$/, 'store'], [/^(Camera|Image sensor|Camera gimbal)$/, 'cam'], [/^(Speaker|Woofer)$/, 'audio'], [/^(Heatsink|Cooler|Liquid cooler|Heat pipe and fan)$/, 'cool'], [/^(Power supply|Power module)$/, 'batt'], [/CPU$|processor$|^Audio chip|^Flight chip/, 'chip'], [/^(Back cover|Back glass|Bottom cover|Top shell|Top cover)$/, 'shell']]) if (nm[k] && re.test(name)) name = nm[k] + (k === 'shell' ? ' back' : '');
     if (o instanceof Bag) o = o.build();
-    const p = {name, obj: o, home: new T.Vector3(...pos), i: this.parts.length, gut: this._g, ...x}; o.position.copy(p.home); o.userData.part = p;
+    const p = {name, key, obj: o, home: new T.Vector3(...pos), i: this.parts.length, gut: this._g, ...x}; o.position.copy(p.home); o.userData.part = p;
     o.traverse(m => { if (m.userData.screen) this.screens.push(m.userData.screen); if (m.userData.spin) this.spins.push(m.userData.spin); m.userData.p = p; });
     const bb = new T.Box3().setFromObject(o); p.size = bb.getSize(new T.Vector3()); p.c = bb.getCenter(new T.Vector3()).sub(p.home);
     this.root.add(o); this.parts.push(p);
@@ -38,7 +38,7 @@ class Dev {
   }
   cable(name, a, b, col = '#d3392f', r = .028, x = {}) {
     // ribbons, flex and data cables are flat; mains and CPU power cables are bundles; the rest are single wires
-    const flat = /ribbon|flex|display|drive|antenna/i.test(name) || /battery/i.test(name) && this.e > 2; if (flat) { if (col === '#d3392f' || col === '#c98a2b') col = this.e > 3 ? '#2a2723' : '#c98a2b'; r = -r; } else if (/power cable/i.test(name)) r = 1 + r * .55;
+    const flat = /ribbon|flex|display|drive cable|floppy|antenna/i.test(name) || /battery/i.test(name) && this.e > 2; if (flat) { if (col === '#d3392f' || col === '#c98a2b') col = this.e > 3 ? '#2a2723' : '#c98a2b'; r = -r; } else if (/power cable/i.test(name)) r = 1 + r * .55;
     const W = Math.abs(r > 1 ? (r - 1) * 2 : r), P = x.port ? PORTS[x.port] : flat ? {w: W * 5.7, h: .07, n: 8, rows: 1} : /power/i.test(name) ? PORTS.pow : /battery/i.test(name) ? PORTS.jst : PORTS.wire, m = flat ? flexMat(col) : mat(col, 0, .45);
     // plugs sit square on the board, with the cable coming out of the side that faces where it is going
     const snap = (p, q, ax) => { const X = q[0] - p[0], Y = q[1] - p[1], h = ax ? ax === 'x' : Math.abs(X) > Math.abs(Y); return h ? (X >= 0 ? 0 : PI) : (Y >= 0 ? PI / 2 : -PI / 2); }, da = x.da == null ? snap(a, b, x.axa) : x.da, db = x.db == null ? snap(b, a, x.axb) : x.db, out = P.h / 2 + .06;
@@ -97,6 +97,25 @@ function guts_(D, o) {
   if (o.shield !== 0) { const [w2, h2] = Q(.2, .9), c = P(.19, 0, .2); const sb = bag(), sm = e > 6 ? gold : mat('#b9bec5', .95, .36), g3 = Math.min(w2, h2); skin(sb, {w: w2, h: h2, r: .04, k: 4}, [[0, -.05], [0, .004], [.012, .016]], sm); for (const q of [-1, 1]) L ? sb.box(w2 * .012, h2 * .5, .002, dark, q * w2 * .3, 0, .0165) : sb.box(w2 * .5, h2 * .012, .002, dark, 0, q * h2 * .3, .0165);
     sb.plane(g3 * .62, g3 * .31, label('SHIELD', 'EMI ' + e + '  DO NOT REMOVE', '#dfe1e3', '#33363c'), L ? 0 : -w2 * .2, L ? h2 * .2 : 0, .0185); sb.rbox(L ? w2 * .5 : g3 * .7, L ? g3 * .6 : h2 * .5, .012, .02, mat('#2b2c30', 0, .95), L ? 0 : w2 * .2, L ? -h2 * .2 : 0, .02, .003); D.part(e > 6 ? 'Field shield' : 'Shield plate', sb, c); const i = Q(.085, .4); D.screws('Screw down the shield', [[-1, -1], [1, 1], [1, -1], [-1, 1]].slice(0, o.sc || 4).map(q => [c[0] + q[0] * i[0], c[1] + q[1] * i[1], c[2] + .02]), Math.min(.05, wid * .035)); }
 }
+// The player can move, stretch and reshape the camera bump. base is where the bump sits from the factory [x, y, w, h], r0 the lens size.
+const FRAMES = [0, 0, ['#8a9098', .35, .45], ['#e3e7ec', 1, .1], ['#c3c8cf', .9, .34], ['#948d84', .85, .42], ['#f4f2ed', 0, .15], ['#26282c', .45, .5], ['#e6c35a', 1, .15]];
+const camOwn = l => !!(l.cx || l.cy || l.cl || (l.cw || 1) !== 1 || (l.ch || 1) !== 1 || (l.cz || 1) !== 1 || l.cp > 3);
+function camPlan(D, o, W, base, r0) {
+  const l = D.opt, n = l.cams, st = l.cp || 0, hw = o.R ? o.R - .06 : o.w / 2 - .07, hh = o.R ? o.R - .06 : o.h / 2 - .07; let w = Math.min(base[2] * (l.cw || 1), hw * 2), h = Math.min(base[3] * (l.ch || 1), hh * 2), x = base[0] + (l.cx || 0), y = base[1] + (l.cy || 0); const round = st === 2 || st === 6;
+  w = Math.max(.34, w); h = Math.max(.34, h); if (round) w = h = Math.min(Math.max(w, h) + (l.cw || l.ch ? 0 : .12), hw * 2, hh * 2); if (st === 3) { w = Math.min(W, hw * 2); x = 0; }
+  const gap = o.R ? 0 : Math.max(0, (o.r || 0) - .12) * .3; if (o.R) { const d = Math.hypot(x, y), m = Math.max(0, hw - Math.hypot(w, h) / 2 * (round ? .72 : 1)); if (d > m) { x *= m / (d || 1); y *= m / (d || 1); } } else { const mx = Math.max(0, hw - w / 2 - (st === 3 ? 0 : gap)), my = Math.max(0, hh - h / 2 - gap); x = clamp_(x, -mx, mx); y = clamp_(y, -my, my); }
+  const ring = (m, a0) => Array.from({length: m}, (_, i) => [Math.cos(a0 + i / m * PI * 2), Math.sin(a0 + i / m * PI * 2)]), line = f => Array.from({length: n}, (_, i) => f(n > 1 ? 1 - 2 * i / (n - 1) : 0)); let k = l.cl || (w > h * 1.75 ? 2 : h > w * 1.75 ? 1 : 0), U;
+  if (n === 1) U = [[0, 0]]; else if (k === 1) U = line(t => [0, t]); else if (k === 2) U = line(t => [-t, 0]); else if (k === 3) U = n === 2 ? [[-.7, .7], [.7, -.7]] : n === 3 ? [[0, .9], [-.9, -.8], [.9, -.8]] : [[0, 1], [-1, -1], [1, -1], [0, -.35], [0, -1]].slice(0, n); else if (k === 4) U = ring(n, PI / 2); else if (k === 5) U = line(t => [-t, t]); else { const L = CAMS[n], X = L.map(q => q[0]), Y = L.map(q => q[1]), f = (v, A) => { const a = Math.min(...A), b = Math.max(...A); return b - a < .01 ? 0 : (v - a) / (b - a) * 2 - 1; }; U = L.map(q => [f(q[0], X), f(q[1], Y)]); }
+  let r = Math.min(r0 * (l.cz || 1), (Math.min(w, h) / 2 - .05) / 1.25); const at = q => { const m = r * 1.28 + .045, s = round ? .74 : 1; return [x + q[0] * Math.max(0, w / 2 * s - m * (round ? .74 : 1)), y + q[1] * Math.max(0, h / 2 * s - m * (round ? .74 : 1))]; };
+  for (let i = 0; i < 14; i++) { const P = U.map(at); let d = 9; P.forEach((a, j) => P.forEach((b, m) => { if (m > j) d = Math.min(d, Math.hypot(a[0] - b[0], a[1] - b[1])); })); if (d >= r * 2.3) break; r *= .88; }
+  const rr_ = st === 4 ? .035 : st === 5 ? Math.min(w, h) / 2 : st === 3 ? .22 : Math.min(.24, Math.min(w, h) * .32);
+  return {list: U.map(q => [...at(q), r]), plate: st === 1 ? 0 : [x, y, w, h, round ? 2 : rr_], shape: st === 6 ? {R: w / 2, n: 6, rot: PI / 6} : null, box: [x, y, w, h]};
+}
+// Paints single parts. Every part has one or two main materials, found by how much of it they cover.
+const TINT = {}; function tintParts(D, map) {
+  D.parts.forEach(p => { const c = map[p.cab ? 'Cables' : p.key]; if (!c || p.tool && !p.cab) return; const A = new Map(); (p.cab ? [p.obj.children[0]] : [p.obj]).forEach(o => o.traverse(m => { if (!m.isMesh || !m.material || m.material.map || m.userData.screen || m.material.transparent && m.material.opacity < .5) return; const M = m.material; if (M.emissive && M.emissiveIntensity && M.emissive.getHex() && !p.cab) return; const P = m.geometry.attributes.position, I = m.geometry.index, n = I ? I.count : P.count; let s = 0; const a = new T.Vector3(), b = new T.Vector3(), d = new T.Vector3(); for (let i = 0; i < n; i += 3) { a.fromBufferAttribute(P, I ? I.getX(i) : i); b.fromBufferAttribute(P, I ? I.getX(i + 1) : i + 1).sub(a); d.fromBufferAttribute(P, I ? I.getX(i + 2) : i + 2).sub(a); s += b.cross(d).length(); } A.set(M, (A.get(M) || 0) + s); }));
+    const L = [...A].sort((x, y) => y[1] - x[1]).map(x => x[0]); [0, 1].forEach(i => { const M = L[i], h = c[i]; if (!M || !h) return; const k = M.uuid + h; let N = TINT[k]; if (!N) { N = TINT[k] = M.clone(); N.color.set(h); N.metalness = Math.min(M.metalness, .55); } p.obj.traverse(m => { if (m.isMesh && m.material === M) m.material = N; }); }); });
+}
 // The rear cameras live in the back plate. inner is the height of its inside face, dep how deep the module may go.
 function camBlock(D, b, list, inner, dep) {
   const X0 = Math.min(...list.map(q => q[0] - q[2])) - .05, X1 = Math.max(...list.map(q => q[0] + q[2])) + .05, Y0 = Math.min(...list.map(q => q[1] - q[2])) - .05, Y1 = Math.max(...list.map(q => q[1] + q[2])) + .05, w = X1 - X0, h = Y1 - Y0, x = (X0 + X1) / 2, y = (Y0 + Y1) / 2, n = list.length, nm = D.opt.nm && D.opt.nm.cam;
@@ -106,8 +125,8 @@ function camBlock(D, b, list, inner, dep) {
 }
 // The back lies open next to the device while its camera ribbon is plugged in, then folds over like a book.
 function camFlap(D, lid, k) {
-  if (!D.clip) return; const c = lid.home.clone().add(lid.c), hx = c.x + k.side * (lid.size.x / 2 + .03), g = D._g; D._g = 0; const m = [lid.home.x + k.p[0], lid.home.y + k.p[1], lid.home.z + k.p[2]], dir = k.side < 0 ? PI : 0, rp = D.cable('Connect the camera ribbon', m, D.clip, '#c98a2b', .026 + k.n * .008, {da: dir, db: dir, flap: 1}); D._g = g; rp.flap = 1; rp.xi = lid.i - .5; const rib = D.steps.pop(); rib.items[1].visible = rib.items[4].visible = false; rib.a0 = m; D.steps.pop();
-  D.flap = {lid, rib, hx, hz: lid.home.z, side: k.side, k: 0, m: [lid.home.x + k.c[0], lid.home.y + k.c[1], lid.home.z + k.c[2]]}; ribShape(D); D.steps.push(rib, {t: 'close', name: 'Close the back', p: lid, flap: 1, pos: [c.x, c.y, c.z]});
+  if (!D.clip) return; const c = lid.home.clone().add(lid.c), hx = c.x + k.side * (lid.size.x / 2 + .03), g = D._g; D._g = 0; const m = [lid.home.x + k.p[0], lid.home.y + k.p[1], lid.home.z + k.p[2]], dir = k.side < 0 ? PI : 0, rp = D.cable(k.nm || 'Connect the camera ribbon', m, D.clip, '#c98a2b', .026 + k.n * .008, {da: dir, db: dir, flap: 1}); D._g = g; rp.flap = 1; rp.xi = lid.i - .5; const rib = D.steps.pop(); rib.items[1].visible = rib.items[4].visible = false; rib.a0 = m; D.steps.pop();
+  D.flap = {scr: k.scr, lid, rib, hx, hz: lid.home.z, side: k.side, k: 0, m: [lid.home.x + k.c[0], lid.home.y + k.c[1], lid.home.z + k.c[2]]}; ribShape(D); D.steps.push(rib, {t: 'close', name: 'Close the back', p: lid, flap: 1, pos: [c.x, c.y, c.z]});
 }
 // k 1 is wide open, 0 is shut
 function flapTo(D, k, off = 0) {
@@ -193,4 +212,4 @@ function handWork(D) {
 const D3 = mat('#33363d', .3, .5);
 
 function make(type, e, opt = {}) { trimCache(); // era palette is patched while building so custom colours reach every part
-  const keep = ERAS[e], nm = opt.nm || {}; ERAS[e] = {...keep, glow: opt.glow || keep.glow, pcb: opt.pcb || keep.pcb, chip: nm.chip || keep.chip, cell: nm.batt || keep.cell}; curWall = opt.wall || 0; let D; try { D = new Dev(type, e, opt); B[type](D); } finally { ERAS[e] = keep; curWall = 0; } handWork(D); if (type === 'pc' || type === 'drone') routeCables(D); D.box = new T.Box3(); D.parts.forEach(p => { if (!p.tool) { p.box = new T.Box3().setFromObject(p.obj); D.box.union(p.box); } }); D.size = D.box.getSize(new T.Vector3()); D.mid = D.box.getCenter(new T.Vector3()); if (D.extra.on) D.extra.userData.always = 1; return D; }
+  const keep = ERAS[e], nm = opt.nm || {}; ERAS[e] = {...keep, glow: opt.glow || keep.glow, pcb: opt.pcb || keep.pcb, chip: nm.chip || keep.chip, cell: nm.batt || keep.cell}; curWall = opt.wall || 0; let D; try { D = new Dev(type, e, opt); B[type](D); wireUp(D); } finally { ERAS[e] = keep; curWall = 0; } handWork(D); if (opt.pcol) tintParts(D, opt.pcol); if (type === 'pc' || type === 'drone') routeCables(D); D.box = new T.Box3(); D.parts.forEach(p => { if (!p.tool) { p.box = new T.Box3().setFromObject(p.obj); D.box.union(p.box); } }); D.size = D.box.getSize(new T.Vector3()); D.mid = D.box.getCenter(new T.Vector3()); if (D.extra.on) D.extra.userData.always = 1; return D; }

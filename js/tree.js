@@ -47,7 +47,7 @@ Radio jingle|It is nine seconds long and nobody can stop humming it.|demand 12,h
 Boxes with a lid|Turns out people pay more if there is something to open.|price 8,products 1`,
 lab: `Library card|Three books on radio and one on how to be calm.|rp 8
 Magnetic tweezers|Parts jump into place, and so do your keys.|magnet 1
-Night light|The machines keep going after bedtime if they can see.|offh 2,offp 5
+Night light|The machines keep going after bedtime if they can see.|offp 6
 Power screwdriver|Your wrist sent a thank-you note.|driver 1
 Spare room lab|The guests can sleep in the bath.|labs 1
 Label maker|Everything has a label now, even the label maker.|rush 8,rp 4
@@ -106,7 +106,7 @@ Stronger magnet|Please take off your watch before you enter the bench area.|magn
 Fault lamp|A warm orange glow that points at whatever is broken.|scope 1
 Iron with a stand|The table stopped getting new burn marks.|iron 1,hand 5
 Coffee on a timer|Ready at six, and so are we, more or less.|rush 10
-Night crew doorbell|Orders come in while you sleep, and somebody lets them in.|offh 2,offp 5
+Night crew doorbell|Orders come in while you sleep, and somebody lets them in.|offp 6
 Broken gadget bin|People drop off old gadgets, and we keep the good bits.|bolts 10,hand 10
 Whiteboard wall|There is one drawing nobody understands, and we do not dare wipe it.|rp 15`,
 key: `One sheet of glass|What if we took away all the buttons? The button supplier is in tears.`},
@@ -162,7 +162,7 @@ lab: `Beanbag meetings|Ideas went up. Getting out of the chairs got harder.|rp 1
 Torque driver|Clicks when a screw is tight, and that click is lovely.|driver 1
 Sticky note sprint|Two weeks of work now takes nine days and four hundred notes.|rush 14
 Steady iron tip|Even your fourth coffee cannot shake this one.|iron 1
-Remote desktop|Check on the factory from bed, one eye open.|offh 2,offp 5
+Remote desktop|Check on the factory from bed, one eye open.|offp 6
 Basement lab|No windows, but the thinking down here is excellent.|labs 1
 Recycling partner|They keep the plastic, and we keep the interesting screws.|bolts 15,hand 20
 Search engine habit|Someone already asked your exact question, four years ago.|rp 20`,
@@ -222,7 +222,7 @@ lab: `Data team|Three people who say "it depends" for a living.|rp 20
 Wide-reach magnets|Parts find their own way home from across the table.|magnet 1
 Standing desks|People think faster when their feet hurt.|rush 18
 Prototype printer|Draw it at ten, hold it at noon, drop it at one.|hand 30
-Auto shut-off lights|The factory works in the dark, and robots do not mind.|offh 3
+Auto shut-off lights|The factory works in the dark, and robots do not mind.|offp 4
 Weekend scripts|Small programs that do Saturday for you.|offp 5,rp 10
 Teardown club|We take apart rival phones and keep the bolts as trophies.|bolts 15
 Patent wall|Two hundred framed ideas and one framed napkin.|rp 15`,
@@ -285,7 +285,7 @@ Smart driver|Counts the turns for you and stops exactly on time.|driver 1
 Overnight simulations|A week of tests runs while we brush our teeth.|rush 22
 Thermal goggles|Broken parts glow like a tiny angry sun.|scope 1
 Glass-walled lab|Everyone can see the science, so the science wears a tie.|labs 1
-Factory phone alerts|Your pocket buzzes when the night shift does something good.|offh 3,offp 5
+Factory phone alerts|Your pocket buzzes when the night shift does something good.|offp 6
 Right-to-repair stand|Fix it here, and leave the leftover bolts in the jar.|bolts 20,hand 35
 Model training run|It cost a fortune in power, and it can draw a horse now.|rp 30`,
 key: `Screens that roll|Pull the edge and there is more of it. Physicists asked us to stop.`},
@@ -347,7 +347,7 @@ Gyro iron|It floats in your hand and refuses to slip.|iron 1
 Fast-forward chamber|Ten years of wear and tear before lunch.|rush 24
 Haptic gloves|Feel a screw from the next room, if that is your thing.|hand 40
 Sleep-learning crew|They nap in shifts and wake up with diagrams.|rp 30,offp 5
-Autonomous campus|The building runs itself, and has started to recycle.|offh 3
+Autonomous campus|The building runs itself, and has started to recycle.|offp 4
 Bolt-sniffing dog|A robot dog that finds lost hardware. Good boy.|bolts 25
 Toaster peer review|Every appliance in the lab gets one vote.|rp 10`,
 key: `Hold light in your hand|Bend a beam, freeze it, polish it. Now put it in a phone.`},
@@ -406,7 +406,7 @@ Word of mind|Fans simply think of our phone, and their friends want one.|demand 
 lab: `Collider in the cellar|The bills are awful, and the bangs are tiny.|rp 30
 Tachyon mail|The answers come back before we finish the question.|rush 26
 Hand of light|A second pair of hands, made of light, with no fingerprints.|hand 50
-Second-moon crew|It is always night somewhere, so the shift never ends.|offh 4,offp 5
+Second-moon crew|It is always night somewhere, so the shift never ends.|offp 6
 Quantum guesswork|It tries every answer at once and shows us the good one.|rp 35
 Scrap comet|A comet full of bolts passes by every few weeks.|bolts 25
 House that remembers|The lights are on before you get home, and the money is on the table.|offp 5
@@ -467,7 +467,7 @@ lab: `The machine asks us|It has started handing out the homework.|rp 35
 Lunch outside of time|You eat for an hour and come back a minute early.|rush 28
 Perfect hands|You think of a device and your fingers are already done.|hand 40
 Tomorrow's notes|They are in our handwriting, and the spelling is better.|rp 35
-Company that dreams|The office closes and the profits do not.|offh 5,offp 10
+Company that dreams|The office closes and the profits do not.|offp 10
 Bolt tree|It fruits twice a week. Wear a helmet.|bolts 20
 Museum of mistakes|Every wrong turn, nicely lit, with a gift shop.|hand 10,bolts 10
 Ask the universe|It said "good question" and changed the subject.|rp 10`}];
@@ -489,8 +489,8 @@ const Tree = (() => {
   // Each section of the tree has its own lanes and its own width: the company tree, then one section per device you can make.
   const CW = 122, W = 98, H = 94, CH = 118, LG = 36, GEO = {};
   const geo = (k, L, cols, e0, e1) => { const y = []; let h = 24; L.forEach(([, r]) => { y.push(h); h += r * CH + LG; }); const ew = cols * CW + 40; GEO[k] = {k, L, y, EW: ew, E0: e0, E1: e1, WW: ew * (e1 - e0 + 1), WH: h}; };
-  geo('main', [['Phones', 1], ['Shared parts', 3], ['Software', 2], ['Factory', 2], ['Business', 2], ['Lab and tools', 2], ['New devices', 2]], 8, 1, 8);
-  DEVS.forEach(d => geo(d.k, [[DEV1[d.k] + ' parts', 2], ['Extras', 1], ['Know-how', 1]], 5, d.a, d.b));
+  geo('main', [['Phones', 1], ['Shared parts', 5], ['Software', 2], ['Factory', 2], ['Business', 2], ['Lab and tools', 2], ['New devices', 2]], 8, 1, 8);
+  DEVS.forEach(d => geo(d.k, [[DEV1[d.k] + ' parts', 2], ['Tech', d.k === 'phone' ? 2 : 1], ['Add-ons', 1], ['Know-how', 1]], 5, d.a, d.b));
   let tab = 'main', LANES, laneY, EW, WW, WH, E0, E1; const useGeo = k => { const g = GEO[k]; tab = k; LANES = g.L; laneY = g.y; EW = g.EW; WW = g.WW; WH = g.WH; E0 = g.E0; E1 = g.E1; }; useGeo('main');
   const FAM = ['pc', 'console', 'laptop', 'tv', 'handheld', 'camera', 'music', 'tablet', 'watch', 'earbuds', 'speaker', 'headset', 'drone'];
   // the first model of a family opens its division and hangs off this family, or off the era's first phone when 0
@@ -521,7 +521,8 @@ const Tree = (() => {
     });
     const P = lines(X.parts), ids = (g, v) => g.filter(c => noCam(e, c)).map(c => partId(c, e, v));
     G1.forEach((g, i) => add('p' + e + '1' + i, e, 1, 0, G1C[i], ...P[i], [i ? 'p' + e + '1' + (i - 1) : root], [.5, .8, 1, 1.2][i], {p: ids(g, 1), ic: g[g.length > 2 || !noCam(e, g[0]) ? g.length > 2 && i === 0 ? 0 : g.length - 1 : 0] === 'shell' ? 'disp' : !noCam(e, g[0]) ? 'audio' : g[0]}));
-    G2.forEach((g, i) => { const ic = noCam(e, g[0]) ? g[0] : 'audio'; add('p' + e + '2' + i, e, 1, 1, i + 1, ...P[4 + i], ['p' + e + '1' + G2P[i]], 1.2 + i * .14, {p: ids(g, 2), ic}); add('p' + e + '3' + i, e, 1, 2, i + 1, ...P[10 + i], ['p' + e + '2' + i], 1.8 + i * .16, {p: ids(g, 3), bolts: g.length > 1 ? 1 + 2 * e : 1 + e, ic}); });
+    G2.forEach((g, i) => { const ic = noCam(e, g[0]) ? g[0] : 'audio'; add('p' + e + '2' + i, e, 1, 1, i + 1, ...P[4 + i], ['p' + e + '1' + G2P[i]], 1.2 + i * .14, {p: ids(g, 2), ic}); add('p' + e + '3' + i, e, 1, 2, i + 1, ...P[10 + i], ['p' + e + '2' + i], 1.8 + i * .16, {p: ids(g, 3), bolts: g.length > 1 ? 1 + 2 * e : 1 + e, ic});
+      [[BRUTUS, 4, 3], [LUXOR, 5, 4]].forEach(([v, r, row], j) => add('p' + e + r + i, e, 1, row, i + 1, ...DEEP[j * 6 + i], ['p' + e + (r - 1) + i], [1.5, 2.1][j] + i * .1, {p: ids(g, v), ic, bolts: j ? 2 + e : 0})); });
     const Q = lines(X.soft), a = i => 'app' + e + i, os = v => ({os: ['os' + e + v], ic: 'os'}), ap = i => ({app: [a(i)], ic: 'app'});
     add('os' + e + '1', e, 2, 0, 1, Q[0][0], Q[0][1], [root], 1.1, os(1)); add(a(2), e, 2, 1, 1, Q[2][0], Q[2][1], [root], .45, ap(2)); add(a(3), e, 2, 1, 2, Q[3][0], Q[3][1], [a(2)], .6, ap(3)); add(a(4), e, 2, 1, 3, Q[4][0], Q[4][1], [a(3)], .9, ap(4)); add(a(5), e, 2, 1, 5, Q[5][0], Q[5][1], [a(4)], 1.3, ap(5));
     add('svc' + e, e, 2, 0, 3, Q[6][0], Q[6][1], ['os' + e + '1'], 1.2, {fx: fxOf(Q[6][2])}); add('os' + e + '2', e, 2, 0, 5, Q[1][0], Q[1][1], ['svc' + e, a(4)], 2.4, os(2));
@@ -535,8 +536,9 @@ const Tree = (() => {
   DEVS.forEach(D => { useGeo(D.k); const k = D.k, v = SPECV[k], N1 = DEV1[k]; for (let e = D.a; e <= D.b; e++) {
     const root = k === 'phone' ? (e === 1 ? [] : ['phone' + e]) : [k + e], u = uses(k, e), cs = Object.keys(u).sort((a, b) => u[b] - u[a]).slice(0, 4), nid = i => k + '_' + e + i;
     cs.forEach((c, i) => { const p = part(partId(c, e, v)); add(nid('p' + i), e, 0, i >> 1, 1 + (i & 1) * 2, p.n, `Our own ${CATS[c].n.toLowerCase()} design, shaped to fit ${/^(PC|TV)/.test(D.n) ? D.n : D.n.toLowerCase()} and nothing else.`, i & 1 ? [nid('p' + (i - 1))] : root, [.7, 1.15, .85, 1.3][i], {p: [p.id], ic: {store: 'ram', shell: 'phone'}[c] || c, bolts: i & 1 ? 1 + (e >> 1) : 0}); });
-    [0, 1].forEach(j => { const x = EXTRA['x' + k + e + j]; add(nid('x' + j), e, 1, 0, 1 + j * 2, x.n, x.d + '.', j ? [nid('x0')] : root, [.6, 1][j], {ex: x.id, ic: EXE[x.f] ? EXE[x.f][1] : {store: 'ram', shell: 'phone'}[x.f] || x.f}); });
-    KNOW[e].forEach((n, j) => add(nid('k' + j), e, 2, 0, 1 + j * 2, N1 + ' ' + n, KNOWT[j], j ? [nid('k0')] : root, [.55, .95][j], {ic: j ? 'cost' : 'demand', fx: j ? {['cx:' + k]: 4} : {['dm:' + k]: 10}}));
+    [0, 1].forEach(j => { const x = EXTRA['x' + k + e + j]; add(nid('x' + j), e, 2, 0, 1 + j * 2, x.n, x.d + '.', j ? [nid('x0')] : root, [.6, 1][j], {ex: x.id, ic: EXE[x.f] ? EXE[x.f][1] : {store: 'ram', shell: 'phone'}[x.f] || x.f}); });
+    TECHS[k].map(s => s.it.find(x => x.e === e)).filter(Boolean).forEach((x, i) => add(nid('t' + x.sl), e, 1, i >> 2, 1 + i % 4, x.n, x.d + '.', i % 4 ? [nid('t' + TECHS[k].map(s => s.it.find(y => y.e === e)).filter(Boolean)[i - 1].sl)] : root, .45 + i * .1, {ex: x.id, ic: {store: 'ram', shell: 'phone'}[x.f] || x.f}));
+    KNOW[e].forEach((n, j) => add(nid('k' + j), e, 3, 0, 1 + j * 2, N1 + ' ' + n, KNOWT[j], j ? [nid('k0')] : root, [.55, .95][j], {ic: j ? 'cost' : 'demand', fx: j ? {['cx:' + k]: 4} : {['dm:' + k]: 10}}));
   } }); useGeo('main');
 
   // ---- elbow lines: try a few routes and keep the first one that touches no node
@@ -604,7 +606,7 @@ const Tree = (() => {
   const fxw = k => FXW[k] || (k.startsWith('dm:') ? pc('', ` more people want your ${DEV[k.slice(3)].n.toLowerCase().replace(/^pcs$/, 'PCs').replace(/^tvs$/, 'TVs')}`) : pc(`${DEV[k.slice(3)].n} cost `, ' less to make'));
   const words = n => [
     ...(n.fx.feat || []).map(f => [n.ic, f.startsWith('div:') ? `Opens the ${DEV[f.slice(4)].n} division and its own research section` : FEAT[f]]), ...(n.m || []).map(i => [n.ic, `New blueprint: ${MOD[i].n}${MOD[i].d ? ', a ' + MOD[i].d : ''}`]),
-    ...(n.p ? [[n.ic, 'New parts: ' + n.p.map(i => part(i).n).join(', ') + '. ' + MAKERS[part(n.p[0]).v].s]] : []), ...(n.ex ? [[n.ic, `New extra: ${exWord(EXTRA[n.ex])}. Fit it in the design studio.`]] : []), ...(n.os || []).map(i => ['os', `New operating system with room for ${OS_[i].slots} apps, quality ${OS_[i].soft} of 10`]), ...(n.app || []).map(i => ['app', `New app: ${APP_[i].n}`]),
+    ...(n.p ? [[n.ic, 'New parts: ' + n.p.map(i => part(i).n).join(', ') + '. ' + MAKERS[part(n.p[0]).v].s]] : []), ...(n.ex ? [[n.ic, EXTRA[n.ex].sl ? `New ${TECHS[EXTRA[n.ex].k].find(s => s.s === EXTRA[n.ex].sl).n.toLowerCase()} for your ${DEV[EXTRA[n.ex].k].n.replace(/^(?!PC|TV)./, c => c.toLowerCase())}: ${exWord(EXTRA[n.ex]).toLowerCase()}` : `New add-on: ${exWord(EXTRA[n.ex]).replace(/^./, c => c.toLowerCase())}`]] : []), ...(n.os || []).map(i => ['os', `New operating system with room for ${OS_[i].slots} apps, quality ${OS_[i].soft} of 10`]), ...(n.app || []).map(i => ['app', `New app: ${APP_[i].n}`]),
     ...Object.keys(n.fx).filter(k => k !== 'feat').map(k => [k.startsWith('dm:') ? 'demand' : k.startsWith('cx:') ? 'cost' : k, fxw(k)(n.fx[k])]), ...(n.next ? [['key', `Moves the company to ${ERAS[n.next].n}, ${ERAS[n.next].y === '????' ? 'whenever that is' : ERAS[n.next].y}`]] : [])];
 
   // ---- the map
@@ -707,7 +709,7 @@ const Tree = (() => {
       const same = cardK.split(',')[0] === sel, y = card.scrollTop; cardK = k; const need = (eraOk(n) || n.req.includes('key' + (n.e - 1)) ? [] : ['key' + (n.e - 1)]).concat(n.req), miss = need.filter(r => !has(r)).length;
       const lackRp = Math.ceil(c.rp - S.rp), lackB = c.bolts - S.rare, lack = lackRp > 0 && lackB > 0 ? `${fmt(lackRp)} more research and ${fmt(lackB)} more bolts` : lackRp > 0 ? `${fmt(lackRp)} more research` : `${fmt(lackB)} more bolts`;
       let btn = '';
-      if (s === 'done') btn = `<div class="tr-ok">${ico('check')}Researched</div>`;
+      if (s === 'done') btn = `<div class="tr-ok">${ico('check')}Researched</div>${n.p || n.ex ? `<button class="btn big go" data-a="useit:${n.id}">Use it in a design</button>` : ''}`;
       else if (s === 'lab') btn = `<div class="tr-prog"><span data-trt="1"></span><i><u data-trb="1"></u></i></div><div class="tr-btns"><button class="btn" data-a="trCancel:${n.id}">Cancel</button><button class="btn big ${S.rare >= sc ? 'go' : 'no'}" data-a="trFast:${n.id}">${sc ? `Speed up for ${sc} ${ico('bolts')}` : 'Finish free'}</button></div>`;
       else if (s === 'queue') btn = `<div class="tr-btns"><span>Number ${S.rq.indexOf(n.id) + 1} in the queue. It is paid for and starts by itself.</span><button class="btn" data-a="trCancel:${n.id}">Remove</button></div>`;
       else if (!q) btn = `<button class="btn big no" data-a="trMiss:${n.id}">Locked, ${miss} more to research first</button>`;

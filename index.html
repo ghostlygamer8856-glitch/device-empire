@@ -48,7 +48,7 @@ if (/github\.io$/.test(location.hostname) || /[?&]app\b/.test(location.search)) 
 </defs></svg>
 <script>
 { // fetch scripts in order with a real progress bar
-  const files = ['lib/three.min', 'js/data', 'js/extras', 'js/kit', 'js/models', 'js/dev_phones', 'js/dev_big', 'js/dev_small', 'js/brands', 'js/econ', 'js/tree', 'js/caps', 'js/bench', 'js/hq', 'js/show', 'js/more', 'js/rivals', 'js/yapper', 'js/people', 'js/social', 'js/comments', 'js/chatter', 'js/apps', 'js/fix', 'js/store', 'js/ai', 'js/guide', 'js/saves', 'js/lab', 'js/game']; let n = 0;
+  const files = ['lib/three.min', 'js/data', 'js/extras', 'js/kit', 'js/models', 'js/dev_phones', 'js/dev_big', 'js/dev_small', 'js/wires', 'js/brands', 'js/econ', 'js/tree', 'js/caps', 'js/bench', 'js/hq', 'js/show', 'js/more', 'js/rivals', 'js/yapper', 'js/people', 'js/social', 'js/comments', 'js/chatter', 'js/apps', 'js/fix', 'js/store', 'js/ai', 'js/guide', 'js/saves', 'js/studio', 'js/lab', 'js/game']; let n = 0;
   // all files download at the same time but still run in this order
   for (const f of files) { const s = document.createElement('script'); s.async = false; s.src = f + '.js'; s.onload = () => { n++; const l = document.getElementById('loadb'); if (l) l.style.width = n / files.length * 100 + '%'; }; s.onerror = () => { const t = document.getElementById('loadt'); if (t) t.textContent = 'Something did not load. Reopen the page to try again.'; }; document.body.append(s); }
 }

@@ -33,7 +33,7 @@ const SHOWS = [{n:'Main hall',c:0,h:0,d:'Spotlights, a drum roll and a silk clot
 const ADS = [{n:'No campaign',c:0,h:0,d:'Word of mouth only'},{n:'Posters',c:25,h:.5,d:'Bus stops and shop windows'},{n:'TV spot',c:110,h:1.1,d:'Thirty loud seconds'},{n:'Celebrity deal',c:420,h:2,d:'Someone famous holds it'},{n:'Take over the city',c:1500,h:3.2,d:'Every screen, everywhere'}];
 
 const SAVEV = 7; // the save format. saves.js turns older ones into this one
-const fresh = () => ({v: SAVEV, t: now(), cash: 50, rp: 0, rare: 2, era: 1, life: 0, tot: 0, res: {}, labs: [], rq: [], jobs: [], pr: [], pid: 1, q: {}, mus: {}, staff: {}, lines: [], gar: {tap: 0, help: 0}, ls: 0, loan: 0, inv: 0, acc: {}, bf: 0, bd: 0, mk: null, disc: 0, born: 0, reg: {home: 1}, store: {}, brand: 5, users: 0, ret: 0, riv: freshRiv(), star: 0, rk: 0, war: null, hit: 0, duel: null, dcd: 0, nid: 0, nr: 0, nev: 0, mks: 0, yl: {}, yn: 0, fol: 0, tut: 0, tips: {}, rs: {},
+const fresh = () => ({v: SAVEV, t: now(), cash: 50, rp: 0, rare: 2, era: 1, life: 0, tot: 0, res: {}, labs: [], rq: [], jobs: [], pr: [], pid: 1, q: {}, mus: {}, staff: {}, lines: [], gar: {tap: 0, help: 0}, ls: 0, loan: 0, inv: 0, acc: {}, bf: 0, bd: 0, mk: null, disc: 0, born: 0, reg: {home: 1}, store: {}, brand: 5, users: 0, ret: 0, riv: freshRiv(), star: 0, rk: 0, np: {}, war: null, hit: 0, duel: null, dcd: 0, nid: 0, nr: 0, nev: 0, mks: 0, yl: {}, yn: 0, fol: 0, tut: 0, tips: {}, rs: {},
   yap: {fw: {}, dm: [], nx: 0, id: 1, poll: null, pc: 0, want: null, lv: 0, gv: 0, cr: {}, job: [], fu: [], ans: {}, tc: 0, n: 0, bio: '', lk: ''},
   fix: {on: 0, s: 3, q: [], nx: 0, id: 1, up: {}, jk: null, own: null, ja: 0, n: 0, cur: 0}, ai: {on: 0, name: '', v: 0, gpu: 1, pw: 0, tr: 60, plan: 'sub', m: null, job: null, ft: {}, cw: {}, ev: 0, ea: 0, good: 0, best: 0}, app: {on: 0, name: '', cut: 30, trust: 65, lib: 0, up: {}, mine: [], id: 1, n: 0, job: null, sub: [], nx: 0, seen: 0, good: 0, bad: 0, run: 0, nb: {}, nf: {}, xp: {}, feat: 0, ev: 0, ea: 0, best: 0},
   con: [], deals: [], orders: [], mis: [], hq: {t: 0, it: [], fl: 0, wl: 0}, trend: null, boost: null, eraAt: now(), evAt: now() + 300e3, repAt: 0, gift: 0, shows: 0, lk: {}, brandName: '', best: 0, news: [], hist: [], ach: {}, claimed: {}, leg: 0, perk: {}, st: {b: 0, f: 0, r: 0, o: 0, p: 0, l: 0, sold: 0, con: 0, mis: 0, tr: 0, key: 0}, set: {q: 1, snd: 1}, xp: 0, lv: 0, sp: 0, sk: {}, tl: {}, tro: {}, aw: null, ed: {}, trips: [], day: {n: 0, d: ''}});
@@ -53,19 +53,21 @@ const hasOS = id => OS_[id].v === 0 ? OS_[id].e <= S.era : !!S.res[nodeOf('os', 
 // ---- design maths: stats 0-10, score 0-100
 const partPow = (p, e) => Math.max(.4, p.p - 4.2 * (e - p.e));
 function judge(k, e, parts, q = .85, os, apps, ex) {
-  const X = (ex || []).map(i => EXTRA[i]).filter(Boolean);
+  const XT = (ex || []).map(i => EXTRA[i]).filter(Boolean), X = XT.filter(x => !x.sl), TX = XT.filter(x => x.sl);
   const u = uses(k, e), P = Object.keys(u).map(c => part(parts[c])), pw = {}; P.forEach(p => pw[p.c] = partPow(p, e));
   const draws = P.filter(p => ['chip', 'gpu', 'disp', 'ram', 'cam'].includes(p.c)).map(p => p.d), hot = P.filter(p => p.c === 'chip' || p.c === 'gpu').map(p => p.d), av = a => a.reduce((x, y) => x + y, 0) / a.length;
-  const st = {}; Object.keys(u).forEach(c => st[c] = pw[c]); st.batt = clamp_(4.5 + pw.batt - av(draws), 0, 10); if (u.cool) { st.cool = clamp_(4.5 + pw.cool - av(hot), 0, 10); if (st.cool < 4) { const t = .75 + st.cool * .06; st.chip *= t; if (st.gpu) st.gpu *= t; } } st.shell = pw.shell * .5 + q * 5; X.forEach(x => { if (st[x.f] != null) st[x.f] = clamp_(st[x.f] + 1.6 - .5 * (e - x.e), 0, 10); });
+  const st = {}; Object.keys(u).forEach(c => st[c] = pw[c]); st.batt = clamp_(4.5 + pw.batt - av(draws), 0, 10); if (u.cool) { st.cool = clamp_(4.5 + pw.cool - av(hot), 0, 10); if (st.cool < 4) { const t = .75 + st.cool * .06; st.chip *= t; if (st.gpu) st.gpu *= t; } } st.shell = pw.shell * .5 + q * 5; X.forEach(x => { if (st[x.f] != null) st[x.f] = clamp_(st[x.f] + 1.6 - .5 * (e - x.e), 0, 10); }); TX.forEach(x => { if (st[x.f] != null) st[x.f] = clamp_(st[x.f] + .6 * techFresh(x, e), 0, 12); });
   let W = 0, s = 0; for (const c in u) { W += u[c]; s += u[c] * st[c]; } let soft = 0;
   if (HASOS[k]) { const O = OS_[os] || OSES.find(o => o.e === e && !o.v); soft = clamp_(O.soft - 4 * (e - O.e) + (apps || []).reduce((a, i) => a + Math.max(0, APP_[i].soft - .5 * (e - APP_[i].e)), 0) * .8, 0, 10); st.soft = soft; W += 2.5; s += 2.5 * soft; }
   const mk = {}; P.forEach(p => { if (p.v < 4) mk[p.v] = (mk[p.v] || 0) + 1; }); const set = Object.keys(mk).length <= 1;
-  const score = clamp_(s / W * 10 * (.72 + .28 * q) * (set ? 1.05 : 1) * 1.08 + X.reduce((a, x) => a + Math.max(.3, 1.4 - .4 * (e - x.e)), 0), 1, 100);
+  const score = clamp_(s / W * 10 * (.72 + .28 * q) * (set ? 1.05 : 1) * 1.08 + X.reduce((a, x) => a + Math.max(.3, 1.4 - .4 * (e - x.e)), 0) + 4 * Math.min(1, TX.reduce((a, x) => a + techFresh(x, e), 0) / Math.max(1, techOf(k, e, 'phone4').length)), 1, 100);
   const cost = (P.reduce((a, p) => a + p.k * Math.pow(5, p.e - e), 0) + (st.soft ? .015 * (OS_[os] ? OS_[os].v : 0) : 0) * 1.1 + .16) * (1 - Math.min(55, fx('cost') + fx('cx:' + k) + 2 * sk('hag') + 3 * S.bf + (X.some(x => x.f === 'cheap') ? 8 : 0)) / 100);
   return {st, score, cost, set, hot: u.cool && st.cool < 4, thirsty: st.batt < 3.5};
 }
-const defParts = (k, e) => Object.fromEntries(Object.keys(uses(k, e)).map(c => { let b = partId(c, Math.min(e, S.era), 0), bp = -1; for (const v of [0, 1, 2, 3, SPECV[k]]) { const id = partId(c, e, v); if (hasPart(id) && part(id).p > bp && v !== 2) { bp = part(id).p; b = id; } } return [c, b]; }));
-const exSlots = () => S.era > 5 ? 4 : S.era > 2 ? 3 : 2, exOf = (k, e) => EXTRAS.filter(x => x.k === k && x.e <= e && x.e > e - 3), exHas = (l, f) => (l || []).some(i => EXTRA[i] && EXTRA[i].f === f), defEx = (k, e) => exOf(k, e).filter(x => hasEx(x.id)).sort((a, b) => b.e - a.e).slice(0, exSlots()).map(x => x.id);
+const defParts = (k, e) => Object.fromEntries(Object.keys(uses(k, e)).map(c => { let b = partId(c, Math.min(e, S.era), 0), bp = -1; for (const v of [0, 1, 3, BRUTUS, SPECV[k]]) { const id = partId(c, e, v); if (hasPart(id) && part(id).p > bp) { bp = part(id).p; b = id; } } return [c, b]; }));
+const exSlots = () => S.era > 5 ? 4 : S.era > 2 ? 3 : 2, exOf = (k, e) => EXTRAS.filter(x => !x.sl && x.k === k && x.e <= e && x.e > e - 3), exHas = (l, f) => (l || []).some(i => EXTRA[i] && !EXTRA[i].sl && EXTRA[i].f === f), defTech = (k, e, id) => techOf(k, e, id).map(s => s.it.filter(x => x.e <= e && hasEx(x.id)).pop()).filter(Boolean).map(x => x.id),
+  defEx = (k, e, id) => exOf(k, e).filter(x => hasEx(x.id)).sort((a, b) => b.e - a.e).slice(0, exSlots()).map(x => x.id).concat(defTech(k, e, id)),
+  addOns = l => l.filter(i => EXTRA[i] && !EXTRA[i].sl), exFit = l => addOns(l).slice(0, exSlots()).concat(l.filter(i => EXTRA[i] && EXTRA[i].sl));
 const defOS = e => OSES.filter(o => o.e === Math.min(e, S.era) && hasOS(o.id)).pop().id, osSlots = id => OS_[id].slots;
 const defApps = (e, os) => APPS.filter(a => a.e <= e && a.e > e - 2 && hasApp(a.id)).sort((a, b) => (b.soft - (e - b.e) * .5) - (a.soft - (e - a.e) * .5)).slice(0, osSlots(os)).map(a => a.id);
 const fairPrice = (M, score) => basePrice(M) * (.55 + .9 * score / 100) * (1 + fx('price') / 100);
@@ -112,8 +114,11 @@ function market() { // who sells what right now
 }
 
 // ---- production. A line's power is measured in dollars of base price per second.
-const linePow = lv => 60 * Math.pow(1.5, lv - 1), lineCost = i => linePow(S.lines[i]) * 28 * (1 + .012 * S.lines[i]), lineSec = i => Math.min(5400, 3 * Math.pow(1.17, S.lines[i]));
-const newLv = () => S.lines.length ? Math.max(1, Math.min(...S.lines) - 2) : 1, newLineCost = () => S.lines.length ? linePow(newLv()) * 150 : 3500 * Math.pow(6, S.era - 1);
+const linePow = lv => 60 * Math.pow(1.5, lv - 1), lineCost = i => linePow(S.lines[i]) * 16, // crews hurry when buyers are waiting: the further behind you are, the faster every upgrade is done
+  behind = () => clamp_(S.load || 0, 1, 6), lineSec = (i, n = 1) => Math.min(1200, 3 * Math.pow(1.13, S.lines[i] + n - 1)) * (1 + .15 * (n - 1)) / behind(),
+  // the plan behind the "keep up" button: which lines need how many levels until everybody gets a device
+  keepUp = () => { const free = S.lines.map((l, i) => i).filter(i => !jobFor('line', i)), L = [...S.lines], add = {}, sum = () => L.reduce((a, l) => a + linePow(l), 0), goal = sum() * (S.load || 0) * 1.25; S.jobs.forEach(j => { if (j.k === 'line') L[j.id] += j.n || 1; }); let c = 0, short = 0; for (let g = 0; g < 400 && free.length && sum() < goal; g++) { const i = free.reduce((a, b) => L[b] < L[a] ? b : a); if (!add[i] && Object.keys(add).length >= crews() - S.jobs.length) { const o = Object.keys(add); if (!o.length) break; const k = +o.reduce((a, b) => L[b] < L[a] ? b : a), p = linePow(L[k]) * 16; if (c + p > S.cash) { short = 1; break; } c += p; add[k]++; L[k]++; continue; } const p = linePow(L[i]) * 16; if (c + p > S.cash) { short = 1; break; } c += p; add[i] = (add[i] || 0) + 1; L[i]++; } return {add, c, short, n: Object.values(add).reduce((a, x) => a + x, 0), to: sum() / Math.max(1e-9, goal / 1.25)}; };
+const newLv = () => S.lines.length ? Math.max(1, Math.min(...S.lines) - 1) : 1, newLineCost = () => S.lines.length ? linePow(newLv()) * 60 : 3500 * Math.pow(6, S.era - 1);
 // The garage: what your own hands and a few friends can make. Hands stay useful later through better tools.
 const factoryPow = () => S.lines.reduce((a, l) => a + linePow(l), 0) * (1 + fx('speed') / 100) * (1 + .05 * sf('asm')) * (1 + hqSum('spd') / 100) * (1 + .06 * S.bf) * (1 + .04 * sk('lead')) * (1 + .05 * aiLv('bot'));
 const tapPow = () => Math.max(TOOLS[S.gar.tap].p, factoryPow() * .12) * (1 + fx('hand') / 200) * (1 + .2 * sk('hands')), helpPow = () => 5 * S.gar.help * (1 + .3 * sk('lead')) * Math.pow(3, S.era - 1), helpCost = () => 140 * Math.pow(1.7, S.gar.help), makePow = () => factoryPow() + helpPow();
@@ -124,10 +129,12 @@ const maxLines = () => 1 + fx('lines');
 const bufferSec = () => 30 + fx('buffer');
 let NET = 0, VIEW = {share: 0, riv: {}, by: {}}, SOLD = [];
 function simulate(dt, eff = 1) {
-  VIEW = market(); const L = live(), mul = revMul(); let cap = makePow() * dt, need = 0, cash0 = S.cash, svc = 0, f1 = 0, f2 = 0, rr = runRate(), pm = partMul();
-  L.forEach(p => { const b = basePrice(MOD[p.mid]); p.n_ = p.pause ? 0 : Math.max(0, p.want * dt + (p.want * bufferSec() - p.stock) * Math.min(1, dt / 8)) * b; need += p.n_; }); const k = need > cap ? cap / need : 1; S.load = cap ? need / cap : 0;
+  VIEW = market(); const L = live(), mul = revMul(); let cap = makePow() * dt, want_ = 0, need = 0, spare = 0, cash0 = S.cash, svc = 0, f1 = 0, f2 = 0, rr = runRate(), pm = partMul();
+  L.forEach(p => { const b = basePrice(MOD[p.mid]); all = p.pause ? 0 : Math.max(0, p.want * dt + (p.want * bufferSec() - p.stock) * Math.min(1, dt / 8)) * b; p.n_ = Math.min(all, p.want * dt * b); p.x_ = all - p.n_; if (!p.pause) want_ += p.want * dt * b; need += p.n_; spare += p.x_; });
+  // buyers come first, and only what is left over fills the shelves
+  const k = need > cap ? cap / need : 1, k2 = spare ? clamp_((cap - need) / spare, 0, 1) : 0; S.load = cap ? want_ / cap : 0;
   L.forEach(p => {
-    let u = p.n_ * k / basePrice(MOD[p.mid]); const pc_ = p.cost * pm, c = u * pc_; if (c > S.cash) u *= Math.max(0, S.cash / c) * .98; S.cash -= u * pc_; f2 += u * pc_; const d = S.deals[0]; if (d && !d.done && MOD[p.mid].k === d.k && p.score >= d.min) { const g = Math.min(u * .4, d.n - d.got); d.got += g; u -= g; } p.stock += u; p.made += u;
+    let u = (p.n_ * k + p.x_ * k2) / basePrice(MOD[p.mid]); const pc_ = p.cost * pm, c = u * pc_; if (c > S.cash) u *= Math.max(0, S.cash / c) * .98; S.cash -= u * pc_; f2 += u * pc_; const d = S.deals[0]; if (d && !d.done && MOD[p.mid].k === d.k && p.score >= d.min) { const g = Math.min(u * .4, d.n - d.got); d.got += g; u -= g; } p.stock += u; p.made += u;
     const s = Math.min(p.stock, p.want * dt) * eff; p.stock -= s; p.sold += s; const r = s * p.price * mul * edMul(p); p.rev += r; f1 += r; S.cash += r * (1 - rr); S.life += r; S.tot += r; S.st.sold += s; S.ls += s; if (S.loan > 0) { const b = Math.min(S.loan, r * .25); S.loan -= b; S.cash -= b; if (S.loan < .01) { S.loan = 0; news('The bank loan is paid off'); } } S.users += s; S.ret += s * Math.pow(1 - p.q, 1.5) * .25 * (1 - Math.min(80, fx('defect')) / 100) * (1 - .005 * (p.tough || 0)); p.hype *= Math.exp(-dt / (170 * (1 + fx('hype') / 200))); p.out = p.stock < p.want * .5 && p.want > 0; miss('sell', s); miss('earn', r); if (dt < 1) SOLD.push([p.id, s, r]);
   });
   { const q = Math.min(1, dt / 8); FLOW.sell += (f1 / dt - FLOW.sell) * q; FLOW.parts += (f2 / dt - FLOW.parts) * q; FLOW.run = FLOW.sell * rr; }
@@ -148,9 +155,9 @@ const RPM = [0, 1, 1.6, 3.5, 8, 18, 40, 85, 150], RPU = () => 12 * Math.pow(8, S
 
 // ---- building crews and timed jobs
 const crews = () => 2 + pk('crew'), rush = () => 1 / (1 + .15 * pk('fast'));
-function addJob(k, id, sec) { S.jobs.push({k, id, st: now(), end: now() + sec * rush() * 1000}); }
+function addJob(k, id, sec, n) { S.jobs.push({k, id, ...(n > 1 ? {n} : {}), st: now(), end: now() + sec * rush() * 1000}); }
 const jobFor = (k, id) => S.jobs.find(j => j.k === k && j.id === id), boltCost = s => s <= 30 ? 0 : Math.ceil(Math.pow(s / 60, .8) * 1.6);
-function jobDone(j) { if (j.k === 'line') { S.lines[j.id]++; miss('line', 1); } if (j.k === 'bf') { S.bf++; S.pr.forEach(refreshProduct); if (S.bf === 1) { S.bd = 1; news('Your own circuit board factory opens'); } } if (j.k === 'region') { S.reg[j.id] = 1; news(`${REGN[j.id].n} is open for business`); } if (j.k === 'store') { S.store[j.id] = (S.store[j.id] || 0) + 1; miss('store', 1); } if (j.k === 'hq') { S.hq.t++; news(`Head office moves to the ${hqTier().n.toLowerCase()}`); } return j; }
+function jobDone(j) { if (j.k === 'line') { S.lines[j.id] += j.n || 1; miss('line', j.n || 1); } if (j.k === 'bf') { S.bf++; S.pr.forEach(refreshProduct); if (S.bf === 1) { S.bd = 1; news('Your own circuit board factory opens'); } } if (j.k === 'region') { S.reg[j.id] = 1; news(`${REGN[j.id].n} is open for business`); } if (j.k === 'store') { S.store[j.id] = (S.store[j.id] || 0) + 1; miss('store', 1); } if (j.k === 'hq') { S.hq.t++; news(`Head office moves to the ${hqTier().n.toLowerCase()}`); } return j; }
 function jobsTick() { const d = S.jobs.filter(j => j.end <= now()); if (d.length) { S.jobs = S.jobs.filter(j => j.end > now()); d.forEach(jobDone); } return d; }
 const bfMax = 12, bfCost = () => nw(U0(S.era) * 160 * Math.pow(.55, S.era - 2)) * Math.pow(2.1, S.bf), bfSec = () => Math.min(3600, 60 * Math.pow(1.6, S.bf));
 // ---- money men
