@@ -94,9 +94,11 @@ const regionMul = like => REGIONS.reduce((a, r) => S.reg[r.k] ? a + r.w * (1 + .
 // However hard you push, the big names own the early years, so there is a ceiling in every era.
 const KMAX = [0, .035, .06, .1, .2, .45, .8, 1, 1], known = () => { const k = clamp_(Math.pow(Math.log10(S.ls + 1) / 7, 3.4), .012, 1), m = KMAX[S.era]; return m * (1 - Math.exp(-k / m)); };
 // Every era has its best years. Spending grows while the technology is new, then people start waiting for the next big thing.
-const EMIN = [0, 25, 30, 50, 75, 110, 150, 200, 1e9], wave = (m = (now() - S.eraAt) / 6e4) => { const b = EMIN[S.era] || 60, up = 1 + 1.4 * (1 - Math.exp(-Math.max(0, m) / (b * .7))); return m < b ? up : Math.max(.3, up * (.18 + .82 * Math.exp(-(m - b) / (b * .8)))); }, fading = () => S.era < 8 && (now() - S.eraAt) / 6e4 > EMIN[S.era] * 1.25;
+const EMIN = [0, 25, 30, 50, 75, 110, 150, 200, 1e9], wave = (m = (now() - S.eraAt) / 6e4) => { const b = EMIN[S.era] || 60, up = 1 + 1.4 * (1 - Math.exp(-Math.max(0, m) / (b * .7))); return m < b ? up : Math.max(.2, up * (.1 + .9 * Math.exp(-(m - b) / (b * .8)))); }, fading = () => S.era < 8 && (now() - S.eraAt) / 6e4 > EMIN[S.era] * 1.25;
 // what everybody together spends on phones in one second, in your home city
 const MK = [0, 2400, 4500, 1.2e4, 4.5e4, 1.7e5, 8e5, 4e6, 2.2e7];
+// There are only so many buyers in an era. Past this many dollars a second every extra bit of growth is worth less, so the way to get big is the next era
+const FULL = [0, 75, 420, 5e3, 6.5e4, 1.6e6, 3e7, 5.5e8, 1e10];
 // Followers bring buyers: every milestone is +2% sales
 const YTIERS = [1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10], yTier = () => { const f = S.users * .35 + S.fol; return YTIERS.filter(t => f >= t).length; };
 // A product sells best when it is new, then slows down until you bring out the next version
@@ -117,7 +119,8 @@ function market() { // who sells what right now
     const l = by[k].map(p => ({p, A: K * Math.pow(p.score / 100, 2.4) * priceFactor(p.price, p.fair) * (1 + p.hype) * (exHas(p.ex, 'want') ? 1.1 : 1) * toughMul(p) * ageMul(p) * starMul() * (1 + S.brand / 100) * Math.pow(.3, S.era - MOD[p.mid].e)})).sort((a, b) => b.A - a.A); l.forEach((x, i) => x.A *= [1, .5, .28, .16, .1][Math.min(i, 4)]);
     const sum = l.reduce((a, x) => a + x.A, 0) + comp, D = eraDemand(k); l.forEach(x => { x.p.want = D * x.A / sum * crowd(regionMul(x.p.like)) * PB[S.era] / PB[MOD[x.p.mid].e]; if (!S.lines.length) x.p.want = Math.max(x.p.want, .03); });
     if (k === 'phone') { V.share = l.reduce((a, x) => a + x.A, 0) / sum; for (const r in F.out) V.riv[r] = F.out[r] / sum; }
-  } return V;
+  }
+  let T = 0; for (const k in by) by[k].forEach(p => T += p.want * p.price); T /= wave(); if (T > FULL[S.era]) { const f = Math.pow(FULL[S.era] / T, .75); for (const k in by) by[k].forEach(p => p.want *= f); } V.full = T / FULL[S.era]; return V;
 }
 
 // ---- production. A line's power is measured in dollars of base price per second.
