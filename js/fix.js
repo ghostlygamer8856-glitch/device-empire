@@ -1,5 +1,5 @@
 // The repair shop: customers with broken devices, finding out what is wrong, hands-on repairs, and old wrecks to restore.
-const FIXCOST = 25000, TESTS4 = {look: 'Look it over', meter: 'Power meter', heat: 'Heat camera', feel: 'Shake and listen'};
+const FIXCOST = 12000, TESTS4 = {look: 'Look it over', meter: 'Power meter', heat: 'Heat camera', feel: 'Shake and listen'};
 // what each fault shows on every test. Some readings fit more than one fault, so one test is not always enough
 const FAULTS = {
   screen: {n: 'Broken screen', part: 1, say: ['It fell off a table. A small table.', 'I sat on it. In my defense, it was on the chair.', 'My dog thought it was a biscuit.'], r: {look: 'A crack runs right across the glass.', meter: 'Power is steady everywhere.', heat: 'Nothing unusual.', feel: 'Tiny bits of glass tinkle inside.'}},
@@ -15,8 +15,8 @@ const FAULTS = {
 const FIXWHO = ['Mrs. Pepper', 'Otto', 'a tired nurse', 'Bibi', 'the baker next door', 'Coach Lund', 'a very small wizard', 'Grandpa Jo', 'Nadia', 'a bus driver', 'Theo, age 9', 'the mayor', 'Captain Ruiz', 'Lina', 'a street magician', 'Mr. Okafor', 'a wedding DJ', 'Sister Agnes', 'Pim', 'a lighthouse keeper', 'Dr. Voss', 'Yuki', 'a birdwatcher', 'Femi', 'the school principal', 'a retired spy'];
 const FIXQ = [{n: 'Used part', d: 'Cheap, but it may break again', c: .05, s: -.5, t: 1}, {n: 'Standard part', d: 'Does the job', c: .15, s: 0, t: 1}, {n: 'Premium part', d: 'Bigger tip and happier customers', c: .3, s: .35, t: 1.45}];
 const FIXUP = [{k: 'room', n: 'Bigger counter', d: 'One more customer can wait', x: 4, c: 1}, {k: 'scope', n: 'Better test gear', d: 'One more free test per device', x: 2, c: 1.6}, {k: 'sign', n: 'Neon sign', d: 'Customers come faster and pay 8% more', x: 8, c: .8}, {k: 'bin', n: 'Parts cupboard', d: 'Replacement parts cost 10% less', x: 6, c: .7}, {k: 'tech', n: 'Technician', d: 'Fixes the easy ones for you, even while you are away', x: 15, c: 1.3}];
-const fup = k => S.fix.up[k] || 0, fupCost = u => 12000 * u.c * Math.pow(3.1, fup(u.k)), userBase = () => S.users * PB[S.era] * side() * 1.4e-5 * revMul(); // what all your users are worth a second, before any service
-const fixRate = () => S.fix.on ? userBase() * 5 * fup('tech') * S.fix.s / 5 : 0, fixRoom = () => 3 + fup('room'), fixFree = () => 2 + fup('scope');
+const fup = k => S.fix.up[k] || 0, fupCost = u => 5000 * u.c * Math.pow(2.6, fup(u.k)), userBase = () => S.users * PB[S.era] * side() * 1.4e-5 * revMul(); // what all your users are worth a second, before any service
+const fixRate = () => S.fix.on ? userBase() * 2 * fup('tech') * S.fix.s / 5 : 0, fixRoom = () => 3 + fup('room'), fixFree = () => 2 + fup('scope');
 
 const Fix = {
   map: {},
@@ -72,12 +72,15 @@ function newTicket(back) {
   const f = l[Math.random() * l.length | 0], mix = l.filter(x => x !== f).sort(() => Math.random() - .5).slice(0, 3).concat(f).sort(() => Math.random() - .5), hard = {chip: 1.5, water: 1.4, batt: 1.15, dust: 1.2, screen: 1.1}[f] || 1; let w; do w = FIXWHO[Math.random() * FIXWHO.length | 0]; while (F.q.some(t => t.w === w));
   return {i: F.id++, w, m: id, f, l: mix, y: Math.random() * 3 | 0, x: +(hard * (.85 + Math.random() * .4)).toFixed(2), c: 1 + (Math.random() * (COLORS.length - 1) | 0), till: now() + (14 + Math.random() * 8) * 6e4, seen: {}, bad: []};
 }
-const fixPay = t => (U(S.era) * 1.8 + income() * 55) * t.x * (1 + .08 * fup('sign')) * (.7 + S.fix.s * .12) * (1 - .15 * t.bad.length) * (t.free ? .15 : 1), partCost = (t, q) => fixPay(t) * FIXQ[q].c * (1 - .1 * fup('bin'));
+// a repair costs a part of what the device costs, like in a real shop
+const FIXP = {screen: .28, batt: .13, plug: .08, chip: .2, joint: .13, dust: .1, water: .22, audio: .14, cam: .21};
+const fixPay = t => (12 + basePrice(MOD[t.m]) * (FIXP[t.f] || .15)) * t.x * (1 + .08 * fup('sign')) * (.7 + S.fix.s * .12) * (1 - .15 * t.bad.length) * (t.free ? .15 : 1), partCost = (t, q) => fixPay(t) * FIXQ[q].c * (1 - .1 * fup('bin'));
 function fixTick() {
   const F = S.fix; if (!F.on) return; const n = F.q.length; F.q = F.q.filter(t => t.till > now() || t.i === F.cur); if (F.q.length < fixRoom() && now() >= F.nx) { F.q.push(newTicket()); F.nx = now() + (45 + Math.random() * 45) * 1000 / (1 + .12 * fup('sign')); }
   if (!F.own && (!F.jk || F.ja <= now())) { const l = MODELS.filter(m => m.e <= S.era && !S.rs[m.id]), m = l[Math.random() * l.length | 0]; if (m) { const c = Fix.can(m.id).slice().sort(() => Math.random() - .5); if (c.length > 1) { F.jk = {m: m.id, f: c.slice(0, m.e > 3 ? 3 : 2)}; F.ja = now() + 900e3; } } } return F.q.length !== n;
 }
-const junkCost = j => (U(S.era) * 1.2 + income() * 35), restSell = j => (U(S.era) * 6 + income() * 230) * (.6 + .5 * j.q) * (j.f.length > 2 ? 1.3 : 1);
+// old wrecks are cheap. Restored ones are worth more the older they are
+const junkCost = j => basePrice(MOD[j.m]) * .2, restSell = j => basePrice(MOD[j.m]) * (1.3 + .6 * (S.era - MOD[j.m].e)) * (.6 + .5 * j.q) * (j.f.length > 2 ? 1.3 : 1);
 let FQ = 1;
 const FixUI = {
   fix_() {
