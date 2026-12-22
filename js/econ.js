@@ -13,10 +13,6 @@ const REGIONS = [
  {k:'south',n:'South America',w:1.1,c:7e6,e:3,like:'batt',s:900},{k:'asia',n:'East Asia',w:2,c:6e7,e:4,like:'disp',s:1500},{k:'india',n:'South Asia',w:2,c:5e8,e:4,like:'batt',s:2400},{k:'africa',n:'Africa',w:1.7,c:5e9,e:5,like:'batt',s:3000},
  {k:'oceania',n:'Oceania',w:.8,c:4e10,e:5,like:'cam',s:3600},{k:'moon',n:'The Moon',w:2.2,c:4e12,e:7,like:'shell',s:5400},{k:'mars',n:'Mars',w:3.5,c:6e13,e:8,like:'chip',s:7200}];
 const REGN = Object.fromEntries(REGIONS.map(r => [r.k, r]));
-const RIVALS = [
- {n:'Norvik',c:'#c8d6e5',t:'Unbreakable and proud of it',str:.98,pm:.88,look:{fin:[0,.85]}},{n:'Pomelo',c:'#ff8fab',t:'Pretty first, everything else second',str:1.04,pm:1.18,look:{fin:[0,.12],rs:1.6}},
- {n:'Blokk',c:'#f2cf2e',t:'Square phones for square people',str:.95,pm:.8,look:{rs:.2,pat:10}},{n:'Starling',c:'#7a45c9',t:'Cameras with a phone attached',str:1.03,pm:1.05,look:{cams:4}},
- {n:'Quanta Bay',c:'#1596a8',t:'Specs, specs, specs',str:1.07,pm:1.02,look:{pat:7}},{n:'Halden',c:'#17181c',t:'You cannot afford it, and that is the point',str:1.1,pm:1.35,look:{fin:[.95,.28],emb:6}}];
 const CLIENTS = ['Brightline Mobile','Tallwave Telecom','Bright Futures School','City Hall','Skyport Duty Free','Gadget Harbor','Parcel Pals','Night Bus Co','Grand Hotel Group','Mountain Rescue','The Opera House','Fern Hospital'];
 const STAFF = [
  {k:'res',n:'Researchers',d:'+25% research points each',c:300,g:1.75},{k:'asm',n:'Factory workers',d:'+5% factory speed each',c:500,g:1.8},{k:'sale',n:'Salespeople',d:'+4% demand each',c:700,g:1.85},
@@ -30,7 +26,8 @@ const PERKS = [
 const SHOWS = [{n:'Main hall',c:0,h:0,d:'Spotlights, a drum roll and a silk cloth'},{n:'Laser storm',c:3,h:15,d:'Fans of lasers sweep the whole room'},{n:'Fireworks arena',c:6,h:30,d:'Flame jets on stage and fireworks overhead'},{n:'Drone swarm',c:10,h:50,d:'Glowing drones circle the stage, then draw a star'},{n:'Orbital stage',c:16,h:80,d:'Held in space, with a planet behind you'},{n:'Golden gala',c:28,h:130,d:'Everything at once, in solid gold'}];
 const ADS = [{n:'No campaign',c:0,h:0,d:'Word of mouth only'},{n:'Posters',c:25,h:.5,d:'Bus stops and shop windows'},{n:'TV spot',c:110,h:1.1,d:'Thirty loud seconds'},{n:'Celebrity deal',c:420,h:2,d:'Someone famous holds it'},{n:'Take over the city',c:1500,h:3.2,d:'Every screen, everywhere'}];
 
-const fresh = () => ({v: 2, t: now(), cash: 30, rp: 0, rare: 2, era: 1, life: 0, tot: 0, res: {}, labs: [], rq: [], jobs: [], pr: [], pid: 1, q: {}, mus: {}, staff: {}, lines: [], gar: {tap: 0, help: 0}, ls: 0, loan: 0, inv: 0, acc: {}, bf: 0, bd: 0, mk: null, disc: 0, born: 0, reg: {home: 1}, store: {}, brand: 5, users: 0, ret: 0, riv: RIVALS.map(() => ({own: 0, at: 0, r: 40, e: 1, f: 0, p: 1, s: 0, g: 1})),
+const SAVEV = 3; // the save format. saves.js turns older ones into this one
+const fresh = () => ({v: SAVEV, t: now(), cash: 30, rp: 0, rare: 2, era: 1, life: 0, tot: 0, res: {}, labs: [], rq: [], jobs: [], pr: [], pid: 1, q: {}, mus: {}, staff: {}, lines: [], gar: {tap: 0, help: 0}, ls: 0, loan: 0, inv: 0, acc: {}, bf: 0, bd: 0, mk: null, disc: 0, born: 0, reg: {home: 1}, store: {}, brand: 5, users: 0, ret: 0, riv: freshRiv(), star: 0, rk: 0, duel: null, dcd: 0, nid: 0, nr: 0, nev: 0, mks: 0, yl: {}, yn: 0, fol: 0,
   con: [], deals: [], orders: [], mis: [], hq: {t: 0, it: [], fl: 0, wl: 0}, trend: null, boost: null, eraAt: now(), evAt: now() + 300e3, repAt: 0, gift: 0, shows: 0, lk: {}, brandName: '', best: 0, news: [], hist: [], ach: {}, claimed: {}, leg: 0, perk: {}, st: {b: 0, f: 0, r: 0, o: 0, p: 0, l: 0, sold: 0, con: 0, mis: 0, tr: 0, key: 0}, set: {q: 1, snd: 1}, xp: 0, lv: 0, sp: 0, sk: {}, tl: {}, tro: {}, aw: null, ed: {}, trips: [], day: {n: 0, d: ''}});
 let S = fresh();
 const sf = k => S.staff[k] || 0, pk = k => S.perk[k] || 0, fx = k => Tree.sum(k), has = f => Tree.flag(f);
@@ -77,16 +74,14 @@ const regionMul = like => REGIONS.reduce((a, r) => S.reg[r.k] ? a + r.w * (1 + .
 // A new company has to be discovered: sales spread by word of mouth
 const reach = () => Math.min(1, .1 + .9 * Math.pow(S.ls / 3000, .62));
 // units per second everybody together buys in category k
-const eraDemand = k => U(S.era) * 6 / PB[S.era] * CATW[k] * (1 + 1.6 * (1 - Math.exp(-(now() - S.eraAt) / 2.4e6))) * (1 + fx('demand') / 100) * (1 + .04 * sf('sale')) * (1 + .04 * sk('sell')) * (1 + S.brand / 100) * reach() * (1 + fx('dm:' + k) / 100) * trendMul(k) * (has('trade') ? 1.15 : 1);
-const rivalsIn = () => Math.min(RIVALS.length, 1 + S.era);
-const rivA = i => { const r = S.riv[i]; return r.own || i >= rivalsIn() ? 0 : Math.pow(r.r / 100, 2.4) * priceFactor(r.p, 1) * Math.pow(.35, S.era - r.e) * (1.1 + .04 * S.era); };
+const eraDemand = k => U(S.era) * 6 / PB[S.era] * CATW[k] * (1 + 1.6 * (1 - Math.exp(-Math.max(0, now() - S.eraAt) / 2.4e6))) * (1 + fx('demand') / 100) * (1 + .04 * sf('sale')) * (1 + .04 * sk('sell')) * (1 + S.brand / 100) * reach() * (1 + fx('dm:' + k) / 100) * trendMul(k) * (has('trade') ? 1.15 : 1);
 function market() { // who sells what right now
-  const by = {}, V = {by, share: 0, rivS: RIVALS.map(() => 0)}; live().forEach(p => (by[MOD[p.mid].k] = by[MOD[p.mid].k] || []).push(p)); if (!by.phone) by.phone = [];
+  const by = {}, V = {by, share: 0, riv: {}}, F = rivalField(); live().forEach(p => (by[MOD[p.mid].k] = by[MOD[p.mid].k] || []).push(p)); if (!by.phone) by.phone = [];
   for (const k in by) {
-    let comp = .1; const ra = RIVALS.map((_, i) => rivA(i)); if (k === 'phone') comp += ra.reduce((a, b) => a + b, 0); else comp += .3 + .03 * S.era;
-    const l = by[k].map(p => ({p, A: Math.pow(p.score / 100, 2.4) * priceFactor(p.price, p.fair) * (1 + p.hype) * (exHas(p.ex, 'want') ? 1.1 : 1) * toughMul(p) * (1 + S.brand / 100) * Math.pow(.3, S.era - MOD[p.mid].e)})).sort((a, b) => b.A - a.A); l.forEach((x, i) => x.A *= [1, .5, .28, .16, .1][Math.min(i, 4)]);
+    let comp = .1; if (k === 'phone') comp += F.sum; else comp += .3 + .03 * S.era;
+    const l = by[k].map(p => ({p, A: Math.pow(p.score / 100, 2.4) * priceFactor(p.price, p.fair) * (1 + p.hype) * (exHas(p.ex, 'want') ? 1.1 : 1) * toughMul(p) * starMul() * (1 + S.brand / 100) * Math.pow(.3, S.era - MOD[p.mid].e)})).sort((a, b) => b.A - a.A); l.forEach((x, i) => x.A *= [1, .5, .28, .16, .1][Math.min(i, 4)]);
     const sum = l.reduce((a, x) => a + x.A, 0) + comp, D = eraDemand(k); l.forEach(x => { x.p.want = D * x.A / sum * regionMul(x.p.like) * PB[S.era] / PB[MOD[x.p.mid].e]; if (!S.lines.length) x.p.want = Math.max(x.p.want, .03); });
-    if (k === 'phone') { V.share = l.reduce((a, x) => a + x.A, 0) / sum; V.rivS = ra.map(a => a / sum); }
+    if (k === 'phone') { V.share = l.reduce((a, x) => a + x.A, 0) / sum; for (const r in F.out) V.riv[r] = F.out[r] / sum; }
   } return V;
 }
 
@@ -101,7 +96,7 @@ const tapFor = () => live().filter(p => !p.pause).sort((a, b) => a.stock / Math.
 function handMake() { const p = tapFor(); if (!p) return {no: 'Launch a device first'}; if (p.stock > Math.max(4, p.want * 90)) return {no: 'The shelf is full. Let some sell first.'}; let u = tapPow() / basePrice(MOD[p.mid]); const c = u * p.cost * discMul(); if (c > S.cash) return {no: 'You need money for parts. Try the repair desk.'}; S.cash -= c; const a = Math.floor(p.made + 1e-6); p.stock += u; p.made += u; S.st.hand = (S.st.hand || 0) + u; return {p, one: Math.floor(p.made + 1e-6) > a}; }
 const maxLines = () => 1 + fx('lines');
 const bufferSec = () => 30 + fx('buffer');
-let NET = 0, VIEW = {share: 0, rivS: [], by: {}}, SOLD = [];
+let NET = 0, VIEW = {share: 0, riv: {}, by: {}}, SOLD = [];
 function simulate(dt, eff = 1) {
   VIEW = market(); const L = live(), mul = revMul(); let cap = makePow() * dt, need = 0, cash0 = S.cash, svc = 0;
   L.forEach(p => { const b = basePrice(MOD[p.mid]); p.n_ = p.pause ? 0 : Math.max(0, p.want * dt + (p.want * bufferSec() - p.stock) * Math.min(1, dt / 8)) * b; need += p.n_; }); const k = need > cap ? cap / need : 1; S.load = cap ? need / cap : 0;
@@ -137,15 +132,6 @@ function newMarket() { const r = income() * 60 + U(S.era) * 1.5, D = [{t: 'Bag o
 const regionCost = r => r.c, storeCost = k => (REGN[k].c * .25 + 2500) * Math.pow(4.2, S.store[k] || 0), storeSec = k => Math.min(7200, 30 * Math.pow(2.1, S.store[k] || 0));
 const staffCost = k => { const t = STAFF.find(x => x.k === k); return t.c * Math.pow(t.g, sf(k)); };
 
-// ---- rivals
-function news(t, mine = 1) { S.news.unshift({t, at: now(), m: mine}); S.news.length = Math.min(S.news.length, 30); }
-function rivalsTick() {
-  for (let i = 0; i < rivalsIn(); i++) { const r = S.riv[i], R = RIVALS[i]; if (r.own || now() < r.at) continue;
-    const age = (now() - S.eraAt) / 1000; r.e = age < 40 && S.era > 1 ? S.era - 1 : S.era; r.f = Math.random() * 4 | 0; r.g++; r.r = clamp_((34 + 4 * S.era + 24 * (1 - Math.exp(-age / 1500)) + (Math.random() - .5) * 14) * R.str, 20, 93); r.p = R.pm * (.92 + Math.random() * .16); r.s = Math.random() * 1e4 | 0; r.n = ['Air', 'One', 'Neo', 'Max', 'Go', 'Pulse', 'Edge', 'Zen'][Math.random() * 8 | 0] + ' ' + r.g; r.at = now() + (110 + Math.random() * 170) * 1000; if (S.st.l) news(`${R.n} launches the ${r.n}, rated ${Math.round(r.r)}`, 0); }
-}
-const rivalLook = i => { const r = S.riv[i], R = RIVALS[i]; return {color: R.c, logo: R.n.split(' ')[0], ...R.look}; }, rivalPrice = i => PB[S.riv[i].e] * (.55 + .9 * S.riv[i].r / 100) * S.riv[i].p;
-const rivCost = i => U(S.era) * 9000 * Math.pow(1.9, S.riv.filter(r => r.own).length) * RIVALS[i].str;
-
 // ---- contracts, commissions, missions, trends
 function newContract() { const ks = [...new Set(live().map(p => MOD[p.mid].k))], k = Math.random() < .65 || !ks.length ? 'phone' : ks[Math.random() * ks.length | 0], secs = 90 + Math.random() * 150, best = Math.max(30, ...live().filter(p => MOD[p.mid].k === k).map(p => p.score)), min = Math.round(clamp_(best * (.8 + Math.random() * .35), 25, 96)); const n = Math.max(5, Math.round(makePow() / PB[S.era] * secs * .3)); return {c: CLIENTS[Math.random() * CLIENTS.length | 0], k, n, min, pay: n * PB[S.era] * (k === 'phone' ? 1.5 : 1.7) * revMul() * (1 + .08 * sk('deal')), rare: 1 + (S.era >> 1), s: Math.round(secs * 2.6)}; }
 function dealsTick() { const d = S.deals[0]; if (!d) return null; if (!d.end) d.end = now() + d.s * 1000; if (d.got >= d.n - .01) { S.deals.shift(); earn(d.pay); d.bolts = gainRare(d.rare); S.st.con++; S.brand = Math.min(100, S.brand + 1.5); miss('con', 1); news(`${d.c} gets its ${fmt(d.n)} devices on time`); return {ok: 1, d}; } if (now() > d.end) { S.deals.shift(); S.brand = Math.max(0, S.brand - 2); earn(d.pay * d.got / d.n * .5); return {ok: 0, d}; } return null; }
@@ -170,21 +156,14 @@ const ACH = [
  ...G_([[1, 'First light'], [10, 'Getting handy'], [30, 'Workshop regular'], [75, 'Master builder']], n => `Assemble ${n} device${s_(n)} by hand`, () => S.st.b), ...G_([[1, 'Flawless'], [10, 'Steady hands'], [40, 'Surgeon']], n => `Assemble ${n} at 95% or better`, () => S.st.f),
  ...G_([[1, 'Fixer'], [10, 'Repair cafe'], [40, 'Right to repair']], n => `Finish ${n} repair${s_(n)}`, () => S.st.r), ...G_([[1, 'Happy customer'], [10, 'Made to order'], [30, 'By appointment']], n => `Complete ${n} commission${s_(n)}`, () => S.st.o), ...G_([[1, 'Signed'], [10, 'Bulk business'], [40, 'Supplier to the world']], n => `Deliver ${n} contract${s_(n)}`, () => S.st.con),
  ...G_([[5, 'On a mission'], [25, 'Mission control'], [100, 'Mission complete']], n => `Finish ${n} missions`, () => S.st.mis), ...G_([[1e5, 'Pocket money'], [1e7, 'Serious money'], [1e10, 'Billionaire'], [1e13, 'Trillionaire'], [1e16, 'Too much money']], n => `Earn $${fmt(n)} in total`, () => S.tot),
- ...[2, 3, 4, 5, 6, 7, 8].map(e => ({t: 'Welcome to ' + ERAS[e].n, d: 'Reach the ' + ERAS[e].n + ' era', f: () => S.era >= e})), ...G_([[25, 'Foot in the door'], [50, 'Market leader'], [80, 'Everyone has one']], n => `Reach ${n}% of the phone market`, () => VIEW.share * 100),
+ ...[2, 3, 4, 5, 6, 7, 8].map(e => ({t: 'Welcome to ' + ERAS[e].n, d: 'Reach the ' + ERAS[e].n + ' era', f: () => S.era >= e})), ...G_([[25, 'Foot in the door'], [50, 'Market leader'], [80, 'Everyone has one']], n => `Reach ${n}% of the phone market`, () => mySlice() * 100),
  ...G_([[10, 'Curious'], [60, 'Lab rat'], [150, 'Nobel material'], [300, 'Knows everything']], n => `Finish ${n} research projects`, () => Object.keys(S.res).length), ...G_([[10, 'Small shelf'], [30, 'Big shelf'], [70, 'Whole wing'], [MODELS.length, 'Every device ever']], n => `Collect ${n} different devices`, () => Object.keys(S.mus).length),
  ...G_([[70, 'Good reviews'], [85, 'Critics love it'], [95, 'Perfect design']], n => `Launch a device that scores ${n}`, () => S.st.best || 0), ...G_([[50, 'Known around town'], [80, 'Beloved brand']], n => `Reach ${n} brand`, () => S.brand), ...G_([[3, 'Going places'], [6, 'Worldwide'], [11, 'Interplanetary']], n => `Sell in ${n} regions`, () => Object.keys(S.reg).length),
- ...G_([[1, 'Hostile takeover'], [3, 'Big fish'], [6, 'Monopoly']], n => `Buy ${n} rival${s_(n)}`, () => S.riv.filter(r => r.own).length), ...G_([[5, 'Home office'], [20, 'Interior designer'], [50, 'Dream campus']], n => `Have ${n} things in your HQ`, () => S.hq.it.length), ...G_([[3, 'Growing up'], [5, 'Skyscraper'], [7, 'Out of this world']], n => 'Move to the ' + OFFICE[n].n.toLowerCase(), () => S.hq.t),
+ ...G_([[1, 'Hostile takeover'], [3, 'Big fish'], [6, 'Monopoly']], n => `Buy ${n} rival${s_(n)}`, () => RIVALS.filter(R => S.riv[R.k].own).length), ...G_([[5, 'Home office'], [20, 'Interior designer'], [50, 'Dream campus']], n => `Have ${n} things in your HQ`, () => S.hq.it.length), ...G_([[3, 'Growing up'], [5, 'Skyscraper'], [7, 'Out of this world']], n => 'Move to the ' + OFFICE[n].n.toLowerCase(), () => S.hq.t),
  ...G_([[1, 'Born again'], [5, 'Cat with five lives'], [15, 'Eternal founder']], n => `Rebirth ${n} time${s_(n)}`, () => S.st.p), {t: 'Standing ovation', d: 'Hold a perfect keynote', f: () => S.st.key >= 5},
  ...G_([[10, 'Callused hands'], [100, 'Human factory'], [1000, 'Who needs robots']], n => `Make ${n} devices at your workbench`, () => S.st.hand || 0), ...G_([[1, 'Out of the garage'], [4, 'Assembly hall'], [8, 'Industrial zone']], n => `Own ${n} factory line${s_(n)}`, () => S.lines.length), ...G_([[1, 'Homemade boards'], [6, 'Board baron']], n => `Reach board factory level ${n}`, () => S.bf), ...G_([[3, 'Impulse buys'], [25, 'Merch machine']], n => `Buy ${n} accessory levels`, () => Object.values(S.acc).reduce((a, b) => a + b, 0)), ...G_([[1, 'Going once'], [10, 'Auction star']], n => `Win ${n} auction${s_(n)}`, () => S.st.auc || 0)];
 // ---- rebirth: start over with permanent bonuses
 function rebirth() {
   const o = S, n = fresh(), g = legacyGain(); for (const k of ['perk', 'shows', 'mus', 'ach', 'claimed', 'set', 'tot', 'brandName', 'lk', 'xp', 'lv', 'sp', 'sk', 'tl', 'tro', 'ed', 'day', 'trips']) n[k] = o[k]; n.leg = o.leg + g; n.st = {...o.st, p: o.st.p + 1, l: 0}; n.rare = 2 + Math.floor(o.rare * .25); n.born = o.born; n.best = Math.max(o.best || 0, o.era); S = n;
-  S.era = 1 + pk('head'); S.cash = 30 * Math.pow(20, pk('seed')) + (S.era > 1 ? U(S.era) * 40 : 0); S.brand = 5 + 15 * pk('fame'); Tree.nodes.forEach(x => { if (x.e < S.era) S.res[x.id] = 1; }); if (S.era > 1) S.lines = [1 + (S.era - 1) * 5]; REGIONS.forEach(r => { if (r.e < S.era) S.reg[r.k] = 1; }); Tree.dirty(); return g;
-}
-// ---- save upgrade from version 1: keep museum, HQ, legacy, look and era; earlier research is granted
-function upgrade(o) {
-  if (o.v >= 2) { const f = fresh(), s = {...f, ...o}; if (!o.gar) { s.ls = Math.max(3000, (o.st || {}).sold || 0); s.gar.tap = Math.min(5, o.era || 1); } for (const k of ['st', 'set', 'hq', 'day']) s[k] = {...f[k], ...(o[k] || {})}; while (s.riv.length < RIVALS.length) s.riv.push(f.riv[0]); return s; }
-  const n = fresh(); n.era = o.era || 1; n.cash = 600 + U(n.era) * (n.era > 1 ? 300 : 5); n.rp = 40 * Math.pow(8, n.era - 1) * RPM[n.era]; n.rare = 25 + Math.min(200, o.rare || 0); n.mus = o.mus || {}; n.q = {...n.mus}; n.hq = {...n.hq, ...(o.hq || {})}; n.set = {...n.set, ...(o.set || {})}; n.leg = o.leg || 0; n.perk = {cash: (o.perk || {}).cash || 0, rp: (o.perk || {}).rp || 0}; n.brandName = o.brand || ''; Object.entries(o.m || {}).forEach(([k, m]) => { if (MOD[k]) n.lk[k] = m.look; }); n.tot = 0; n.st.b = (o.st || {}).b || 0; n.st.f = (o.st || {}).f || 0; n.st.r = (o.st || {}).r || 0;
-  Tree.nodes.forEach(x => { if (x.e < n.era) n.res[x.id] = 1; }); n.lines = [Math.max(1, 1 + (n.era - 1) * 5)]; n.ls = 3000; n.gar.tap = Math.min(5, n.era); REGIONS.forEach(r => { if (r.e < n.era) n.reg[r.k] = 1; });
-  Object.entries(o.m || {}).filter(([id]) => MOD[id]).sort((a, b) => MOD[b[0]].e - MOD[a[0]].e || (MOD[a[0]].k === 'phone' ? -1 : 1)).slice(0, 3).forEach(([id, m]) => { const M = MOD[id], os = 'os' + M.e + '0', p = {id: n.pid++, mid: id, name: m.name, look: m.look, parts: m.parts, os, apps: ['app' + M.e + '0', 'app' + M.e + '1'], q: m.q, ver: m.v, stock: 0, sold: 0, rev: 0, made: 0, hype: .5, at: now(), pf: 1}; n.pr.push(p); n.up_ = 1; }); return n;
+  S.era = 1 + pk('head'); S.cash = 30 * Math.pow(20, pk('seed')) + (S.era > 1 ? U(S.era) * 40 : 0); S.brand = 5 + 15 * pk('fame'); Tree.nodes.forEach(x => { if (x.e < S.era) S.res[x.id] = 1; }); if (S.era > 1) S.lines = [1 + (S.era - 1) * 5]; REGIONS.forEach(r => { if (r.e < S.era) S.reg[r.k] = 1; }); Tree.dirty(); rivalJoin(1); return g;
 }
