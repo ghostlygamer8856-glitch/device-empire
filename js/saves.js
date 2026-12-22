@@ -35,6 +35,12 @@ const CONVERT = {
     const s = {...o, res: {...o.res}}, gone = id => MOD[id] && !Tree.by[id]; if (s.res.phone5 || s.res.phone5b) s.res.phone_5thinge = 1; if (s.res.phone6b) s.res.phone_6thinge = 1;
     const back = id => { if (gone(id)) s.rp = (+s.rp || 0) + 18 * Math.pow(8, MOD[id].e - 1); }; (Array.isArray(o.labs) ? o.labs : []).forEach(l => l && back(l.id)); Object.keys(s.res).forEach(id => { if (gone(id)) delete s.res[id]; });
     const used = {}; s.pr = (Array.isArray(o.pr) ? o.pr : []).map(p => { if (!p || !MOD[p.mid]) return p; let name = p.name; if (name === OLDN[p.mid]) { const b = MOD[p.mid].n; let i = 1; name = b; while (used[name]) name = b + ' ' + ++i; } used[name] = 1; return {...p, name}; }); return s;
+  },
+  // version 8: every kind of part had four projects in a row. Now there are two, and each one holds the parts of both it replaces.
+  // The later one always needed the earlier one, so nobody loses a part. What was still being researched is paid back
+  8(o) {
+    const s = {...o, res: {...o.res}}, back = id => { const m = /^p(\d)[45]\d$|_(\d)k1$|^p(\d)13$/.exec(id || ''); if (!m || Tree.by[id]) return; const e = +(m[1] || m[2] || m[3]); s.rp = (+s.rp || 0) + 24 * Math.pow(8, e - 1) * RPM[e]; if (id[2] === '5') s.rare = (+s.rare || 0) + 3; };
+    (Array.isArray(o.labs) ? o.labs : []).forEach(l => l && back(l.id)); (Array.isArray(o.rq) ? o.rq : []).forEach(back); Object.keys(s.res).forEach(id => { if (!/^p\d[45]\d$|_\dk1$|^p\d13$/.test(id)) return; delete s.res[id]; s.res[/13$/.test(id) ? id.slice(0, 3) + '2' : /k1$/.test(id) ? id.slice(0, -1) + '0' : id.slice(0, 2) + (id[2] - 2) + id[3]] = 1; }); return s;
   }
 };
 // the fancy names from before version 8, to rename devices that still carry one

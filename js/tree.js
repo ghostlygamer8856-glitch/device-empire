@@ -393,12 +393,17 @@ const TREE_ICONS = {
 
 const Tree = (() => {
   // ---- building the nodes
-  // Each section of the tree has its own lanes and its own width: what leads to the next era, the optional company upgrades, then one section per device you can make.
-  const CW = 122, W = 98, H = 94, CH = 118, LG = 36, GEO = {};
-  const geo = (k, L, cols, e0, e1) => { const y = []; let h = 24; L.forEach(([, r]) => { y.push(h); h += r * CH + LG; }); const ew = cols * CW + 40; GEO[k] = {k, L, y, EW: ew, E0: e0, E1: e1, WW: ew * (e1 - e0 + 1), WH: h}; };
-  geo('main', [['Next era', 1], ['Shared parts', 5], ['Software', 2], ['New devices', 2]], 8, 1, 8);
-  geo('co', [['Factory', 2], ['Business', 2], ['Lab and tools', 2]], 7, 1, 8);
-  DEVS.forEach(d => geo(d.k, [[DEV1[d.k] + ' parts', 2], ['Tech', d.k === 'phone' ? 2 : 1], ['Add-ons', 1], ['Know-how', 1]], 5, d.a, d.b));
+  // Each section of the tree has its own lanes and its own width. The first one only holds what leads to the next era and the
+  // buttons to all the others: a tree for every kind of device with one row per kind of part, the software and the company.
+  // A project can show up in several trees: a better screen is a better screen for phones and for laptops.
+  const CW = 122, W = 98, H = 94, CH = 118, LG = 46, GEO = {}, VW = {}, VM = {};
+  const geo = (k, L, cols, e0, e1) => { const y = []; let h = 24; L.forEach(([, r]) => { y.push(h); h += r * CH + LG; }); const ew = cols * CW + 40; GEO[k] = {k, L, y, EW: ew, E0: e0, E1: e1, WW: ew * (e1 - e0 + 1), WH: h}; VW[k] = []; VM[k] = {}; };
+  const G2 = [['chip'], ['ram', 'store'], ['disp'], ['batt', 'shell'], ['gpu', 'cool'], ['cam', 'audio']], LN = {chip: 'processor', ram: 'memory', store: 'storage', disp: 'screen', batt: 'battery', shell: 'body', gpu: 'graphics', cool: 'cooling', cam: 'camera', audio: 'sound'};
+  const own4 = (k, e) => { const u = uses(k, e); return Object.keys(u).sort((a, b) => u[b] - u[a]).slice(0, 4); }, eras = D => Array.from({length: D.b - D.a + 1}, (_, i) => D.a + i), techE = (k, e) => TECHS[k].map(t => t.it.find(x => x.e === e)).filter(Boolean);
+  const kindsIn = e => DEVS.filter(d => d.a <= e && d.b >= e).sort((a, b) => (b.k === 'phone') - (a.k === 'phone') || a.a - b.a).map(d => d.k);
+  const GL = {}; DEVS.forEach(D => { GL[D.k] = G2.map((g, i) => ({i, g: g.filter(c => eras(D).some(e => uses(D.k, e)[c])), r: Math.max(1, ...eras(D).map(e => own4(D.k, e).filter(c => g.includes(c)).length))})).filter(l => l.g.length); });
+  geo('main', [['Needed for the next era', 2], ['Open a tree', Math.max(...[1, 2, 3, 4, 5, 6, 7, 8].map(e => Math.ceil((kindsIn(e).length + 2) / 3)))]], 3, 1, 8); geo('co', [['Factory', 2], ['Business', 2], ['Lab and tools', 2]], 7, 1, 8); geo('soft', [['Operating system', 1], ['Apps', 2]], 3, 1, 8);
+  DEVS.forEach(D => geo(D.k, [...GL[D.k].map(l => [l.g.map(c => LN[c]).join(' and ').replace(/^./, c => c.toUpperCase()), l.r]), ['Tech', Math.ceil(Math.max(...eras(D).map(e => techE(D.k, e).length)) / 3)], ['Extras', 1]], 3, D.a, D.b));
   let tab = 'main', LANES, laneY, EW, WW, WH, E0, E1; const useGeo = k => { const g = GEO[k]; tab = k; LANES = g.L; laneY = g.y; EW = g.EW; WW = g.WW; WH = g.WH; E0 = g.E0; E1 = g.E1; }; useGeo('main');
   const FAM = ['pc', 'console', 'laptop', 'tv', 'handheld', 'camera', 'music', 'tablet', 'watch', 'earbuds', 'speaker', 'headset', 'drone'];
   // the first model of a family opens its division and hangs off this family, or off the era's first phone when 0
@@ -406,16 +411,22 @@ const Tree = (() => {
   // upgrade lane shapes: [row, col, parents in the lane (none = the era's first phone)]
   const F6 = [[[0, 1], [0, 2, 0], [1, 2, 0], [0, 4, 1], [1, 4, 2], [0, 6, 3, 4]], [[0, 1], [1, 1], [0, 3, 0], [1, 3, 1], [0, 5, 2], [1, 5, 3]], [[1, 1], [0, 2, 0], [1, 3, 0], [0, 4, 1], [1, 5, 2], [0, 6, 3]], [[0, 1], [0, 2, 0], [0, 3, 1], [1, 3, 1], [0, 5, 2], [1, 5, 3]], [[1, 1], [1, 2, 0], [0, 3, 1], [1, 3, 1], [0, 4, 2], [1, 6, 3, 4]]];
   const L8 = [[[0, 1], [1, 1], [0, 2, 0], [1, 2, 1], [0, 4, 2], [1, 4, 3], [0, 5, 4], [1, 6, 5, 6]], [[1, 1], [0, 2, 0], [1, 2, 0], [0, 3, 1], [1, 4, 2], [0, 5, 3], [1, 5, 4], [0, 6, 5]], [[0, 1], [0, 2, 0], [1, 2, 0], [1, 3, 2], [0, 4, 1], [1, 5, 3], [0, 5, 4], [0, 6, 6]]];
-  const G1 = [['chip', 'ram', 'store'], ['disp', 'batt', 'shell'], ['gpu', 'cool'], ['cam', 'audio']], G2 = [['chip'], ['ram', 'store'], ['disp'], ['batt', 'shell'], ['gpu', 'cool'], ['cam', 'audio']], G2P = [0, 0, 1, 1, 2, 3], G1C = [1, 3, 5, 6];
+  const G1 = [['chip', 'ram', 'store'], ['disp', 'batt', 'shell'], ['cam', 'audio', 'gpu', 'cool']], G2P = [0, 0, 1, 1, 2, 2];
   const TMIN = [3, 4, 5, 6, 8, 10, 12, 15], TMAX = [15, 25, 35, 45, 60, 75, 90, 120];
   const nice = (v, l) => { if (l) return l.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a); const p = Math.pow(10, Math.max(0, Math.floor(Math.log10(v)) - 1)); return Math.round(v / p) * p; };
   const TNICE = [3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 75, 90, 105, 120, 150, 180, 210, 240, 300, 360, 420, 480, 600, 720, 900, 1080, 1200, 1500, 1800, 2100, 2400, 2700, 3600, 4500, 5400, 6300, 7200, 9000, 10800, 12600, 14400];
   const nodes = [], by = {}, edges = [], noCam = (e, c) => !(e === 1 && c === 'cam'); // era 1 phones have no camera
-  function add(id, e, lane, row, col, n, d, req, w, o = {}) {
-    const f = Math.min(1, Math.max(0, Math.log(w / .4) / Math.log(7.5) * .95)), N = {id, n, d, e, tab, b: lane, ln: LANES[lane][0], row, col, x: (e - E0) * EW + 20 + CW / 2 + col * CW, y: laneY[lane] + row * CH + CH / 2, req, rp: Math.max(1, nice(12 * Math.pow(8, e - 1) * w)), sec: nice(TMIN[e - 1] * Math.pow(TMAX[e - 1] / TMIN[e - 1], f), TNICE), fx: {}, ...o};
+  function mk(id, e, n, d, req, w, o = {}) {
+    const f = Math.min(1, Math.max(0, Math.log(w / .4) / Math.log(7.5) * .95)), N = {id, n, d, e, tabs: [], req, rp: Math.max(1, nice(12 * Math.pow(8, e - 1) * w)), sec: nice(TMIN[e - 1] * Math.pow(TMAX[e - 1] / TMIN[e - 1], f), TNICE), fx: {}, ...o};
     if (!N.ic) { const k = Object.keys(N.fx)[0], F = N.fx.feat; N.ic = F ? (TREE_ICONS[F[0]] ? F[0] : F[0] === 'stores' ? 'store' : F[0] === 'services' ? 'service' : 'hype') : k; }
     nodes.push(N); return by[id] = N;
   }
+  // shows a project in the tree that is being laid out. The first place is its home
+  function put(id, lane, row, col) {
+    const N = by[id], p = {tab, b: lane, ln: LANES[lane][0], row, col, x: (N.e - E0) * EW + 20 + CW / 2 + col * CW, y: laneY[lane] + row * CH + CH / 2}, v = Object.assign(Object.create(N), p); VW[tab].push(v); VM[tab][id] = v; N.tabs.push(tab); if (!N.tab) Object.assign(N, p); return N;
+  }
+  const add = (id, e, lane, row, col, n, d, req, w, o) => { mk(id, e, n, d, req, w, o); return put(id, lane, row, col); };
+  const tn = (c, e) => CATS[c].t[e - 1].replace(/^./, x => x.toUpperCase()), low = t => /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t;
   const lines = t => t.split('\n').map(l => l.split('|'));
   const fxOf = s => { const o = {}; if (s) s.split(',').forEach(p => { const [k, v] = p.split(' '); if (k === 'feat') (o.feat = o.feat || []).push(v); else o[k] = +v; }); return o; };
   for (let e = 1; e <= 8; e++) {
@@ -424,36 +435,42 @@ const Tree = (() => {
       const M = MOD[id];
       // one project opens a whole kind of device. After that every new look arrives with its era
       const i = FAM.indexOf(M.k), j = FAM.filter(k => DEV[k].a === e).indexOf(M.k), r = ROOTS[M.k];
-      add(id, e, 3, j % 2, 1 + (j >> 1) * 2 + j % 2, DEV[M.k].n, d, r ? [r + e] : [], 1.7, {m: [id], ic: {tv: 'disp', camera: 'cam', music: 'audio', speaker: 'audio', handheld: 'console'}[M.k] || M.k, fam: M.k, fx: {feat: ['div:' + M.k]}});
+      add(id, e, 1, kindsIn(e).indexOf(M.k) / 3 | 0, kindsIn(e).indexOf(M.k) % 3, DEV[M.k].n, d, r ? [r + e] : [], 1.7, {m: [id], ic: {tv: 'disp', camera: 'cam', music: 'audio', speaker: 'audio', handheld: 'console'}[M.k] || M.k, fam: M.k, fx: {feat: ['div:' + M.k]}});
     });
     const P = lines(X.parts), ids = (g, v) => g.filter(c => noCam(e, c)).map(c => partId(c, e, v));
-    G1.forEach((g, i) => add('p' + e + '1' + i, e, 1, 0, G1C[i], ...P[i], [i ? 'p' + e + '1' + (i - 1) : 0].filter(Boolean), [.5, .8, 1, 1.2][i], {p: ids(g, 1), ic: g[g.length > 2 || !noCam(e, g[0]) ? g.length > 2 && i === 0 ? 0 : g.length - 1 : 0] === 'shell' ? 'disp' : !noCam(e, g[0]) ? 'audio' : g[0]}));
-    G2.forEach((g, i) => { const ic = noCam(e, g[0]) ? g[0] : 'audio'; add('p' + e + '2' + i, e, 1, 1, i + 1, ...P[4 + i], ['p' + e + '1' + G2P[i]], 1.2 + i * .14, {p: ids(g, 2), ic}); add('p' + e + '3' + i, e, 1, 2, i + 1, ...P[10 + i], ['p' + e + '2' + i], 1.8 + i * .16, {p: ids(g, 3), bolts: g.length > 1 ? 2 + (e >> 1) : 1 + (e >> 1), ic});
-      [[BRUTUS, 4, 3], [LUXOR, 5, 4]].forEach(([v, r, row], j) => add('p' + e + r + i, e, 1, row, i + 1, ...DEEP[j * 6 + i], ['p' + e + (r - 1) + i], [1.5, 2.1][j] + i * .1, {p: ids(g, v), ic, bolts: j ? 2 + (e >> 1) : 0})); });
+    // the names say what you get, the old jokes moved into the text
+    const say = ([n, d]) => `Code name: ${n}. ${d}`;
+    [0, 1, 2].forEach(i => { const g = G1[i], ic = ['chip', 'disp', noCam(e, 'cam') ? 'cam' : 'audio'][i]; add('p' + e + '1' + i, e, 0, 0, i, tn(ic, e), say(P[[0, 1, 3][i]]), i ? ['p' + e + '1' + (i - 1)] : [], [.5, .8, 1.2][i], {p: ids(g, 1), ic}); });
+    G2.forEach((g, i) => {
+      const ic = noCam(e, g[0]) ? g[0] : 'audio', t = low(tn(ic, e)); mk('p' + e + '2' + i, e, 'Fast ' + t, say(P[4 + i]), ['p' + e + '1' + G2P[i]], 1.7 + i * .15, {p: [...ids(g, 2), ...ids(g, BRUTUS)], ic, n: (['Fast ', 'Bigger ', 'Brighter ', 'Stronger ', 'Fast ', ic === 'cam' ? 'Sharper ' : 'Louder '][i]) + t});
+      mk('p' + e + '3' + i, e, 'Best ' + t, say(P[10 + i]), ['p' + e + '2' + i], 2.8 + i * .16, {p: [...ids(g, 3), ...ids(g, LUXOR)], ic, bolts: (g.length > 1 ? 3 : 2) + (e >> 1)});
+    });
     const Q = lines(X.soft), a = i => 'app' + e + i, os = v => ({os: ['os' + e + v], ic: 'os'}), ap = i => ({app: [a(i)], ic: 'app'});
-    add('os' + e + '1', e, 2, 0, 1, Q[0][0], Q[0][1], [], 1.1, os(1)); add(a(2), e, 2, 1, 1, Q[2][0], Q[2][1], [], .45, ap(2)); add(a(3), e, 2, 1, 2, Q[3][0], Q[3][1], [a(2)], .6, ap(3)); add(a(4), e, 2, 1, 3, Q[4][0], Q[4][1], [a(3)], .9, ap(4)); add(a(5), e, 2, 1, 5, Q[5][0], Q[5][1], [a(4)], 1.3, ap(5));
-    add('svc' + e, e, 2, 0, 3, Q[6][0], Q[6][1], ['os' + e + '1'], 1.2, {fx: fxOf(Q[6][2])}); add('os' + e + '2', e, 2, 0, 5, Q[1][0], Q[1][1], ['svc' + e, a(4)], 2.4, os(2));
+    add('os' + e + '1', e, 0, 1, 1, Q[0][0], Q[0][1], [], 1.1, os(1)); useGeo('soft'); put('os' + e + '1', 0, 0, 0); add(a(2), e, 1, 0, 0, Q[2][0], Q[2][1], [], .45, ap(2)); add(a(3), e, 1, 0, 1, Q[3][0], Q[3][1], [a(2)], .6, ap(3)); add(a(4), e, 1, 0, 2, Q[4][0], Q[4][1], [a(3)], .9, ap(4)); add(a(5), e, 1, 1, 2, Q[5][0], Q[5][1], [a(4)], 1.3, ap(5));
+    add('svc' + e, e, 0, 0, 1, Q[6][0], Q[6][1], ['os' + e + '1'], 1.2, {fx: fxOf(Q[6][2])}); add('os' + e + '2', e, 0, 0, 2, Q[1][0], Q[1][1], ['svc' + e, a(4)], 2.4, os(2));
     useGeo('co'); [['fac', 0, F6[(e + 3) % 5]], ['biz', 1, F6[(e * 2 - 2) % 5]], ['lab', 2, L8[(e - 1) % 3]]].forEach(([k, lane, sh]) => lines(X[k]).forEach(([n, d, f], i) => {
       const fx = fxOf(f), [r, c, ...pr] = sh[i], big = fx.labs ? 1 : fx.lines || fx.products || fx.contracts ? .4 : 0; add(k + e + i, e, lane, r, c, n, d, pr.length ? pr.map(j => k + e + j) : [], Math.min(3, .25 + c * .34 + big), {fx});
     })); useGeo('main');
     // only the main parts and the operating system lead to the next era. Everything else is there because it is useful
-    if (e < 8) { const [n, d] = X.key.split('|'); add('key' + e, e, 0, 0, 7, n, d, ['p' + e + '11', 'p' + e + '12', 'os' + e + '1'], 3, {rp: nice(60 * Math.pow(9, e - 1) * [2.5, 2.5, 3, 3, 4, 5, 6][e - 1]), sec: [20, 30, 45, 60, 75, 90, 120][e - 1], next: e + 1, ic: 'key'}); }
+    if (e < 8) { const [n, d] = X.key.split('|'); add('key' + e, e, 0, 1, 2, n, d, ['p' + e + '12', 'os' + e + '1'], 3, {rp: nice(60 * Math.pow(9, e - 1) * [2.5, 2.5, 3, 3, 4, 5, 6][e - 1]), sec: [20, 30, 45, 60, 75, 90, 120][e - 1], next: e + 1, ic: 'key'}); }
   }
 
-  // ---- one section per device: its own parts, extras and know-how in every era it exists
-  DEVS.forEach(D => { useGeo(D.k); const k = D.k, v = SPECV[k], N1 = DEV1[k]; for (let e = D.a; e <= D.b; e++) {
-    const root = k === 'phone' ? [] : [k + D.a], u = uses(k, e), cs = Object.keys(u).sort((a, b) => u[b] - u[a]).slice(0, 4), nid = i => k + '_' + e + i;
-    cs.forEach((c, i) => { const p = part(partId(c, e, v)); add(nid('p' + i), e, 0, i >> 1, 1 + (i & 1) * 2, p.n, `Our own ${CATS[c].n.toLowerCase()} design, shaped to fit ${/^(PC|TV)/.test(D.n) ? D.n : D.n.toLowerCase()} and nothing else.`, i & 1 ? [nid('p' + (i - 1))] : root, [.7, 1.15, .85, 1.3][i], {p: [p.id], ic: {store: 'ram', shell: 'phone'}[c] || c, bolts: i & 1 ? 1 + (e >> 1) : 0}); });
-    [0, 1].forEach(j => { const x = EXTRA['x' + k + e + j]; add(nid('x' + j), e, 2, 0, 1 + j * 2, x.n, x.d + '.', j ? [nid('x0')] : root, [.6, 1][j], {ex: x.id, ic: EXE[x.f] ? EXE[x.f][1] : {store: 'ram', shell: 'phone'}[x.f] || x.f}); });
-    TECHS[k].map(s => s.it.find(x => x.e === e)).filter(Boolean).forEach((x, i) => add(nid('t' + x.sl), e, 1, i >> 2, 1 + i % 4, x.n, x.d + '.', i % 4 ? [nid('t' + TECHS[k].map(s => s.it.find(y => y.e === e)).filter(Boolean)[i - 1].sl)] : root, .45 + i * .1, {ex: x.id, ic: {store: 'ram', shell: 'phone'}[x.f] || x.f}));
-    KNOW[e].forEach((n, j) => add(nid('k' + j), e, 3, 0, 1 + j * 2, N1 + ' ' + n, KNOWT[j], j ? [nid('k0')] : root, [.55, .95][j], {ic: j ? 'cost' : 'demand', fx: j ? {['cx:' + k]: 4} : {['dm:' + k]: 10}}));
+  // ---- one tree per device: a row for every kind of part, then its tech and extras
+  DEVS.forEach(D => { useGeo(D.k); const k = D.k, v = SPECV[k], N1 = DEV1[k], L = GL[k], T0 = L.length; for (const e of eras(D)) {
+    const root = k === 'phone' ? [] : [k + D.a], u = uses(k, e), cs = own4(k, e), nid = i => k + '_' + e + i;
+    L.forEach((l, li) => {
+      if (l.g.some(c => u[c])) { put('p' + e + '2' + l.i, li, 0, 0); put('p' + e + '3' + l.i, li, 0, 1); }
+      let last = null; cs.forEach((c, i) => { if (!l.g.includes(c)) return; const p = part(partId(c, e, v)), id = nid('p' + i); add(id, e, li, last ? 1 : 0, 2, p.n, `Our own ${CATS[c].n.toLowerCase()} design, shaped to fit ${/^(PC|TV)/.test(D.n) ? D.n : D.n.toLowerCase()} and nothing else.`, last ? [last] : root, [.7, 1.15, .85, 1.3][i], {p: [p.id], ic: {store: 'ram', shell: 'phone'}[c] || c, bolts: i & 1 ? 1 + (e >> 1) : 0}); last = id; });
+    });
+    techE(k, e).forEach((x, i, l) => add(nid('t' + x.sl), e, T0, i / 3 | 0, i % 3, x.n, x.d + '.', i % 3 ? [nid('t' + l[i - 1].sl)] : root, .45 + i * .1, {ex: x.id, ic: {store: 'ram', shell: 'phone'}[x.f] || x.f}));
+    [0, 1].forEach(j => { const x = EXTRA['x' + k + e + j]; add(nid('x' + j), e, T0 + 1, 0, j, x.n, x.d + '.', j ? [nid('x0')] : root, [.6, 1][j], {ex: x.id, ic: EXE[x.f] ? EXE[x.f][1] : {store: 'ram', shell: 'phone'}[x.f] || x.f}); });
+    add(nid('k0'), e, T0 + 1, 0, 2, N1 + ' ' + KNOW[e][0], KNOWT[0], root, 1.2, {ic: 'demand', fx: {['dm:' + k]: 10, ['cx:' + k]: 4}});
   } }); useGeo('main');
-
   { const core = n => { if (n.core) return; n.core = 1; n.req.forEach(r => core(by[r])); }; nodes.filter(n => n.next).forEach(core); nodes.forEach(n => { if (!n.next) n.rp = nice(n.rp * (n.core ? [1.4, 1.8, 2, 2.4, 3, 3, 3][n.e - 1] : 1.25)); if (n.core) n.bolts = 0; }); } // needed projects never cost gems
   const coreOf = e => nodes.filter(n => n.core && n.e === e);
 
   // ---- elbow lines: try a few routes and keep the first one that touches no node
-  const hits = (p, a, b) => { for (let i = 1; i < p.length; i++) { const [x1, y1] = p[i - 1], [x2, y2] = p[i], l = Math.min(x1, x2), r = Math.max(x1, x2), t = Math.min(y1, y2), m = Math.max(y1, y2); for (const n of nodes) if (n.tab === a.tab && n !== a && n !== b && n.e >= a.e && n.e <= b.e && l < n.x + W / 2 + 2 && r > n.x - W / 2 - 2 && t < n.y + H / 2 + 2 && m > n.y - H / 2 - 2) return n; } return null; };
+  const hits = (p, a, b) => { for (let i = 1; i < p.length; i++) { const [x1, y1] = p[i - 1], [x2, y2] = p[i], l = Math.min(x1, x2), r = Math.max(x1, x2), t = Math.min(y1, y2), m = Math.max(y1, y2); for (const n of VW[a.tab]) if (n !== a && n !== b && n.e >= a.e && n.e <= b.e && l < n.x + W / 2 + 2 && r > n.x - W / 2 - 2 && t < n.y + H / 2 + 2 && m > n.y - H / 2 - 2) return n; } return null; };
   function route(a, b) {
     const x1 = a.x + W / 2, x2 = b.x - W / 2, y1 = a.y, y2 = b.y, g1 = x1 + 12, g2 = x2 - 12, h = H / 2;
     if (a.x === b.x) return Math.abs(y2 - y1) <= CH ? [[a.x, y1 + h], [a.x, y2 - h]] : [[x1, y1], [g1, y1], [g1, y2], [x1, y2]];
@@ -461,7 +478,7 @@ const Tree = (() => {
     for (const y of [y1 + s * (h + 12), y1 - s * (h + 12), y2 - s * (h + 12), y2 + s * (h + 12)]) c.push([[x1, y1], [g1, y1], [g1, y], [g2, y], [g2, y2], [x2, y2]]);
     return c.find(p => !hits(p, a, b)) || c[2];
   }
-  nodes.forEach(b => b.req.forEach((r, i) => { const a = by[r]; if (!a || a.tab !== b.tab || b.fam && i) return; const p = route(a, b).filter((q, j, l) => !j || q[0] !== l[j - 1][0] || q[1] !== l[j - 1][1]), xs = p.map(q => q[0]), ys = p.map(q => q[1]); edges.push({a, b, tab: a.tab, p, l: Math.min(...xs), r: Math.max(...xs), t: Math.min(...ys), m: Math.max(...ys)}); }));
+  for (const t in VW) VW[t].forEach(b => b.req.forEach((r, i) => { const a = VM[t][r]; if (!a || b.fam && i) return; const p = route(a, b).filter((q, j, l) => !j || q[0] !== l[j - 1][0] || q[1] !== l[j - 1][1]), xs = p.map(q => q[0]), ys = p.map(q => q[1]); edges.push({a, b, tab: a.tab, p, l: Math.min(...xs), r: Math.max(...xs), t: Math.min(...ys), m: Math.max(...ys)}); }));
 
   // ---- rules
   const QMAX = 5; let sums = {}, from = null, busy = false, badgeAt = 0, badgeV = false;
@@ -506,8 +523,8 @@ const Tree = (() => {
   }
   function finishNow(id) { const l = inLab(id); if (!l) return false; const c = speedCost(left(l)); if (S.rare < c) return false; S.rare -= c; l.end = now(); tick(); return true; }
   function dirty() { sums = {}; badgeAt = 0; want(); }
-  const badge = () => { const t = now(); if (Math.abs(t - badgeAt) > 700) { badgeAt = t; badgeV = S.labs.length < slots() && nodes.some(n => n.e <= S.era + 1 && available(n) && afford(n)); } return badgeV; };
-  const cheapest = () => { let b = null; for (const n of nodes) if (n.tab === tab && n.e <= S.era + 1 && available(n)) { const k = (afford(n) ? 0 : 1e30) + cost(n).rp; if (!b || k < b.k) b = {k, n}; } return b && b.n; };
+  const badge = () => { const t = now(); if (Math.abs(t - badgeAt) > 700) { badgeAt = t; badgeV = S.labs.length < slots() && (o => nodes.some(n => n.e <= S.era + 1 && available(n) && afford(n) && n.tabs.some(t => o.includes(t))))(open()); } return badgeV; };
+  const cheapest = () => { let b = null; for (const n of VW[tab]) if (n.e <= S.era + 1 && available(n)) { const k = (afford(n) ? 0 : 1e30) + cost(n).rp; if (!b || k < b.k) b = {k, n}; } return b && b.n; };
 
   // the next thing to do on the way to the next era
   const step = () => { const l = coreOf(S.era).filter(n => !has(n.id)); return l.find(available) || l.find(n => queueable(n)) || l[0] || null; };
@@ -553,12 +570,25 @@ const Tree = (() => {
     const dot = (bg, g, col) => { c2.beginPath(); c2.arc(x + W - 11, y + 11, 11, 0, 7); c2.fillStyle = bg; c2.fill(); if (g) glyph(g, x + W - 11, y + 11, 14, col, 3); };
     if (z > .3) { if (s === 'done') dot('#ffffff', 'check', C.done); else if (s === 'lock') glyph('lock', x + W - 14, y + 14, 15, '#5d6672', 2.4); else if (s === 'queue') { dot('#14171c'); if (z > .45) { c2.fillStyle = '#ffffff'; c2.font = '700 14px ' + FONT; c2.textAlign = 'center'; c2.fillText(S.rq.indexOf(n.id) + 1, x + W - 11, y + 16); } } }
     if (n.core && !n.next && s !== 'done' && z > .3) { c2.beginPath(); c2.arc(x + 12, y + 12, 11, 0, 7); c2.fillStyle = C.deep; c2.fill(); glyph('key', x + 12, y + 12, 14, '#ffd21f', 2.6); } // needed for the next era
-    if (!text) return; c2.textAlign = 'center'; c2.fillStyle = ink; c2.font = '600 14px ' + FONT; const o = wrap(n); o.forEach((r, i) => c2.fillText(r, n.x, y + (o.length > 1 ? 70 : 76) + i * 15));
+    if (!text) return; c2.textAlign = 'center'; c2.fillStyle = ink; c2.font = '600 14px ' + FONT; const o = wrap(n); o.forEach((r, i) => c2.fillText(r, n.x, y + (o.length > 1 ? 65 : 74) + i * 15));
     if (s === 'go' || s === 'poor' || l) { // what it costs, or how long is left
       const c = cost(n), T = l ? dur(Math.ceil(left(l))) : fmt(c.rp), b = !l && c.bolts, tw = c2.measureText(T).width, bw = b ? c2.measureText(b).width + 21 : 0, w = tw + bw + (l ? 16 : 32), px = n.x - w / 2, py = y + H - 7, bad = '#ff9b8c';
       rr(px, py, w, 20, 10); c2.fillStyle = l ? '#ffd21f' : '#14171c'; c2.fill(); c2.textAlign = 'left'; if (l) { c2.fillStyle = '#14171c'; c2.fillText(T, px + 8, py + 15); return; }
       const c1 = S.rp < c.rp ? bad : '#ffffff', c3 = S.rare < c.bolts ? bad : '#ffffff'; glyph('rp', px + 14, py + 10, 14, c1, 2.4); c2.fillStyle = c1; c2.fillText(T, px + 24, py + 15); if (b) { glyph('bolts', px + 33 + tw, py + 10, 14, c3, 2.4); c2.fillStyle = c3; c2.fillText(b, px + 42 + tw, py + 15); }
     }
+  }
+  // the buttons that open the other trees. A kind of device you can research in this era turns into its button once you have it
+  const TI = {main: 'key', co: 'speed', soft: 'os', tv: 'disp', camera: 'cam', music: 'audio', speaker: 'audio', handheld: 'console'}, TNM = k => k === 'main' ? 'Next era' : k === 'co' ? 'Company' : k === 'soft' ? 'Software' : DEV[k].n;
+  function tiles(vis) {
+    const g = GEO.main, o = [], at = (e, i) => ({x: (e - 1) * g.EW + 20 + CW / 2 + i % 3 * CW, y: g.y[1] + (i / 3 | 0) * CH + CH / 2});
+    for (let e = 1; e <= vis; e++) {
+      const L = kindsIn(e); L.forEach((k, i) => { const n = k !== 'phone' && by[k + DEV[k].a], own = !n || has(n.id); if (own || DEV[k].a < e) o.push({k, e, id: n && n.e === e ? n.id : 0, need: own ? 0 : n.id, ...at(e, i)}); }); ['soft', 'co'].forEach((k, i) => o.push({k, e, ...at(e, L.length + i)}));
+    } return o;
+  }
+  function tile(t) {
+    const x = t.x - W / 2, y = t.y - H / 2, z = V.z, L = VW[t.k].filter(n => n.e === t.e), d = L.filter(n => has(n.id)).length, nw = !t.need && L.some(n => available(n) && afford(n)); rr(x, y, W, H, 13); c2.fillStyle = t.need ? '#5d6672' : '#14171c'; c2.fill(); glyph(TI[t.k] || t.k, t.x, y + (z >= .62 ? 28 : H / 2), z >= .62 ? 32 : 46, t.need ? '#ffffff' : '#ffd21f', 1.9);
+    if (nw && z > .3) { c2.beginPath(); c2.arc(x + W - 11, y + 11, 6, 0, 7); c2.fillStyle = '#ff6a4d'; c2.fill(); }
+    if (z < .62) return; c2.textAlign = 'center'; c2.fillStyle = '#ffffff'; c2.font = '700 15px ' + FONT; c2.fillText(TNM(t.k), t.x, y + 62, W - 10); c2.font = '500 13px ' + FONT; c2.fillStyle = t.need ? '#ffffff' : '#c3cad3'; c2.fillText(t.need ? 'Not yet' : d === L.length ? 'All done' : `${d} of ${L.length}`, t.x, y + 80);
   }
   function frame(t) {
     raf = 0; if (!root_()) return; const z = V.z;
@@ -572,13 +602,14 @@ const Tree = (() => {
     // lines, one path per look
     const B = [[], [], []]; for (const g of edges) if (g.tab === tab && g.b.e <= vis && g.r >= x0 && g.l <= x1 && g.m >= y0 && g.t <= y1) B[has(g.b.id) ? 2 : has(g.a.id) ? 1 : 0].push(g);
     B.forEach((l, i) => { if (!l.length) return; c2.beginPath(); l.forEach(({p}) => { c2.moveTo(...p[0]); for (let j = 1; j < p.length - 1; j++) c2.arcTo(p[j][0], p[j][1], p[j + 1][0], p[j + 1][1], Math.min(9, Math.hypot(p[j][0] - p[j - 1][0], p[j][1] - p[j - 1][1]) / 2, Math.hypot(p[j][0] - p[j + 1][0], p[j][1] - p[j + 1][1]) / 2)); c2.lineTo(...p[p.length - 1]); }); c2.lineWidth = Math.max([2, 3, 4][i], [.7, 1, 1.4][i] / z); c2.strokeStyle = ['rgba(20,23,28,.2)', 'rgba(20,23,28,.75)', COL[Math.max(1, S.era)].done][i]; c2.stroke(); });
-    if (sel && by[sel] && by[sel].tab === tab && by[sel].e <= vis) { c2.beginPath(); edges.forEach(g => { if (g.b.id !== sel) return; c2.moveTo(...g.p[0]); g.p.slice(1).forEach(q => c2.lineTo(...q)); }); c2.lineWidth = Math.max(4, 2 / z); c2.strokeStyle = '#14171c'; c2.lineJoin = 'round'; c2.stroke(); } // the chosen node shows its own roots
-    for (const n of nodes) if (n.tab === tab && n.e <= vis && n.x + 60 > x0 && n.x - 60 < x1 && n.y + 62 > y0 && n.y - 62 < y1) node(n);
+    if (sel && VM[tab][sel] && by[sel].e <= vis) { c2.beginPath(); edges.forEach(g => { if (g.tab !== tab || g.b.id !== sel) return; c2.moveTo(...g.p[0]); g.p.slice(1).forEach(q => c2.lineTo(...q)); }); c2.lineWidth = Math.max(4, 2 / z); c2.strokeStyle = '#14171c'; c2.lineJoin = 'round'; c2.stroke(); } // the chosen node shows its own roots
+    const TL = tab === 'main' ? tiles(vis) : [], isT = new Set(TL.map(t => t.id)); TL.forEach(t => { if (t.x + 60 > x0 && t.x - 60 < x1 && t.y + 62 > y0 && t.y - 62 < y1) tile(t); });
+    for (const n of VW[tab]) if (n.e <= vis && !isT.has(n.id) && n.x + 60 > x0 && n.x - 60 < x1 && n.y + 62 > y0 && n.y - 62 < y1) node(n);
     // screen space: fog, lane names, era ruler
     c2.setTransform(D, 0, 0, D, 0, 0); c2.textAlign = 'left';
     for (let e = vis + 1; e <= E1; e++) { const l = ((e - E0) * EW - x0) * z, r = l + EW * z; if (l > vw || r < 0) continue; c2.fillStyle = COL[e].deep; c2.fillRect(l, 0, r - l + 1, vh); c2.save(); c2.beginPath(); c2.rect(l, 0, r - l, vh); c2.clip(); c2.fillStyle = 'rgba(255,255,255,.05)'; for (let i = 0; i < 9; i++) { c2.beginPath(); c2.arc(l + (r - l) * (i * .37 % 1), vh * (.12 + i * .29 % .9), (90 + i * 23) * Math.min(1, z * 2), 0, 7); c2.fill(); } const cx = (Math.max(l, 0) + Math.min(r, vw)) / 2; c2.textAlign = 'center'; if (r - l > 90) { glyph('lock', cx, vh * .4 - 34, 30, '#ffffff'); c2.fillStyle = '#ffffff'; c2.font = '700 24px ' + FONT; c2.fillText(ERAS[e].n, cx, vh * .4 + 10, r - l - 12); } c2.restore(); }
     const leg = legend(); if (leg) { c2.fillStyle = '#14171c'; c2.fillRect(0, 0, LEG, vh); }
-    const lx = leg ? 0 : Math.max(6, -x0 * z + 6), rx = ((vis - E0 + 1) * EW - x0) * z; c2.font = '700 13px ' + FONT; c2.textAlign = 'left'; LANES.forEach(([t], i) => { const y = (laneY[i] - LG / 2 - y0) * z, w = c2.measureText(t).width + 16; if (leg) { c2.fillStyle = '#ffffff'; c2.fillText(t, 8, (laneY[i] - LG / 2 + LANES[i][1] * CH / 2 + LG / 2 - y0) * z + 5); return; } if (z < .4 || y < 8 || y > vh || lx + w > rx) return; rr(lx, y - 1, w, 21, 7); c2.fillStyle = 'rgba(20,23,28,.8)'; c2.fill(); c2.fillStyle = '#ffffff'; c2.fillText(t, lx + 8, y + 14); });
+    const lx = leg ? 0 : Math.max(6, -x0 * z + 6), rx = ((vis - E0 + 1) * EW - x0) * z; c2.font = '700 13px ' + FONT; c2.textAlign = 'left'; LANES.forEach(([t], i) => { const y = (laneY[i] - LG / 2 - y0) * z, w = c2.measureText(t).width + 16; if (leg) { c2.fillStyle = '#ffffff'; c2.fillText(t, 8, (laneY[i] - LG / 2 + LANES[i][1] * CH / 2 + LG / 2 - y0) * z + 5, LEG - 14); return; } if (z < .4 || y < 8 || y > vh || lx + w > rx) return; rr(lx, y - 1, w, 21, 7); c2.fillStyle = 'rgba(20,23,28,.8)'; c2.fill(); c2.fillStyle = '#ffffff'; c2.fillText(t, lx + 8, y + 14); });
     for (let e = E0; e <= E1; e++) { const l = ((e - E0) * EW - x0) * z, r = l + EW * z; if (l > vw || r < 0) continue; c2.fillStyle = COL[e].deep; c2.fillRect(l, 0, r - l + 1, RUL); c2.fillStyle = COL[e].mat; c2.fillRect(l, RUL - 4, r - l + 1, 4); c2.save(); c2.beginPath(); c2.rect(l, 0, r - l - 4, RUL); c2.clip(); c2.fillStyle = '#ffffff'; c2.font = '700 16px ' + FONT; const X = Math.max(l, leg ? LEG : 0) + 10, w = c2.measureText(ERAS[e].n).width; if (l + 14 + w > r) { c2.font = '700 14px ' + FONT; c2.fillText(ERAS[e].y, X, 21); c2.restore(); continue; } c2.fillText(ERAS[e].n, X, 21); c2.font = '500 14px ' + FONT; c2.fillStyle = 'rgba(255,255,255,.85)'; c2.fillText(ERAS[e].y, X + w + 9, 21); c2.restore(); }
   }
   // ---- moving around
@@ -586,12 +617,13 @@ const Tree = (() => {
   const zMin = () => Math.min(.12, vw / WW), padB = () => (cardH ? cardH + 14 : 70);
   function clampV() { V.z = Math.max(zMin(), Math.min(1.6, V.z)); const z = V.z, w = vw / z, mx = 24 / z, ml = (legend() ? LEG + 8 : 24) / z, t = -(RUL + 4) / z, b = WH + padB() / z - vh / z; V.x = w > WW + 2 * mx ? (WW - w) / 2 : Math.max(-ml, Math.min(WW + mx - w, V.x)); V.y = b < t ? t : Math.max(t, Math.min(b, V.y)); }
   function to(x, y, z = V.z) { const o = [V.x, V.y, V.z]; V.x = x; V.y = y; V.z = z; clampV(); const b = [V.x, V.y, V.z]; if (!root_()) return; if (matchMedia('(prefers-reduced-motion:reduce)').matches) anim = null; else { [V.x, V.y, V.z] = o; anim = {t: performance.now(), d: 320, a: o, b}; } want(); }
-  function focus(id, z) { const n = by[id]; if (!n) return; z = z || Math.max(V.z, .9); const free = vh - RUL - (cardH || 60); to(n.x - vw / z / 2, n.y - (RUL + free / 2) / z, z); }
-  const home_ = e => { if (tab !== 'main') return [(Math.min(E1, Math.max(E0, e)) - E0) * EW - 4, -(RUL + 4)]; return [(e - E0) * EW + 3, -(RUL + 4)]; };
+  const Z0 = () => tab === 'co' ? 1 : Math.min(1, vw / EW); // small trees fit the screen, one era at a time
+  function focus(id, z) { const n = VM[tab][id] || by[id]; if (!n) return; z = z || Math.max(V.z, Math.min(.9, Z0())); const free = vh - RUL - (cardH || 60); to(tab !== 'co' && z <= Z0() + .01 ? (n.e - E0) * EW : n.x - vw / z / 2, n.y - (RUL + free / 2) / z, z); }
+  const home_ = e => [(Math.min(E1, Math.max(E0, e)) - E0) * EW, -(RUL + 4)];
   const zoomAt = (x, y, k) => { const z = Math.max(zMin(), Math.min(1.6, V.z * k)); V.x += x / V.z - x / z; V.y += y / V.z - y / z; V.z = z; clampV(); want(); };
-  function tapAt(x, y) { const wx = V.x + x / V.z, wy = V.y + y / V.z, s = Math.max(0, 22 / V.z - W / 2), e = Math.floor(wx / EW) + E0; if (y < RUL && e >= E0 && e <= E1) return e > S.era + 1 ? fog(e) : to(...home_(e), Math.max(.9, V.z)); if (e > S.era + 1) return fog(e); let b = null, bd = 1e9; for (const n of nodes) { const dx = Math.abs(n.x - wx), dy = Math.abs(n.y - wy); if (n.tab === tab && n.e <= S.era + 1 && dx < W / 2 + 4 + s && dy < H / 2 + 8 + s && dx + dy < bd) { bd = dx + dy; b = n; } } pick(b && b.id); }
+  function tapAt(x, y) { const wx = V.x + x / V.z, wy = V.y + y / V.z, s = Math.max(0, 22 / V.z - W / 2), e = Math.floor(wx / EW) + E0; if (y < RUL && e >= E0 && e <= E1) return e > S.era + 1 ? fog(e) : to(...home_(e), Math.max(Math.min(.9, Z0()), V.z)); if (e > S.era + 1) return fog(e); if (tab === 'main') { const t = tiles(Math.min(8, S.era + 1)).find(t => Math.abs(t.x - wx) < W / 2 + 6 + s && Math.abs(t.y - wy) < H / 2 + 6 + s); if (t) { Snd.tick(); return t.need ? pick(t.need, 1) : go(t.k, t.e); } } let b = null, bd = 1e9; for (const n of VW[tab]) { const dx = Math.abs(n.x - wx), dy = Math.abs(n.y - wy); if (n.e <= S.era + 1 && dx < W / 2 + 4 + s && dy < H / 2 + 8 + s && dx + dy < bd) { bd = dx + dy; b = n; } } pick(b && b.id); }
   const fog = e => { if (e <= E1) UI.toast(`Reach ${ERAS[e - 1].n} to see what is in here`); };
-  function pick(id, jump) { if (id && by[id].tab !== tab) { go(by[id].tab); jump = 1; } sel = id || null; if (id) { Snd.tick(); buzz(8); } paintCard(); if (id) { const n = by[id], sx = (n.x - V.x) * V.z, sy = (n.y - V.y) * V.z, m = 52 * V.z; if (jump || V.z < .62) focus(id); else if (sy + m > vh - cardH - 10 || sy - m < RUL || sx - m < 0 || sx + m > vw) focus(id, V.z); } want(); }
+  function pick(id, jump) { if (id && !VM[tab][id]) { const o = open(), T1 = by[id].tabs; go(T1.find(t => o.includes(t)) || T1[0]); jump = 1; } sel = id || null; if (id) { Snd.tick(); buzz(8); } paintCard(); if (id) { const n = VM[tab][id], sx = (n.x - V.x) * V.z, sy = (n.y - V.y) * V.z, m = 52 * V.z; if (jump || V.z < .62) focus(id); else if (sy + m > vh - cardH - 10 || sy - m < RUL || sx - m < 0 || sx + m > vw) focus(id, V.z); } want(); }
   function hook() {
     const P = new Map(); let mv = 0, t0 = 0, vx = 0, vy = 0, lt = 0, multi = false; const at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (_) {} if (!P.size) { mv = 0; multi = false; t0 = e.timeStamp; vx = vy = 0; } else multi = true; P.set(e.pointerId, at(e)); lt = e.timeStamp; anim = null; });
@@ -602,6 +634,7 @@ const Tree = (() => {
       P.set(e.pointerId, b);
     });
     const up = e => { const a = P.get(e.pointerId); if (!a) return; P.delete(e.pointerId); if (P.size) return; if (e.type === 'pointercancel') return; if (!multi && mv < 7 && e.timeStamp - t0 < 600) tapAt(...a); else if (!multi && e.timeStamp - lt < 60 && Math.hypot(vx, vy) * V.z > 2) { anim = {t: 0, d: 1, v: [vx, vy]}; want(); } };
+    cv.addEventListener('touchend', e => e.preventDefault(), {passive: false}); // or the tap also lands on a button that just appeared there
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     cv.addEventListener('wheel', e => { e.preventDefault(); anim = null; zoomAt(...at(e), Math.exp(-Math.max(-60, Math.min(60, e.deltaY * (e.deltaMode ? 16 : 1))) * .004)); }, {passive: false});
   }
@@ -634,7 +667,7 @@ const Tree = (() => {
       else if (!afford(n)) btn = `<button class="btn big no" data-a="trStart:${n.id}">You need ${lack}</button>`;
       else if (s === 'go' && free) btn = `<button class="btn big go" data-a="trStart:${n.id}">Start research</button>`;
       else btn = `<button class="btn big ${full ? 'no' : 'go'}" data-a="trStart:${n.id}">${full ? 'The queue is full' : 'Add to queue'}</button>`;
-      card.innerHTML = `<div class="tr-head"><span class="tr-pic" style="background:${ERAS[n.e].mat}">${ico(n.ic)}</span><div><small>${n.ln}, ${ERAS[n.e].n}${s === 'done' ? '' : n.core ? n.next ? '' : '. <b>Needed for the next era</b>' : '. Optional'}</small><h3>${esc(n.n)}</h3></div><button data-a="trClose" aria-label="Close">${ico('x')}</button></div><p>${esc(n.d)}</p>
+      card.innerHTML = `<div class="tr-head"><span class="tr-pic" style="background:${ERAS[n.e].mat}">${ico(n.ic)}</span><div><small>${n.core || n.next ? '' : (VM[tab][sel] || n).ln + ', '}${ERAS[n.e].n}${s === 'done' ? '' : n.core ? n.next ? '' : '. <b>Needed for the next era</b>' : '. Optional'}</small><h3>${esc(n.n)}</h3></div><button data-a="trClose" aria-label="Close">${ico('x')}</button></div><p>${esc(n.d)}</p>
       <ul>${words(n).map(([i, t]) => `<li>${ico(i)}<span>${esc(t)}</span></li>`).join('')}</ul>
       ${s !== 'done' && need.length ? `<div class="tr-need"><small>Needs</small>${need.map(r => { const t = state(by[r]); return `<button data-a="trGo:${r}" class="${t === 'done' ? 'on' : ''}">${ico(t === 'done' ? 'check' : t === 'lab' || t === 'queue' ? 'clock' : 'lock')}${esc(by[r].n)}</button>`; }).join('')}</div>` : ''}
       <div class="tr-act">${s === 'done' || s === 'lab' ? '' : `<div class="tr-cost"><span class="${S.rp < c.rp && s !== 'queue' ? 'warn' : ''}">${ico('rp')}${fmt(c.rp)} research</span>${c.bolts ? `<span class="${S.rare < c.bolts && s !== 'queue' ? 'warn' : ''}">${ico('bolts')}${c.bolts} gems</span>` : ''}<span>${ico('clock')}${dur(Math.ceil(time(n))).replace(/ 0[ms]$/, '')}</span></div>`}${btn}</div>`;
@@ -643,26 +676,26 @@ const Tree = (() => {
     }
     if (l) { const t = card.querySelector('[data-trt]'), b = card.querySelector('[data-trb]'); if (t) { t.textContent = dur(Math.ceil(left(l))) + ' left'; b.style.width = Math.min(100, (now() - l.st) / Math.max(1, l.end - l.st) * 100) + '%'; } }
   }
-  const open = () => ['main', 'co', ...DEVS.filter(d => d.k === 'phone' || S.res[d.k + d.a]).map(d => d.k)], ready = k => S.labs.length < slots() && nodes.some(n => n.tab === k && n.e <= S.era + 1 && available(n) && afford(n));
+  const open = () => ['main', ...DEVS.filter(d => d.k === 'phone' || S.res[d.k + d.a]).map(d => d.k), 'soft', 'co'], ready = k => S.labs.length < slots() && VW[k].some(n => n.e <= S.era + 1 && available(n) && afford(n));
   const sign = () => { let s = S.era + '|' + open().length + '|'; for (const n of nodes) if (n.e <= S.era + 1 && available(n)) s += n.id + (afford(n) ? 1 : 0); return s; };
   // the row of sections. A new one appears for every kind of device you learn to make
-  function paintTabs() { const b = document.querySelector('.tr-tabs'); if (!b) return; const h = open().map(k => `<button data-a="trTab:${k}" aria-pressed="${k === tab}">${ico(k === 'main' ? 'key' : k === 'co' ? 'speed' : {tv: 'disp', camera: 'cam', music: 'audio', speaker: 'audio', handheld: 'console'}[k] || k)}${k === 'main' ? 'Next era' : k === 'co' ? 'Company' : DEV1[k] + ' parts'}${k !== tab && ready(k) ? '<i></i>' : ''}</button>`).join(''); if (b._h !== h) { const x = b.scrollLeft; b.innerHTML = b._h = h; b._h = h; b.scrollLeft = x; } const lg = document.querySelector('.tr-key'); if (lg) lg.hidden = tab !== 'main'; const g = document.querySelector('.tr-go [data-a=trCheap] span'), w = tab === 'main' && S.era < 8 ? 'Next step' : 'Cheapest'; if (g && g.textContent !== w) g.textContent = w; }
-  const VS = {}; function go(k) { if (!GEO[k] || k === tab) return; VS[tab] = [V.x, V.y, V.z]; useGeo(k); sel = null; anim = null; beforeAll = null; if (VS[k]) [V.x, V.y, V.z] = VS[k]; else { V.z = 1; [V.x, V.y] = home_(S.era); } clampV(); if (root_()) { paintCard(); paintTabs(); const a = document.querySelector('.tr-tabs [aria-pressed=true]'); if (a) a.scrollIntoView({inline: 'center', block: 'nearest'}); want(); } }
-  function repaint() { if (!root_()) return; if (!open().includes(tab)) go('main'); paintTop(); paintTabs(); paintCard(); sig = sign(); if (V.era !== S.era) { const up = S.era > V.era; V.era = S.era; if (up) { sel = null; paintCard(); to(...home_(S.era), 1); } } want(); }
+  function paintTabs() { const b = document.querySelector('.tr-tabs'); if (!b) return; b.parentNode.dataset.tree = tab; const h = open().map(k => `<button data-a="trTab:${k}" aria-pressed="${k === tab}">${ico(TI[k] || k)}${TNM(k)}${k !== tab && ready(k) ? '<i></i>' : ''}</button>`).join(''); if (b._h !== h) { const x = b.scrollLeft; b.innerHTML = b._h = h; b._h = h; b.scrollLeft = x; } const g = document.querySelector('.tr-go [data-a=trCheap] span'), w = tab === 'main' && S.era < 8 ? 'Next step' : 'Cheapest'; if (g && g.textContent !== w) g.textContent = w; }
+  const VS = {}; function go(k, e) { if (!GEO[k] || k === tab) return; VS[tab] = [V.x, V.y, V.z]; useGeo(k); sel = null; anim = null; beforeAll = null; if (VS[k] && !e) [V.x, V.y, V.z] = VS[k]; else { V.z = Z0(); [V.x, V.y] = home_(e || S.era); } clampV(); if (root_()) { paintCard(); paintTabs(); const a = document.querySelector('.tr-tabs [aria-pressed=true]'); if (a) a.scrollIntoView({inline: 'center', block: 'nearest'}); want(); } }
+  function repaint() { if (!root_()) return; if (!open().includes(tab)) go('main'); paintTop(); paintTabs(); paintCard(); sig = sign(); if (V.era !== S.era) { const up = S.era > V.era; V.era = S.era; if (up) { sel = null; paintCard(); to(...home_(S.era), Z0()); } } want(); }
   let beat = 0;
   function loop() { if (!root_()) return unmount(); tick(); if (!root_()) return; paintTop(); paintCard(); if (S.labs.length) want(); if (++beat % 4 === 0) { const s = sign(); if (s !== sig) { sig = s; paintTabs(); want(); } } }
 
-  const html = () => `<div class="tr"><div class="tr-top"></div><div class="tr-tabs"></div><div class="tr-map"><canvas aria-label="Research tree. Drag to move, pinch to zoom, tap a node to open it."></canvas><div class="tr-go"><button data-a="trEra">${ico('eye')}This era</button><button data-a="trCheap">${ico('rp')}<span>Cheapest</span></button><button data-a="trAll">${ico('regions')}Overview</button></div><div class="tr-key"><span><i class="n"></i>Needed</span><span><i></i>Optional</span></div><div class="tr-card" hidden></div></div></div>`;
+  const html = () => `<div class="tr"><div class="tr-top"></div><div class="tr-tabs"></div><div class="tr-map"><canvas aria-label="Research tree. Drag to move, pinch to zoom, tap a node to open it."></canvas><div class="tr-go"><button data-a="trEra">${ico('eye')}This era</button><button data-a="trCheap">${ico('rp')}<span>Cheapest</span></button><button data-a="trAll">${ico('regions')}Overview</button></div><div class="tr-card" hidden></div></div></div>`;
   function mount() {
     unmount(); const r = document.querySelector('.tr'); if (!r) return; map = r.querySelector('.tr-map'); top_ = r.querySelector('.tr-top'); card = r.querySelector('.tr-card'); cv = r.querySelector('canvas'); c2 = cv.getContext('2d'); c2.font = '600 14px ' + FONT; topK = cardK = ''; cardH = 0; if (sel && !by[sel]) sel = null; tick(); if (!open().includes(tab)) { useGeo('main'); V.set = false; sel = null; }
-    paintTop(); paintTabs(); const b = map.getBoundingClientRect(); vw = b.width || 360; vh = b.height || 400; if (!V.set || S.era < V.era) { V.set = true; V.era = S.era; V.z = 1; [V.x, V.y] = home_(S.era); sel = null; } paintCard(); sig = sign(); hook(); size(); if (V.era !== S.era) repaint();
+    paintTop(); paintTabs(); const b = map.getBoundingClientRect(); vw = b.width || 360; vh = b.height || 400; if (!V.set || S.era < V.era) { V.set = true; V.era = S.era; V.z = Z0(); [V.x, V.y] = home_(S.era); sel = null; } paintCard(); sig = sign(); hook(); size(); if (V.era !== S.era) repaint();
     if (window.ResizeObserver) { ro = new ResizeObserver(size); ro.observe(map); } else addEventListener('resize', size); iv = setInterval(loop, 250);
     if (document.fonts && document.fonts.load) document.fonts.load('600 14px "Saira Semi Condensed"').then(() => { for (const k in WRAP) delete WRAP[k]; want(); }, () => {});
   }
   function unmount() { clearInterval(iv); iv = 0; if (raf) cancelAnimationFrame(raf); raf = 0; anim = null; if (ro) ro.disconnect(); ro = null; removeEventListener('resize', size); cv = null; }
   const jump = n => pick(n && n.id || n, 1); // from other screens, after the tab is open
-  return {jump, go, open, step, coreOf, get tab() { return tab; }, nodes, by, edges, hits, V, W, H, slots, has, sum, flag, dirty, available, queueable, afford, cost, time, start, cancel, tick, speedCost, finishNow, cheapest, badge, words, html, mount, unmount, repaint, pick, focus, state, get sel() { return sel; },
-    era() { sel = null; paintCard(); to(...home_(S.era), 1); }, all() { if (V.z > .4) { beforeAll = [V.x, V.y, V.z]; const z = (vh - RUL - 74) / WH; sel = null; paintCard(); to((Math.min(E1, S.era) - E0) * EW - LEG / z, -(RUL + 4) / z, z); } else if (beforeAll) { to(...beforeAll); beforeAll = null; } else to(...home_(S.era), 1); }};
+  return {jump, go, open, step, coreOf, views: VW, tiles, get tab() { return tab; }, nodes, by, edges, hits, V, W, H, slots, has, sum, flag, dirty, available, queueable, afford, cost, time, start, cancel, tick, speedCost, finishNow, cheapest, badge, words, html, mount, unmount, repaint, pick, focus, state, get sel() { return sel; },
+    era() { sel = null; paintCard(); to(...home_(S.era), Z0()); }, all() { if (V.z > .4) { beforeAll = [V.x, V.y, V.z]; const z = (vh - RUL - 74) / WH; sel = null; paintCard(); to((Math.min(E1, S.era) - E0) * EW - LEG / z, -(RUL + 4) / z, z); } else if (beforeAll) { to(...beforeAll); beforeAll = null; } else to(...home_(S.era), Z0()); }};
 })();
 
 // Button handlers. The game merges these into A.

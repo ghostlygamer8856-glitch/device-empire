@@ -51,8 +51,6 @@ const ACCS = [{k: 'case', n: 'Cases', d: 'Snap-on covers in loud colors', e: 1, 
 // ---- two more makers for every kind of part. They come last so that saved part ids keep their meaning.
 const BRUTUS = MAKERS.length, LUXOR = BRUTUS + 1; MAKERS.push({n: 'Brutus', p: 8.2, c: .035, d: 4.5, r: 1.1, rare: 0, s: 'Strong for very little money'}, {n: 'Luxor', p: 11.8, c: .125, d: 6, r: 1.6, rare: 2, s: 'The best there is, and priced like it'});
 const PICKV = k => [LUXOR, SPECV[k], 2, 3, BRUTUS, 1, 0]; // every maker a device can use
-const DEEP = [['Brutus core line', 'Twice the metal and half the marketing.'], ['Brutus memory crate', 'They ship it by weight.'], ['Brutus panel plant', 'The box says glass on all six sides.'], ['Brutus heavy pack', 'Dropped from a truck, then put back on the truck.'], ['Brutus wind tunnel', 'Loud people making quiet things.'], ['Brutus loud and clear', 'Tested by shouting at it.'],
-  ['Luxor atelier core', 'Signed by the person who polished it.'], ['Luxor velvet memory', 'It forgets nothing and tells nobody.'], ['Luxor gallery panel', 'Colors you will feel underdressed for.'], ['Luxor evening cell', 'Arrives in a drawer with a ribbon.'], ['Luxor silent engine', 'You will only know it is on by the bill.'], ['Luxor front row', 'The best seat in the house, but tiny.']];
 
 // ---- Tech: hinges, frames, charging and so on. Every slot has one choice per era and a device wears one from each slot.
 // key|name|what it improves|first era|one name per era|line
