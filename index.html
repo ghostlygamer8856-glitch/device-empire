@@ -25,7 +25,7 @@ if (/github\.io$/.test(location.hostname) || /[?&]app\b/.test(location.search)) 
 <main id="pane"></main>
 <nav id="nav"></nav>
 <div id="hud"><div class="hh"><button data-a="quit" aria-label="Stop building"><svg><use href="#i-x"/></svg></button><div><b id="hs"></b><span id="hi"></span></div><button data-a="recenter" aria-label="Reset view"><svg><use href="#i-turn"/></svg></button></div><div id="hp"></div><div id="ring" hidden><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40"/><circle id="rz" cx="50" cy="50" r="40"/><circle id="rv" cx="50" cy="50" r="40"/></svg></div><svg id="guide" hidden><path id="gp2"/><path id="gp"/><path id="gh"/><circle id="gc" r="24"/><text id="gt"></text></svg><div id="mark" hidden></div><div id="pop"></div><div id="tray"></div></div>
-<div id="show" hidden></div><div id="modal" hidden></div><div id="white"></div><div id="toast" role="status"></div>
+<div id="coach" hidden></div><div id="show" hidden></div><div id="modal" hidden></div><div id="white"></div><div id="toast" role="status"></div>
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="i-bench" viewBox="0 0 24 24"><path d="M14.5 3a5 5 0 0 0-4.7 6.6L3 16.400V21h4.600l6.8-6.800A5 5 0 0 0 20.8 8l-3 3-3.3-.800-.8-3.3 3-3A5 5 0 0 0 14.5 3z"/></symbol>
 <symbol id="i-factory" viewBox="0 0 24 24"><path d="M2 21V10l6 4v-4l6 4V3h6l2 18zM6 17v2h3v-2zm6 0v2h3v-2z" fill-rule="evenodd"/></symbol>
@@ -40,12 +40,13 @@ if (/github\.io$/.test(location.hostname) || /[?&]app\b/.test(location.search)) 
 <symbol id="i-x" viewBox="0 0 24 24"><path d="m5 3 7 7 7-7 2 2-7 7 7 7-2 2-7-7-7 7-2-2 7-7-7-7z"/></symbol>
 <symbol id="i-turn" viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 1-7.7 5.800l2.9.8A5 5 0 1 0 12 7v4L6 5.5 12 0z"/></symbol>
 <symbol id="i-lock" viewBox="0 0 24 24"><path d="M6 10V7a6 6 0 0 1 12 0v3h2v12H4V10zm3 0h6V7a3 3 0 0 0-6 0z"/></symbol>
+<symbol id="i-bug" viewBox="0 0 24 24"><path d="M8.500 5a3.500 3.500 0 0 1 7 0l2-2 1.500 1.500-2.700 2.700c.5.700.9 1.500 1.100 2.300L22 8.500v2.200l-4.200 1V14H22v2h-4.400l3.400 3.500-1.500 1.500-3-3a5 5 0 0 1-3.500 2.900V9h-2v11.900A5 5 0 0 1 7.500 18l-3 3L3 19.500 6.400 16H2v-2h4.200v-2.300l-4.200-1V8.500l4.600 1c.2-.800.6-1.600 1.100-2.300L5 4.500 6.500 3z"/></symbol>
 <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 1 3.3 7.2 7.7.9-5.7 5.3 1.5 7.700L12 18.3 5.2 22.100l1.5-7.700L1 9.100l7.7-.9z"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="m9 20-7-7 3-3 4 4L19 4l3 3z"/></symbol>
 </defs></svg>
 <script>
 { // fetch scripts in order with a real progress bar
-  const files = ['lib/three.min', 'js/data', 'js/extras', 'js/kit', 'js/models', 'js/dev_phones', 'js/dev_big', 'js/dev_small', 'js/brands', 'js/econ', 'js/tree', 'js/caps', 'js/bench', 'js/hq', 'js/show', 'js/more', 'js/rivals', 'js/yapper', 'js/saves', 'js/lab', 'js/game']; let n = 0;
+  const files = ['lib/three.min', 'js/data', 'js/extras', 'js/kit', 'js/models', 'js/dev_phones', 'js/dev_big', 'js/dev_small', 'js/brands', 'js/econ', 'js/tree', 'js/caps', 'js/bench', 'js/hq', 'js/show', 'js/more', 'js/rivals', 'js/yapper', 'js/fix', 'js/store', 'js/guide', 'js/saves', 'js/lab', 'js/game']; let n = 0;
   const go = () => { if (n >= files.length) return; const s = document.createElement('script'); s.src = files[n] + '.js'; s.onload = () => { n++; const l = document.getElementById('loadb'); if (l) l.style.width = n / files.length * 100 + '%'; go(); }; s.onerror = () => { document.getElementById('loadt').textContent = 'Something did not load. Reopen the page to try again.'; }; document.body.append(s); }; go();
 }
 </script></body></html>
