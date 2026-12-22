@@ -68,54 +68,18 @@ const WALLS = [['Factory'],['Sunset','#ff8a5c','#5b2a86'],['Ocean','#0b3b5e','#3
 const PATS = ['Plain','Stripes','Carbon','Dots','Camo','Waves','Checker','Circuit','Marble','Stars','Split','Flames'];
 const EMBLEMS = ['None','Bolt','Ring','Star','Pear','Crown','Diamond','Cat','Rocket','Heart','Eye'];
 const LOOKDEF = {color:'',fin:null,trim:'',glow:'',pcb:'',wall:0,pat:0,patc:'',logo:'',emb:0,logoc:'',rs:1,cams:0,cp:0};
-const ADS = [{n:'Word of mouth',c:0,x:1,t:0},{n:'Flyers',c:30,x:1.5,t:180},{n:'TV spots',c:150,x:2.2,t:240},{n:'Worldwide show',c:600,x:3.5,t:300}];
 const COLORS = [['Factory',''],['Bone','#ebe6da'],['Ink','#17181c'],['Tomato','#e2402f'],['Tangerine','#f58a1f'],['Lemon','#f2cf2e'],['Fern','#3f9a53'],['Lagoon','#1596a8'],['Cobalt','#2456d6'],['Grape','#7a45c9'],['Bubblegum','#f27bb0'],['Copper','#b8704a'],['Steel','#8d959f'],['Gold','#d9a93a'],['Snow','#f7f9fb'],['Navy','#1b2a57'],['Wine','#7a1f3a'],['Olive','#75793a'],['Mint','#9fe0c4'],['Peach','#ffb796'],['Lilac','#c3aef0'],['Sky','#8fcdf5'],['Cocoa','#5a3a2a'],['Neon','#c8ff2e']];
 const FINISH = [['Factory',null],['Matte',[0,.85]],['Gloss',[0,.12]],['Metal',[.95,.28]],['See-through','x']];
-
-// Research techs: cost in RP = c * g^level
-const TECH = [
- {k:'belt',n:'Faster belts',d:'Factory lines run 25% faster',x:12,c:15,g:2.6},
- {k:'price',n:'Better marketing',d:'Everything sells for 20% more',x:12,c:20,g:2.7},
- {k:'cheap',n:'Bulk suppliers',d:'Line upgrades cost 6% less',x:8,c:30,g:3.1},
- {k:'lab',n:'Lab equipment',d:'Researchers work 35% faster',x:10,c:25,g:2.8},
- {k:'magnet',n:'Magnetic tweezers',d:'Parts snap from further away',x:3,c:20,g:6},
- {k:'driver',n:'Power driver',d:'Screws turn faster with a wider sweet spot',x:3,c:25,g:6},
- {k:'iron',n:'Steady iron',d:'Soldering forgives more wobble',x:3,c:30,g:6},
- {k:'scope',n:'Fault scanner',d:'Makes broken parts easier to spot',x:2,c:60,g:9},
- {k:'deal',n:'Parts dealer',d:'Every part costs 7% less to use',x:8,c:45,g:3.2},
- {k:'hype',n:'Hype team',d:'Ad campaigns last 20% longer',x:6,c:55,g:3.2},
- {k:'night',n:'Night shift',d:'Offline earnings last 3 hours longer',x:6,c:40,g:3.4},
- {k:'remote',n:'Remote control',d:'Offline earnings pay 10% more',x:5,c:60,g:3.6},
- {k:'orders',n:'Order board',d:'One more customer order at a time',x:2,c:120,g:12},
- {k:'salv',n:'Salvage crew',d:'Repairs give 1 more rare part',x:5,c:100,g:4.5},
- {k:'craft',n:'Master craft',d:'Hand-built devices sell for 50% more',x:8,c:35,g:3},
- {k:'auto',n:'Auto-upgrader',d:'Cheapest line upgrade is bought for you every 5 seconds',x:1,c:4000,g:1},
- {k:'tick',n:'Line milestones',d:'Milestone bonuses are 10% stronger',x:5,c:2500,g:5}];
-const STAFF = [
- {k:'res',n:'Researchers',d:'Make research points every second',c:80,g:1.6},
- {k:'asm',n:'Assemblers',d:'+4% factory speed each',c:250,g:1.8},
- {k:'sale',n:'Salespeople',d:'+4% sale price each',c:400,g:1.8},
- {k:'fix',n:'Repair techs',d:'Find rare parts over time',c:2000,g:3.5},
- {k:'des',n:'Designers',d:'+6% order and hand-built rewards each',c:600,g:1.9}];
-const RIVALS = ['Nokio Bros','Compaqt','Blueberry','Zonk','Pear Inc','Samsong','Gloogle','Omnicorp Prime'];
-const PERKS = [
- {k:'cash',n:'Old money',d:'+50% income forever',x:20,c:2},
- {k:'rp',n:'Big brain',d:'+50% research forever',x:20,c:2},
- {k:'hands',n:'Muscle memory',d:'Models you built before are made for you as soon as you unlock them, at your best quality',x:1,c:4},
- {k:'seed',n:'Trust fund',d:'Start a new company with 100× more cash',x:4,c:3},
- {k:'skip',n:'Time machine',d:'Start one era later',x:4,c:6},
- {k:'rare',n:'Secret stash',d:'Double rare parts',x:3,c:5}];
 const EVENTS = [
  {t:'A creator wants to review your newest device.',a:['Send it over','Income ×2 for 90 seconds',{b:[2,90]}],b:['Ask for a fee','Get 60 seconds of income',{s:60}]},
- {t:'Chip shortage! Suppliers are panicking.',a:['Buy scrap','Get 4 rare parts',{r:4}],b:['Wait it out','Get research points',{p:60}]},
+ {t:'Chip shortage! Suppliers are panicking.',a:['Buy scrap','Get 8 bolts',{r:8}],b:['Wait it out','Get research points',{p:60}]},
  {t:'A school needs a big batch of devices.',a:['Sell at full price','Get 3 minutes of income',{s:180}],b:['Give a discount','Income ×1.5 for 4 minutes',{b:[1.5,240]}]},
- {t:'Someone left a crate of old gadgets at your door.',a:['Strip it for parts','Get 5 rare parts',{r:5}],b:['Study it','Get research points',{p:120}]},
+ {t:'Someone left a crate of old gadgets at your door.',a:['Strip it for parts','Get 10 bolts',{r:10}],b:['Study it','Get research points',{p:120}]},
  {t:'Your device showed up in a movie!',a:['Run ads','Income ×3 for 60 seconds',{b:[3,60]}],b:['Sell the prop','Get 2 minutes of income',{s:120}]},
- {t:'A rival engineer wants to join you.',a:['Hire them','Get research points',{p:180}],b:['Ask for secrets','Get 3 rare parts',{r:3}]}];
+ {t:'A rival engineer wants to join you.',a:['Hire them','Get research points',{p:180}],b:['Ask for secrets','Get 6 bolts',{r:6}]}];
 
 // ---- headquarters
 const OFFICE = [{n:'Garage',g:5,f:'#8b8f94',w:'#b5a68f'},{n:'Shop',g:6,f:'#b98a5a',w:'#e8dcc4'},{n:'Loft office',g:7,f:'#a7683f',w:'#b5553c'},{n:'Studio',g:8,f:'#d8dce0',w:'#f2f4f6'},{n:'Campus',g:9,f:'#c9b491',w:'#5f8f63'},{n:'Skyscraper',g:10,f:'#3a4452',w:'#7fa6c9'},{n:'Undersea lab',g:11,f:'#2f6f7a',w:'#154a5e'},{n:'Orbital station',g:12,f:'#e4e7ec',w:'#1a1d33'}];
-const officeCost = t => 40 * Math.pow(11, t) * 2.5e4;
 const FLOORS = ['', '#b98a5a', '#2f3339', '#e9ecef', '#7a1f3a', '#2456d6', '#3f9a53', '#f2cf2e'], WALLC = ['', '#f7f9fb', '#e2402f', '#1596a8', '#7a45c9', '#17181c', '#ffb796', '#9fe0c4'];
 // b: inc income %, rp research %, spd factory speed %, hand hand-built reward %
 const FURN = [
@@ -128,7 +92,6 @@ const FURN = [
  {k:'tele',n:'Teleporter',e:7,c:130,b:'spd',v:20},{k:'react',n:'Fusion reactor',e:7,c:180,b:'inc',v:24},{k:'ufo',n:'Parked UFO',e:7,c:200,b:'hand',v:25},
  {k:'hole',n:'Pocket black hole',e:8,c:200,b:'rp',v:40},{k:'gate',n:'Time gate',e:8,c:260,b:'inc',v:45}];
 const FURN_ = Object.fromEntries(FURN.map(f => [f.k, f])), BON = {inc:'income', rp:'research', spd:'factory speed', hand:'hand-built pay'};
-const furnCost = (f, n) => 40 * Math.pow(11, f.e - 1) * f.c * 6 * Math.pow(1.75, n);
 
 // ---- software: three operating systems and six apps per era. soft = 0-10 quality of its own era
 const OS_NAMES = [0,['Keypad OS','Tonebox','Pocket Desk'],['Glide','Mosaic','Chirp OS'],['Ripple','Pane','Cascade'],['Orbit OS','Halcyon','Basalt'],['Crease','Folio','Nova UI'],['Lumen','Aether','Mindful'],['Photon','Lattice','Eventide'],['Dreamstate','Chorus','The Quiet']];

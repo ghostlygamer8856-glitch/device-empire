@@ -77,12 +77,12 @@ const Bench = {
   ppu(z = 0) { return this.H / (2 * (this.cam.position.z - z) * Math.tan(this.cam.fov * PI / 360)); },
   at(x, y, z) { const v = V3(x / this.W * 2 - 1, 1 - y / this.H * 2, .5).unproject(this.cam).sub(this.cam.position); return this.cam.position.clone().addScaledVector(v, (z - this.cam.position.z) / v.z); },
   onPlane(x, y, lz) { this.inner.updateMatrixWorld(); const inv = this.inner.matrixWorld.clone().invert(), o = this.cam.position.clone().applyMatrix4(inv), p = this.at(x, y, 0).applyMatrix4(inv), d = p.sub(o); return o.addScaledVector(d, (lz - o.z) / d.z); },
-  bootPt() { const p = this.lscr(V3(...this.s.pos)); return {x: clamp(p.x, 34, this.W - 34), y: clamp(p.y, 122, this.H - 60)}; }, // always reachable
+  bootPt() { const p = this.lscr(V3(...this.s.pos)); return {x: clamp(p.x, 34, this.W - 34), y: clamp(p.y, 176, this.H - 60)}; }, // always reachable
   trayY() { return this.H - this.rect.bottom + Math.min(70, this.rect.bottom * .38); },
 
   bind(cv) {
     const P = new Map(); const pt = e => { const r = cv.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; };
-    cv.addEventListener('pointerdown', e => { if (this.mode === 'off') return; cv.setPointerCapture(e.pointerId); const q = pt(e); P.set(e.pointerId, q); q.x0 = q.x; q.y0 = q.y; q.t0 = performance.now(); if (P.size === 2) { const [a, b] = [...P.values()]; this.pinch = {d: Math.hypot(a.x - b.x, a.y - b.y), z: this.zoom}; if (this.drag) this.up(q, 1); this.orb = null; return; } if (this.mode === 'hq') { this.orb = q; return; } if (this.act && this.down(q)) this.drag = q; else this.orb = q; });
+    cv.addEventListener('pointerdown', e => { if (this.mode === 'off') return; if (this.mode === 'stage') { Show.tap(); return; } cv.setPointerCapture(e.pointerId); const q = pt(e); P.set(e.pointerId, q); q.x0 = q.x; q.y0 = q.y; q.t0 = performance.now(); if (P.size === 2) { const [a, b] = [...P.values()]; this.pinch = {d: Math.hypot(a.x - b.x, a.y - b.y), z: this.zoom}; if (this.drag) this.up(q, 1); this.orb = null; return; } if (this.mode === 'hq') { this.orb = q; return; } if (this.act && this.down(q)) this.drag = q; else this.orb = q; });
     cv.addEventListener('pointermove', e => { const p = P.get(e.pointerId); if (!p) return; const q = pt(e), dx = q.x - p.x, dy = q.y - p.y; p.x = q.x; p.y = q.y; if (this.pinch && P.size === 2) { const [a, b] = [...P.values()]; this.zoom = clamp(this.pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / this.pinch.d, .6, 3); return; } if (this.drag) this.move(p); else if (this.orb && this.mode === 'hq') { HQ.yaw += dx * .008; HQ.pitch = clamp(HQ.pitch + dy * .005, .3, 1.35); } else if (this.orb) { this.to.yaw += dx * .009; this.to.pitch = clamp(this.to.pitch + dy * .007, -1.5, 1.5); this.spinT = -2; } });
     const up = e => { const p = P.get(e.pointerId); if (!p) return; P.delete(e.pointerId); if (P.size < 2) this.pinch = null; if (this.drag) { this.up(p); this.drag = null; } else if (this.orb && Math.hypot(p.x - p.x0, p.y - p.y0) < 9) this.mode === 'hq' ? HQ.tap(p) : this.tap(p); this.orb = null; };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('wheel', e => { e.preventDefault(); this.zoom = clamp(this.zoom * (1 - e.deltaY * .001), .6, 3); }, {passive: false});
@@ -126,7 +126,7 @@ const Bench = {
   reveal() { const D = this.dev; this.mode = 'show'; this.lit = 1; this.foT = 1; D.extra.visible = true; this.look('fin'); Snd.boot(D.e); for (let i = 0; i < 3; i++) this.tween(.2 + i * .3, () => {}, () => this.burst(V3((Math.random() - .5) * 3, 1 + Math.random(), 1), ['#ffe14d', '#ff7ad1', '#7be3ff'][i], 11)); },
 
   frame(dt) {
-    if (this.mode === 'off') { this.pump(); return; } if (this.mode === 'hq') { this.t += dt; this.pump(); HQ.frame(dt); return; } const D = this.dev; if (!D) return; this.t += dt; const c = this.cur, t = this.to, k = 1 - Math.exp(-dt * 8), s = this.s, a = this.act;
+    if (this.mode === 'off') { this.pump(); return; } if (this.mode === 'stage') { Show.frame(dt); return; } if (this.mode === 'hq') { this.t += dt; this.pump(); HQ.frame(dt); return; } const D = this.dev; if (!D) return; this.t += dt; const c = this.cur, t = this.to, k = 1 - Math.exp(-dt * 8), s = this.s, a = this.act;
     for (const w of [...this.tw]) { w.t += dt; const p = Math.min(1, w.t / w.d); w.f(p); if (p >= 1) { this.tw.splice(this.tw.indexOf(w), 1); w.done && w.done(); } }
     if (this.dev !== D) return;
     if (this.mode === 'idle' || this.mode === 'show') { this.spinT += dt; const f = this.lit ? D.fin : {yaw: .75, pitch: -.35}; if (this.spinT > 0) { t.yaw += (f.yaw + Math.sin(this.spinT * .5) * .45 - t.yaw) * dt * 2; t.pitch += (f.pitch - t.pitch) * dt * 2; } if (!this.lit) t.ex = .75 + Math.sin(this.t * .8) * .2; }
@@ -144,13 +144,13 @@ const Bench = {
       else this.cb.mark(null);
     }
     for (const m of this.sp) if (m.l > 0) { m.l -= dt; m.v.y -= dt * 9; m.position.addScaledVector(m.v, dt); m.material.opacity = clamp(m.l * 3, 0, 1); if (m.l <= 0) m.visible = false; }
-    this.pump(); this.r.setScissorTest(false); this.r.setViewport(0, 0, this.W, this.H); this.r.render(this.scene, this.cam);
+    if (this.mode !== 'build') this.pump(); this.r.setScissorTest(false); this.r.setViewport(0, 0, this.W, this.H); this.r.render(this.scene, this.cam);
   },
   // ---- thumbnails, drawn one per frame and cached
   q_: [], want(id, opt, cb) { const k = id + (opt ? JSON.stringify(opt) : ''); if (this.thumbs[k]) return cb(this.thumbs[k]); this.q_.push([k, id, opt, cb]); },
   pump() { const j = this.q_.shift(); if (!j) return; const [k, id, opt, cb] = j; if (!this.thumbs[k]) this.thumbs[k] = this.shot(id, opt); cb(this.thumbs[k]); },
   shot(id, opt, ex = 0, S = 176) {
-    const m = MOD[id], D = make(m.k, m.e, opt), r = this.r, pr = r.getPixelRatio(), bg = this.L.castShadow; D.power(1); if (D.fold) D.fold(1); D.extra.visible = !!(D.extra.on || ex === 2); if (ex === 1) D.explode(1); if (ex !== 1 && ex !== 3) D.seal(true); if (!D.extra.visible) D.root.remove(D.extra);
+    const m = MOD[id], D = make(m.k, m.e, {f: m.f, ...opt}), r = this.r, pr = r.getPixelRatio(), bg = this.L.castShadow; D.power(1); if (D.fold) D.fold(1); D.extra.visible = !!(D.extra.on || ex === 2); if (ex === 1) D.explode(1); if (ex !== 1 && ex !== 3) D.seal(true); if (!D.extra.visible) D.root.remove(D.extra);
     const b = new T.Box3(); D.parts.forEach(p => { if (!p.tool) b.expandByObject(p.obj); }); if (D.extra.visible) b.expandByObject(D.extra); const c = b.getCenter(V3()), v = ex === 1 ? {yaw: .85, pitch: -.4} : ex === 3 || ex === 4 ? {yaw: ex === 4 ? .3 : 0, pitch: -.35} : D.fin; D.root.position.copy(c).negate(); if (ex === 3) D.parts.forEach(p => { if (/cover|panel|shell|glass|shut|lid|Glass|Shield|shield| back/i.test(p.name) && !p.base && p.i > 3) p.obj.visible = false; });
     this.tp.rotation.set(v.pitch, v.yaw + (ex ? 0 : .25), 0); this.tp.clear(); this.tp.add(D.root); this.tp.updateMatrixWorld(true); const R = new T.Box3().setFromObject(this.tp).getSize(V3()); this.tc.position.z = Math.max(R.x, R.y) * .54 / Math.tan(13 * PI / 180) + R.z * .4; this.tc.updateMatrixWorld();
     const q = S / pr; r.setScissorTest(true); r.setScissor(0, 0, q, q); r.setViewport(0, 0, q, q); r.setClearAlpha(0); r.clear(); r.render(this.ts, this.tc); const cv = document.createElement('canvas'); cv.width = cv.height = S; cv.getContext('2d').drawImage(r.domElement, 0, r.domElement.height - S, S, S, 0, 0, S, S); r.setScissorTest(false); this.tp.clear(); D.dispose(); return ex ? cv : cv.toDataURL('image/png');

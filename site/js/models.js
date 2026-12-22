@@ -22,17 +22,19 @@ class Dev {
   _multi(t, name, objs, x) { const g = new T.Group(); objs.forEach(o => g.add(o)); this.root.add(g); const p = {name, obj: g, home: new T.Vector3(), i: this.parts.length, gut: this._g, cab: t === 'cable', tool: 1, c: new T.Vector3(), size: new T.Vector3(1, 1, 1)}; this.parts.push(p); this.steps.push({t, name, p, items: objs, ...x}); return p; }
   screws(name, pts, r = .06, x = {}) {
     if (this.e > 6) name = name.replace('Screw', 'Lock');
-    const o = pts.map(q => { const b = bag().cyl(r, .05, this.e > 6 ? gold : steel, 0, 0, .025, 'z', 18).cyl(r * .45, .12, steel, 0, 0, -.05, 'z', 8).box(r * 1.3, r * .28, .012, dark, 0, 0, .049).box(r * .28, r * 1.3, .012, dark, 0, 0, .049).build(); o3(b, q); return b; });
+    const o = pts.map(q => { const b = screwObj(r, this.e).build(); o3(b, q); return b; });
     return this._multi('screw', name, o, {pts, ...x});
   }
   solder(name, pts, closed, x = {}) {
     const cur = new T.CatmullRomCurve3(pts.map(q => new T.Vector3(...q)), !!closed, 'catmullrom', .05), n = 26, path = cur.getSpacedPoints(closed ? n : n - 1).slice(0, n);
-    const len = cur.getLength(), m = this.e > 5 ? glow(this.E.glow, 1.5) : solderM, ge = new T.SphereGeometry(Math.max(.022, Math.min(.05, len / n * .5)), 8, 6); ge.scale(1.15, 1.15, .7);
+    const len = cur.getLength(), m = this.e > 5 ? glow(this.E.glow, 1.5) : solderM, ge = new T.SphereGeometry(Math.max(.018, Math.min(.034, len / n * .42)), 8, 6); ge.scale(1.1, 1.1, .6);
     return this._multi('solder', this.e > 5 ? name.replace('Solder', 'Fuse') : name, path.map(v => { const k = new T.Mesh(ge, m); k.position.copy(v); return k; }), {path, ...x});
   }
   cable(name, a, b, col = '#d3392f', r = .028, x = {}) {
-    const m = mat(col, 0, .5), me = new T.Mesh(cableGeo(a, b, r), m); me.castShadow = true;
-    const plugs = [a, b].map(q => { const k = bag().box(.12, .1, .06, white, 0, 0, 0).build(); o3(k, q); return k; });
+    // ribbons, flex and data cables are flat; mains and CPU power cables are bundles; the rest are single wires
+    const flat = /ribbon|flex|display|drive|antenna/i.test(name) || /battery/i.test(name) && this.e > 2; if (flat) { if (col === '#d3392f' || col === '#c98a2b') col = this.e > 3 ? '#2a2723' : '#c98a2b'; r = -r; } else if (/power cable/i.test(name)) r = 1 + r * .55;
+    const m = flat ? flexMat(col) : mat(col, 0, .45), me = new T.Mesh(cableGeo(a, b, r), m), W = Math.abs(r > 1 ? (r - 1) * 2 : r); me.castShadow = true; const an = Math.atan2(b[1] - a[1], b[0] - a[0]) - PI / 2;
+    const plugs = [a, b].map(q => { const k = bag(); if (flat) { k.box(W * 5.6, .07, .035, dark, 0, 0, 0).box(W * 5.2, .05, .012, steel, 0, 0, .02); for (let i = 0; i < 6; i++) k.box(W * .4, .02, .01, gold, (i - 2.5) * W * .8, .042, 0); } else { k.box(.13, .1, .06, white, 0, 0, 0).box(.1, .03, .012, dark, 0, .02, .029); for (let i = 0; i < 3; i++) k.box(.018, .04, .014, gold, (i - 1) * .038, -.04, .028); } const o = k.build(); o.rotation.z = an; o3(o, q); return o; });
     const p = this._multi('cable', name, [me, ...plugs], {a, b, r, m, ...x}); return p;
   }
   paint(mode, name, w, h, pos, front) {
@@ -60,7 +62,12 @@ const hole = (w, h, r, x = 0, y = 0) => shift(rr(w, h, r), x, y), hcirc = (R, x 
 function holoObj(c, s = .5, kind = 0) { const g = new T.Group(), m = mat(c, 0, .3, {emissive: c, emissiveIntensity: 1.2, transparent: true, opacity: .55, wireframe: true, depthWrite: false}); g.add(new T.Mesh(kind ? new T.TorusKnotGeometry(s * .5, s * .16, 60, 8) : new T.IcosahedronGeometry(s, 1), m)); for (let i = 0; i < 3; i++) { const r = new T.Mesh(new T.TorusGeometry(s * (1.2 + i * .16), .012, 6, 50), glow(c, 1.8)); r.rotation.y = i; g.add(r); } return g; }
 
 // Board, chip, battery, cables and small modules laid out along the long side of a rectangle.
-function guts(D, o) { D._g = 1; guts_(D, o); D._g = 0; }
+// o.k < 1 flattens everything for thin devices (heights shrink, layout stays)
+function guts(D, o) { D._g = 1; const k = o.k || 1; if (k < 1) { const P0 = D.part, M0 = D._multi, z = v => o.z + (v - o.z) * k; D.part = (n, ob, p, x) => Dev.prototype.part.call(D, n, squash(ob, k), [p[0], p[1], z(p[2])], x); for (const f of ['screws', 'solder', 'cable']) D[f] = (n, a, b, ...r) => f === 'cable' ? Dev.prototype.cable.call(D, n, [a[0], a[1], z(a[2])], [b[0], b[1], z(b[2])], ...r) : Dev.prototype[f].call(D, n, a.map(q => [q[0], q[1], z(q[2])]), b, ...r); guts_(D, o); for (const f of ['part', 'screws', 'solder', 'cable']) delete D[f]; } else guts_(D, o); D._g = 0; }
+function squash(o, k) { if (o instanceof Bag) o = o.build(); o.traverse(m => { if (m.isMesh) m.geometry.scale(1, 1, k); m.position.z *= k; }); return o; }
+function motor(r, e) { // coin motor, or a linear haptic engine from era 4
+  const b = bag(); if (e < 4) { skin(b, {R: r, n: 30}, [[.01, -.045], [0, -.035], [0, .03], [.012, .045]], steel); b.cyl(r * .3, .004, dark, 0, 0, .046).box(r * .5, r * .9, .02, mat('#c98a2b', 0, .5), 0, -r * 1.05, -.03); for (const s of [-1, 1]) b.cyl(.01, r * .8, mat(s > 0 ? '#c8372c' : '#25457e', 0, .5), s * .025, -r * .9, -.01, 'y', 6); return b; }
+  skin(b, {w: r * 2.4, h: r * 1.7, r: .03, k: 3}, [[.012, -.05], [0, -.038], [0, .038], [.012, .05]], mat('#c3c8ce', .95, .3)); b.plane(r * 1.6, r * .9, decal(['HAPTIC', 'X-AXIS 150 Hz'], '#4a4f56', 256, 128), 0, 0, .051); for (const s of [-1, 1]) b.rbox(r * .3, r * .5, .02, .03, steel, s * r * 1.3, 0, -.035, .004); return b; }
 function guts_(D, o) {
   const e = D.e, L = o.h >= o.w, len = L ? o.h : o.w, wid = L ? o.w : o.h, ox = o.x || 0, oy = o.y || 0, z = o.z;
   const P = (u, v, w = 0) => L ? [ox + v * wid, oy + u * len, z + w] : [ox + u * len, oy + v * wid, z + w], Q = (a, b) => L ? [b * wid, a * len] : [a * len, b * wid];
@@ -74,10 +81,11 @@ function guts_(D, o) {
   D.part(D.E.cell, cell(cw, ch, bd, e, D.g[2]), bp);
   D.cable('Battery cable', P(-.02, .3, bd + .02), P(.09, .34, .1));
   if (o.bottom !== 0) { const [sw, sh] = Q(.09, .5); D.part('Speaker', speaker(L ? sw : sh, L ? sh : sw, e), P(-.44, -.2, .07), L ? {} : {}); if (!L) D.parts[D.parts.length - 1].obj.rotation.z = PI / 2; }
-  if (o.motor) { D.part('Vibration motor', bag().cyl(wid * .1, .09, steel, 0, 0, 0).cyl(wid * .05, .1, copper, 0, 0, 0), P(-.44, .28, .07)); }
+  if (o.motor) { D.part('Vibration motor', motor(Math.min(wid * .1, .17), e), P(-.44, .28, .07)); }
   if (o.flex) D.cable('Display flex cable', P(-.4, .02, .1), P(.08, -.36, .1), e > 5 ? D.E.glow : '#c98a2b', .035);
-  if (o.cam) { const b = bag().rbox(cr * 2.1, cr * 2.1, .08, .05, dark, 0, 0, -.06, .01); lens(b, cr * .85, .16, 0, 0, 0, e); D.part('Camera', b, camP); }
-  if (o.shield !== 0) { const [w2, h2] = Q(.2, .9), c = P(.19, 0, .2); D.part(e > 6 ? 'Field shield' : 'Shield plate', bag().rbox(w2, h2, .03, .04, e > 6 ? gold : mat('#b9bec5', .95, .38), 0, 0, 0, .008).plane(w2 * .55, w2 * .275, label('SHIELD', 'EMI ' + e, '#b9bec5', '#3a3e45'), 0, 0, .018), c); const i = Q(.085, .4); D.screws('Screw down the shield', [[-1, -1], [1, 1], [1, -1], [-1, 1]].slice(0, o.sc || 4).map(q => [c[0] + q[0] * i[0], c[1] + q[1] * i[1], c[2] + .02]), Math.min(.05, wid * .035)); }
+  if (o.cam) { const b = bag(); skin(b, {w: cr * 2.1, h: cr * 2.1, r: .04, k: 3}, [[.01, -.1], [0, -.09], [0, -.02], [.02, 0]], mat('#55585e', .7, .4)); b.box(cr * .9, cr * .6, .012, mat('#c98a2b', .1, .4), cr * .6, -cr * 1.2, -.09).box(cr * .8, cr * .3, .03, dark, cr * .6, -cr * 1.45, -.08); lens(b, cr * .85, .16, 0, 0, 0, e); D.part('Camera', b, camP); }
+  if (o.shield !== 0) { const [w2, h2] = Q(.2, .9), c = P(.19, 0, .2); const sb = bag(), sm = e > 6 ? gold : mat('#b9bec5', .95, .36), g3 = Math.min(w2, h2); skin(sb, {w: w2, h: h2, r: .04, k: 4}, [[0, -.05], [0, .004], [.012, .016]], sm); for (const q of [-1, 1]) L ? sb.box(w2 * .012, h2 * .5, .002, dark, q * w2 * .3, 0, .0165) : sb.box(w2 * .5, h2 * .012, .002, dark, 0, q * h2 * .3, .0165);
+    sb.plane(g3 * .62, g3 * .31, label('SHIELD', 'EMI ' + e + '  DO NOT REMOVE', '#dfe1e3', '#33363c'), L ? 0 : -w2 * .2, L ? h2 * .2 : 0, .0185); sb.rbox(L ? w2 * .5 : g3 * .7, L ? g3 * .6 : h2 * .5, .012, .02, mat('#2b2c30', 0, .95), L ? 0 : w2 * .2, L ? -h2 * .2 : 0, .02, .003); D.part(e > 6 ? 'Field shield' : 'Shield plate', sb, c); const i = Q(.085, .4); D.screws('Screw down the shield', [[-1, -1], [1, 1], [1, -1], [-1, 1]].slice(0, o.sc || 4).map(q => [c[0] + q[0] * i[0], c[1] + q[1] * i[1], c[2] + .02]), Math.min(.05, wid * .035)); }
 }
 const FL = d => -d / 2 + .1; // inner floor height of a shell of depth d
 
@@ -88,10 +96,19 @@ function lidPart(D, name, o, d, sw, sh, sx, kind, extra) {
   const hb = bag().cyl(d * .42, o.w * .5, D.trim, 0, 0, 0, 'x'); g.add(hb.build());
   const p = D.part(name, g, [0, 0, 0], {big: 1}); return p;
 }
-function keys(w, h, nx, ny, e, d = .12, big) {
-  const b = bag().rbox(w, h, .04, .04, rubber, 0, 0, .05, .005), r = rng(e), kw = w / nx, kh = h / ny, km = e < 2 ? mat('#d9d6cc', 0, .6) : e === 2 ? mat('#f3f6f8', 0, .3) : e < 6 ? mat('#24262b', .1, .5) : e === 6 ? white : glass(ERAS[e].glow, .6);
-  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { if (big && j === 0 && i > 2 && i < nx - 3) { if (i === 3) b.rbox(kw * (nx - 6) * .95, kh * .8, d, .03, km, 0, (j - (ny - 1) / 2) * kh, -d / 2 + .04, .015); continue; } const x = (i - (nx - 1) / 2) * kw, y = (j - (ny - 1) / 2) * kh; b.rbox(kw * .84, kh * .8, d, Math.min(kw, kh) * .2, i === nx - 1 && j === ny - 1 ? mat('#d9493a', 0, .5) : km, x, y, -d / 2 + .04, .015); b.box(kw * .22, kh * .14, .006, e > 6 ? glow(ERAS[e].glow, 1.5) : e < 3 || e === 6 ? dark : white, x + kw * .1, y + kh * .1, -d + .035); }
-  return b;
+const QW = ['1234567890-=', 'QWERTYUIOP[]', 'ASDFGHJKL;\'', 'ZXCVBNM,./'];
+// Keypad with printed legends. o: {m cap material, ink legend colour, base plate material or 0, r corner factor, gap, cap(i, j) => material}
+function keys(w, h, nx, ny, e, d = .12, big, o = {}) {
+  const b = bag(), kw = w / nx, kh = h / ny, gx = o.gap || (big ? .9 : .86), gy = o.gap || .84, lit = e > 6, km = o.m || (e < 2 ? surf('grain', '#d6d3c8', 0, .6) : e === 2 ? mat('#f3f6f8', 0, .3) : e < 6 ? mat('#24262b', .1, .5) : e === 6 ? white : glass(ERAS[e].glow, .5)), alt = big && e < 2 ? surf('grain', '#a9a79c', 0, .6) : km, ink = o.ink || (lit ? '#ffffff' : e < 3 || e === 6 ? '#24262b' : '#e8ecf0'), sp = i => big && ny > 3 && i > 2 && i < nx - 3;
+  if (o.base !== 0) b.rbox(w + .02, h + .02, .04, .04, o.base || rubber, 0, 0, .05, .005);
+  const one = (W, H, x, y, m) => { const r = Math.min(W, H) * (o.r || .18); skin(b, {w: W, h: H, r, k: 3}, big && e > 2 ? [[.012, -d], [0, -d + .012], [0, .03]] : [[Math.min(.035, H * .14), -d], [Math.min(.022, H * .09), -d + .008], [.004, -d * .5], [0, .03]], m, x, y, .04, {cap: 1, cr: .9}); };
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const x = (i - (nx - 1) / 2) * kw, y = (j - (ny - 1) / 2) * kh; if (j === 0 && sp(i)) { if (i === 3) one(kw * (nx - 6) * .97, kh * gy, 0, y, km); continue; } one(kw * gx, kh * gy, x, y, o.cap && o.cap(nx - 1 - i, ny - 1 - j) || (i < 1 || i === nx - 1 || j === 0 ? alt : km)); }
+  const Z = 512 / Math.max(w, h), leg = texMat(['keys', w, h, nx, ny, ink, big, o.set || ''].join('|'), w * Z | 0, h * Z | 0, (g, W, H) => { g.clearRect(0, 0, W, H); g.fillStyle = g.strokeStyle = ink; g.textAlign = 'center'; const cw = W / nx, ch = H / ny, q = Math.min(cw, ch);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const x = (i + .5) * cw, y = (j + .5) * ch, put = (t, s = .46, dx = 0, dy = 0) => { g.font = F(q * s, 600); g.fillText(t, x + dx * cw, y + q * s * .36 + dy * ch, cw * .8); };
+      if (nx === 3) { if (o.set === 'nav') continue; const t = '123456789*0#'[j * 3 + i], l = ['', 'abc', 'def', 'ghi', 'jkl', 'mno', 'pqrs', 'tuv', 'wxyz', '', '+', ''][j * 3 + i]; const wd = cw > ch * 1.35; put(t || '', .58, wd && l ? -.16 : 0, wd ? 0 : l ? -.1 : 0); if (l) put(l, .27, wd ? .18 : 0, wd ? .04 : .24); continue; }
+      const top = ny === 5 ? 0 : 1, row = big && j === ny - 1 ? null : QW[ny < 4 ? j + 1 : ny === 5 ? j : j]; if (row === null) { if (j === ny - 1 && i > 2 && i < nx - 3) continue; put(['Ctrl', 'Fn', 'Alt'][i] || ['Alt', '<', '>'][i - nx + 3], .3); continue; } if (!row) { put(['ctrl', 'sym', ',', '', '', '', '', '.', 'alt', 'del'][i] || '', .32); continue; }
+      const len = Math.min(row.length, nx - (j > 1 && nx > 10 ? 1 : 0)), off = nx > 10 && (ny < 4 ? j + 1 : j) > 1 ? 1 : 0, c = row[i - off]; if (i < off) put((ny < 4 ? j + 1 : j) === 2 ? 'Caps' : 'Shift', .28); else if (c) put(c, .46); else put(['Del', 'Del', 'Enter', 'Shift'][Math.min(3, ny < 4 ? j + 1 : j)], .28); } }, {transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, ...(e > 4 && !o.dull ? {emissive: ink, emissiveIntensity: .35} : {})});
+  return b.plane(w, h, leg, 0, 0, -d + .0385, 1);
 }
 function backCover(D, o, d, extra, holes = [], name = 'Back cover', m = D.body) { const b = lidPlate(o, .09, m, holes); if (extra) extra(b); if (!holes.length) backArt(D, b, o, .0475); D.part(name, b, [0, o.y || 0, d / 2 + .03], {big: 1, lid: 1}); }
 const corners = (w, h, z, y = 0) => [[-w, -h + y, z], [w, h + y, z], [w, -h + y, z], [-w, h + y, z]];
