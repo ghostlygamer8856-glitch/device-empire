@@ -18,7 +18,7 @@ const oneRate = a => userBase() * 4 * appPow(a) * (1 + .12 * aup('ad')), ownRate
 function storeSim(dt) {
   const A_ = S.app; if (!A_.on) return; const k = 1 - Math.exp(-dt / 700); A_.lib += (libAim() - A_.lib) * k; A_.trust += (CUTT[A_.cut] - A_.trust) * (1 - Math.exp(-dt / 2400)); A_.mine.forEach(a => { const r = oneRate(a) * dt; a.rev += r; a.dl += dt * S.users * 2e-4 * PAYM[a.p].w * appPow(a); });
 }
-const extraSim = (dt, eff) => { storeSim(dt); const r = (storeRate() + fixRate()) * dt * eff; if (r > 0) { earn(r); miss('earn', r); } };
+const extraSim = (dt, eff) => { storeSim(dt); aiSim(dt, eff); const r = (storeRate() + fixRate()) * dt * eff; if (r > 0) { earn(r); miss('earn', r); } };
 
 // ---- the review desk. Good apps look odd sometimes, bad ones look fine until you test them
 const GOODAPPS = `Pocket Torch|tool|Turns your phone into a flashlight. That is all it does, and it does it well.|camera light|It lights up. It goes dark. Lovely.

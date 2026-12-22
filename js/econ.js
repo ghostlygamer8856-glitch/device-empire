@@ -26,10 +26,10 @@ const PERKS = [
 const SHOWS = [{n:'Main hall',c:0,h:0,d:'Spotlights, a drum roll and a silk cloth'},{n:'Laser storm',c:3,h:15,d:'Fans of lasers sweep the whole room'},{n:'Fireworks arena',c:6,h:30,d:'Flame jets on stage and fireworks overhead'},{n:'Drone swarm',c:10,h:50,d:'Glowing drones circle the stage, then draw a star'},{n:'Orbital stage',c:16,h:80,d:'Held in space, with a planet behind you'},{n:'Golden gala',c:28,h:130,d:'Everything at once, in solid gold'}];
 const ADS = [{n:'No campaign',c:0,h:0,d:'Word of mouth only'},{n:'Posters',c:25,h:.5,d:'Bus stops and shop windows'},{n:'TV spot',c:110,h:1.1,d:'Thirty loud seconds'},{n:'Celebrity deal',c:420,h:2,d:'Someone famous holds it'},{n:'Take over the city',c:1500,h:3.2,d:'Every screen, everywhere'}];
 
-const SAVEV = 5; // the save format. saves.js turns older ones into this one
+const SAVEV = 6; // the save format. saves.js turns older ones into this one
 const fresh = () => ({v: SAVEV, t: now(), cash: 50, rp: 0, rare: 2, era: 1, life: 0, tot: 0, res: {}, labs: [], rq: [], jobs: [], pr: [], pid: 1, q: {}, mus: {}, staff: {}, lines: [], gar: {tap: 0, help: 0}, ls: 0, loan: 0, inv: 0, acc: {}, bf: 0, bd: 0, mk: null, disc: 0, born: 0, reg: {home: 1}, store: {}, brand: 5, users: 0, ret: 0, riv: freshRiv(), star: 0, rk: 0, duel: null, dcd: 0, nid: 0, nr: 0, nev: 0, mks: 0, yl: {}, yn: 0, fol: 0, tut: 0, tips: {}, rs: {},
   yap: {fw: {}, dm: [], nx: 0, id: 1, poll: null, pc: 0, want: null, lv: 0, gv: 0, cr: {}, job: [], ans: {}, tc: 0, n: 0, bio: '', lk: ''},
-  fix: {on: 0, s: 3, q: [], nx: 0, id: 1, up: {}, jk: null, own: null, ja: 0, n: 0, cur: 0}, app: {on: 0, name: '', cut: 30, trust: 65, lib: 0, up: {}, mine: [], id: 1, n: 0, job: null, sub: [], nx: 0, seen: 0, good: 0, bad: 0, run: 0, nb: {}, nf: {}, xp: {}, feat: 0, ev: 0, ea: 0, best: 0},
+  fix: {on: 0, s: 3, q: [], nx: 0, id: 1, up: {}, jk: null, own: null, ja: 0, n: 0, cur: 0}, ai: {on: 0, name: '', v: 0, gpu: 1, pw: 0, tr: 60, plan: 'sub', m: null, job: null, ft: {}, cw: {}, ev: 0, ea: 0, good: 0, best: 0}, app: {on: 0, name: '', cut: 30, trust: 65, lib: 0, up: {}, mine: [], id: 1, n: 0, job: null, sub: [], nx: 0, seen: 0, good: 0, bad: 0, run: 0, nb: {}, nf: {}, xp: {}, feat: 0, ev: 0, ea: 0, best: 0},
   con: [], deals: [], orders: [], mis: [], hq: {t: 0, it: [], fl: 0, wl: 0}, trend: null, boost: null, eraAt: now(), evAt: now() + 300e3, repAt: 0, gift: 0, shows: 0, lk: {}, brandName: '', best: 0, news: [], hist: [], ach: {}, claimed: {}, leg: 0, perk: {}, st: {b: 0, f: 0, r: 0, o: 0, p: 0, l: 0, sold: 0, con: 0, mis: 0, tr: 0, key: 0}, set: {q: 1, snd: 1}, xp: 0, lv: 0, sp: 0, sk: {}, tl: {}, tro: {}, aw: null, ed: {}, trips: [], day: {n: 0, d: ''}});
 let S = fresh();
 const sf = k => S.staff[k] || 0, pk = k => S.perk[k] || 0, fx = k => Tree.sum(k), has = f => Tree.flag(f);
@@ -87,7 +87,7 @@ const runRate = () => S.lines.length ? Math.min(.15, .02 + .0012 * STAFF.reduce(
 const DEMS = [1, 1.5, 1.5, 1.7, 2.6, 7, 11, 16, 24], SIDES = [1, 1, 1, .8, .4, .14, .06, .035, .025], side = () => SIDES[S.era];
 let FLOW = {sell: 0, parts: 0, run: 0};
 // units per second everybody together buys in category k
-const eraDemand = k => DEMS[S.era] * (1 + .02 * yTier()) * U(S.era) * 6 / PB[S.era] * CATW[k] * (1 + 1.6 * (1 - Math.exp(-Math.max(0, now() - S.eraAt) / 2.4e6))) * (1 + fx('demand') / 100) * (1 + .04 * sf('sale')) * (1 + .04 * sk('sell')) * (1 + S.brand / 100) * reach() * (1 + fx('dm:' + k) / 100) * trendMul(k) * (has('trade') ? 1.15 : 1);
+const eraDemand = k => DEMS[S.era] * (1 + aiWant()) * (1 + .02 * yTier()) * U(S.era) * 6 / PB[S.era] * CATW[k] * (1 + 1.6 * (1 - Math.exp(-Math.max(0, now() - S.eraAt) / 2.4e6))) * (1 + fx('demand') / 100) * (1 + .04 * sf('sale')) * (1 + .04 * sk('sell')) * (1 + S.brand / 100) * reach() * (1 + fx('dm:' + k) / 100) * trendMul(k) * (has('trade') ? 1.15 : 1);
 function market() { // who sells what right now
   const by = {}, V = {by, share: 0, riv: {}}, F = rivalField(); live().forEach(p => (by[MOD[p.mid].k] = by[MOD[p.mid].k] || []).push(p)); if (!by.phone) by.phone = [];
   for (const k in by) {
@@ -102,7 +102,7 @@ function market() { // who sells what right now
 const linePow = lv => 60 * Math.pow(1.5, lv - 1), lineCost = i => linePow(S.lines[i]) * 28 * (1 + .012 * S.lines[i]), lineSec = i => Math.min(5400, 3 * Math.pow(1.17, S.lines[i]));
 const newLv = () => S.lines.length ? Math.max(1, Math.min(...S.lines) - 2) : 1, newLineCost = () => S.lines.length ? linePow(newLv()) * 150 : 3500 * Math.pow(6, S.era - 1);
 // The garage: what your own hands and a few friends can make. Hands stay useful later through better tools.
-const factoryPow = () => S.lines.reduce((a, l) => a + linePow(l), 0) * (1 + fx('speed') / 100) * (1 + .05 * sf('asm')) * (1 + hqSum('spd') / 100) * (1 + .06 * S.bf) * (1 + .04 * sk('lead'));
+const factoryPow = () => S.lines.reduce((a, l) => a + linePow(l), 0) * (1 + fx('speed') / 100) * (1 + .05 * sf('asm')) * (1 + hqSum('spd') / 100) * (1 + .06 * S.bf) * (1 + .04 * sk('lead')) * (1 + .05 * aiLv('bot'));
 const tapPow = () => Math.max(TOOLS[S.gar.tap].p, factoryPow() * .12) * (1 + fx('hand') / 200) * (1 + .2 * sk('hands')), helpPow = () => 5 * S.gar.help * (1 + .3 * sk('lead')) * Math.pow(3, S.era - 1), helpCost = () => 140 * Math.pow(1.7, S.gar.help), makePow = () => factoryPow() + helpPow();
 const discMul = () => S.disc > now() ? .8 : 1;
 const tapFor = () => live().filter(p => !p.pause).sort((a, b) => a.stock / Math.max(.001, a.want) - b.stock / Math.max(.001, b.want))[0];
@@ -126,7 +126,7 @@ function simulate(dt, eff = 1) {
 const svcRate = () => { const ap = new Set(live().flatMap(p => p.apps || [])); let s = 0; ap.forEach(a => s += APP_[a].svc); return S.users * PB[S.era] * side() * 2.2e-5 * s * (1 + fx('service') / 100) * revMul(); };
 const accRate = () => { let v = 0; ACCS.forEach(a => v += a.v * (S.acc[a.k] || 0)); return v ? S.users * PB[S.era] * side() * 5e-6 * v * revMul() : 0; }, accCost = a => a.c * Math.pow(9, a.e - 1) * 5 * Math.pow(2.1, S.acc[a.k] || 0);
 const retRate = () => S.ret / Math.max(20, S.users); // share of customers with a broken device
-const rps = () => .32 * Math.pow(7.3, S.era - 1) * (1 + .25 * sf('res')) * (1 + .08 * sk('smart')) * (1 + fx('rp') / 100) * (1 + .5 * pk('rp')) * (1 + .25 * S.st.p) * (1 + hqSum('rp') / 100);
+const rps = () => (1 + .06 * aiLv('lab')) * .32 * Math.pow(7.3, S.era - 1) * (1 + .25 * sf('res')) * (1 + .08 * sk('smart')) * (1 + fx('rp') / 100) * (1 + .5 * pk('rp')) * (1 + .25 * S.st.p) * (1 + hqSum('rp') / 100);
 const income = () => Math.max(NET, U(S.era) * (S.lines.length ? .06 : .02));
 const earn = c => { S.cash += c; S.life += c; S.tot += c; };
 const gainRare = n => { n = Math.round(n * (1 + fx('bolts') / 100)) + (Math.random() < .12 * sk('luck') ? 1 : 0); S.rare += n; return n; };
@@ -178,6 +178,6 @@ const ACH = [
  ...G_([[10, 'Callused hands'], [100, 'Human factory'], [1000, 'Who needs robots']], n => `Make ${n} devices at your workbench`, () => S.st.hand || 0), ...G_([[1, 'Out of the garage'], [4, 'Assembly hall'], [8, 'Industrial zone']], n => `Own ${n} factory line${s_(n)}`, () => S.lines.length), ...G_([[1, 'Homemade boards'], [6, 'Board baron']], n => `Reach board factory level ${n}`, () => S.bf), ...G_([[3, 'Impulse buys'], [25, 'Merch machine']], n => `Buy ${n} accessory levels`, () => Object.values(S.acc).reduce((a, b) => a + b, 0)), ...G_([[1, 'Going once'], [10, 'Auction star']], n => `Win ${n} auction${s_(n)}`, () => S.st.auc || 0)];
 // ---- rebirth: start over with permanent bonuses
 function rebirth() {
-  const o = S, n = fresh(), g = legacyGain(); for (const k of ['perk', 'shows', 'mus', 'ach', 'claimed', 'set', 'tot', 'brandName', 'lk', 'xp', 'lv', 'sp', 'sk', 'tl', 'tro', 'ed', 'day', 'trips', 'rs', 'tut', 'tips']) n[k] = o[k]; n.leg = o.leg + g; for (const k of ['name', 'nb', 'nf', 'xp', 'good', 'best']) n.app[k] = o.app[k]; for (const k of ['fw', 'bio', 'tc', 'n']) n.yap[k] = o.yap[k]; n.st = {...o.st, p: o.st.p + 1, l: 0}; n.rare = 2 + Math.floor(o.rare * .25); n.born = o.born; n.best = Math.max(o.best || 0, o.era); S = n;
+  const o = S, n = fresh(), g = legacyGain(); for (const k of ['perk', 'shows', 'mus', 'ach', 'claimed', 'set', 'tot', 'brandName', 'lk', 'xp', 'lv', 'sp', 'sk', 'tl', 'tro', 'ed', 'day', 'trips', 'rs', 'tut', 'tips']) n[k] = o[k]; n.leg = o.leg + g; for (const k of ['name', 'nb', 'nf', 'xp', 'good', 'best']) n.app[k] = o.app[k]; for (const k of ['name', 'good', 'best']) n.ai[k] = o.ai[k]; for (const k of ['fw', 'bio', 'tc', 'n']) n.yap[k] = o.yap[k]; n.st = {...o.st, p: o.st.p + 1, l: 0}; n.rare = 2 + Math.floor(o.rare * .25); n.born = o.born; n.best = Math.max(o.best || 0, o.era); S = n;
   S.era = 1 + pk('head'); S.cash = 30 * Math.pow(20, pk('seed')) + (S.era > 1 ? U(S.era) * 40 : 0); S.brand = 5 + 15 * pk('fame'); Tree.nodes.forEach(x => { if (x.e < S.era) S.res[x.id] = 1; }); if (S.era > 1) S.lines = [1 + (S.era - 1) * 5]; REGIONS.forEach(r => { if (r.e < S.era) S.reg[r.k] = 1; }); Tree.dirty(); rivalJoin(1); return g;
 }

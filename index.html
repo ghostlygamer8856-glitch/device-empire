@@ -36,7 +36,7 @@ if (/github\.io$/.test(location.hostname) || /[?&]app\b/.test(location.search)) 
 <symbol id="i-hq" viewBox="0 0 24 24"><path d="M4 22V4l9-2v20h-3v-4H7v4zm11 0V8l5 2v12zM7 7v2h3V7zm0 4v2h3v-2z" fill-rule="evenodd"/></symbol>
 <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 19 2 6l6 5 4-8 4 8 6-5-1 13z"/></symbol>
 <symbol id="i-gem" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9z"/></symbol>
-<symbol id="i-gear" viewBox="0 0 24 24"><path fill-rule="evenodd" d="m10 2h4l.6 2.8 1.9.8L19 4l2.5 3.5-1.8 2.1.2 2.4 2.1 1.7-1.8 3.8-2.7-.4-1.7 1.500V22h-4l-.8-3.2-2-.8L6 19.5 3 16.500l1.5-2.5-.8-2L1 10.5 2.5 7l3 .4 1.7-1.500zM12 8.500a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path fill-rule="evenodd" stroke="currentColor" stroke-width=".8" stroke-linejoin="round" d="M9.89 4.39L10.16 1.26L13.84 1.26L14.11 4.39L15.89 5.13L18.29 3.1L20.9 5.71L18.87 8.11L19.61 9.89L22.74 10.16L22.74 13.84L19.61 14.11L18.87 15.89L20.9 18.29L18.29 20.9L15.89 18.87L14.11 19.61L13.84 22.74L10.16 22.74L9.89 19.61L8.11 18.87L5.71 20.9L3.1 18.29L5.13 15.89L4.39 14.11L1.26 13.84L1.26 10.16L4.39 9.89L5.13 8.11L3.1 5.71L5.71 3.1L8.11 5.13zM12 8.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2z"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="m5 3 7 7 7-7 2 2-7 7 7 7-2 2-7-7-7 7-2-2 7-7-7-7z"/></symbol>
 <symbol id="i-turn" viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 1-7.7 5.800l2.9.8A5 5 0 1 0 12 7v4L6 5.5 12 0z"/></symbol>
 <symbol id="i-lock" viewBox="0 0 24 24"><path d="M6 10V7a6 6 0 0 1 12 0v3h2v12H4V10zm3 0h6V7a3 3 0 0 0-6 0z"/></symbol>
@@ -48,7 +48,7 @@ if (/github\.io$/.test(location.hostname) || /[?&]app\b/.test(location.search)) 
 </defs></svg>
 <script>
 { // fetch scripts in order with a real progress bar
-  const files = ['lib/three.min', 'js/data', 'js/extras', 'js/kit', 'js/models', 'js/dev_phones', 'js/dev_big', 'js/dev_small', 'js/brands', 'js/econ', 'js/tree', 'js/caps', 'js/bench', 'js/hq', 'js/show', 'js/more', 'js/rivals', 'js/yapper', 'js/people', 'js/social', 'js/apps', 'js/fix', 'js/store', 'js/guide', 'js/saves', 'js/lab', 'js/game']; let n = 0;
+  const files = ['lib/three.min', 'js/data', 'js/extras', 'js/kit', 'js/models', 'js/dev_phones', 'js/dev_big', 'js/dev_small', 'js/brands', 'js/econ', 'js/tree', 'js/caps', 'js/bench', 'js/hq', 'js/show', 'js/more', 'js/rivals', 'js/yapper', 'js/people', 'js/social', 'js/apps', 'js/fix', 'js/store', 'js/ai', 'js/guide', 'js/saves', 'js/lab', 'js/game']; let n = 0;
   const go = () => { if (n >= files.length) return; const s = document.createElement('script'); s.src = files[n] + '.js'; s.onload = () => { n++; const l = document.getElementById('loadb'); if (l) l.style.width = n / files.length * 100 + '%'; go(); }; s.onerror = () => { document.getElementById('loadt').textContent = 'Something did not load. Reopen the page to try again.'; }; document.body.append(s); }; go();
 }
 </script></body></html>

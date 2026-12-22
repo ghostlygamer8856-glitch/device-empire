@@ -24,6 +24,7 @@ const HELP = [
   ['research', 'Research', 'Spend RP on new parts, devices and upgrades. Each project takes real time. The key project at the end of an era opens the next one.'],
   ['fix', 'Repairs', 'Customers bring broken devices from Y2K on. Run tests, compare the results, then pick what is wrong. A right first guess and careful work pay a bigger tip. Old wrecks can be restored and kept for income.'],
   ['app', 'App Store', 'From Smartphone Dawn on you can open a store. Make apps in the studio, match the topic to the kind of app, and use your notebook to improve. At the review desk, let good apps in and turn bad ones away.'],
+  ['ai', 'AI Lab', 'From the Modern era on you can train AI. Bigger models need more racks and time. Good data means fewer wrong answers, and that earns trust. Racks also run the AI in your devices and your AI coworkers, so decide what matters. Watch the power bill.'],
   ['world', 'Rivals', 'Other brands launch phones too, and you share the same buyers. Your rank and star rating are in the Rivals app. Challenge a brand near your rank to a head to head.'],
   ['yap', 'Yapper', 'Your followers bring buyers. Answer messages in your inbox, ask fans what they want, go live, or pay a creator to review your newest device. Build what fans voted for and it sells much better.'],
   ['money', 'Money', 'The Money app shows where every dollar comes from and goes. Parts are your biggest cost. Wages and rent grow with your company. Devices sell best when they are new.'],
@@ -31,7 +32,7 @@ const HELP = [
   ['empire', 'Rebirth', 'From era 3 you can start over with permanent bonuses and tokens. You go through the early eras much faster the next time.']
 ];
 // simple mode hides pages until they are useful
-const tabOn = (g, k) => !S.set.easy || UI.sub[g] === k || !({'prod:acc': !S.lines.length, 'prod:bank': !S.lines.length, 'prod:team': !S.st.l, 'prod:fix': S.era < 2, 'prod:app': S.era < 3, 'world:regions': !has('regions'), 'world:con': !has('contracts'), 'world:shop': S.era < 2, 'world:trips': !S.lines.length, 'empire:ceo': !S.lv, 'empire:awards': S.st.l < 2, 'empire:rebirth': S.era < 3}[g + ':' + k]);
+const tabOn = (g, k) => !S.set.easy || UI.sub[g] === k || !({'prod:acc': !S.lines.length, 'prod:bank': !S.lines.length, 'prod:team': !S.st.l, 'prod:fix': S.era < 2, 'prod:app': S.era < 3, 'prod:ai': S.era < 5, 'world:regions': !has('regions'), 'world:con': !has('contracts'), 'world:shop': S.era < 2, 'world:trips': !S.lines.length, 'empire:ceo': !S.lv, 'empire:awards': S.st.l < 2, 'empire:rebirth': S.era < 3}[g + ':' + k]);
 
 const Coach = {
   tr: 0, // 1 while replaying the tour from settings
@@ -54,7 +55,7 @@ const GuideUI = {
   sc_: 0, fg: 0, busy() { return this.fg > 0 || performance.now() - this.sc_ < 420; },
   // a redraw nobody asked for waits until the page is still, so it never fights your finger
   soft() { if (this.busy()) { this.sf = 1; return; } this.sf = 0; this.render(); },
-  helpBtn() { const k = this.tab === 'prod' ? {fac: 'fac', fix: 'fix', app: 'app', bank: 'money'}[this.sub.prod] || 'sell' : this.tab === 'empire' && this.sub.empire !== 'rebirth' ? '' : this.tab; return HELP.some(h => h[0] === k) ? `<button class="hlp" data-a="help:${k}">How does this work?</button>` : ''; }
+  helpBtn() { const k = this.tab === 'prod' ? {fac: 'fac', fix: 'fix', app: 'app', ai: 'ai', bank: 'money'}[this.sub.prod] || 'sell' : this.tab === 'empire' && this.sub.empire !== 'rebirth' ? '' : this.tab; return HELP.some(h => h[0] === k) ? `<button class="hlp" data-a="help:${k}">How does this work?</button>` : ''; }
 };
 const GuideA = {
   tournext() { Snd.tick(); Coach.next(); }, tourend() { Coach.end(); }, howok() { Coach.how = 0; Coach.hide(); }, tour() { UI.close(); if (UI.ui !== 'home') return UI.toast('Finish this device first'); S.tips = {}; UI.home('bench'); Coach.start(3, 1); },
