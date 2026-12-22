@@ -1,10 +1,19 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Device empire</title>
-<meta name="claude:search" content="A 3D idle tycoon game about running a phone and gadget company. The player starts broke in a garage with no factory, designs devices from a big parts catalogue, fills circuit boards chip by chip and puts everything together by hand on a repair mat (solder paste, hot air, screws, soldering, plugging in cables), picks a price and an ad campaign, and unveils them in a cinematic release show with spotlights and a drum roll. Devices then sell by the unit against rival companies in regions around the world, while a large research tree with real-time timers, plus a separate parts section for each kind of device, moves through eight eras from flip phones to the far future. Includes factory lines and a circuit board factory to buy later, a bank, auctions, a night market, contracts, missions, a 3D headquarters, a museum, save slots, offline earnings and rebirths. An incremental, idle, clicker, business sim and assembly simulator in one.">
+<meta name="claude:search" content="A 3D idle tycoon game about running a phone and gadget company. The player starts broke in a garage with no factory, designs devices from a big parts catalogue, fills circuit boards chip by chip and puts everything together by hand on a repair mat (solder paste, hot air, screws, soldering, plugging in cables), picks a price and an ad campaign, and unveils them in a cinematic release show with spotlights and a drum roll. Devices then sell by the unit against rival companies in regions around the world, while a large research tree with real-time timers, plus a separate parts section for each kind of device, moves through eight eras from flip phones to the far future. Includes a 3D test lab where devices are dropped, sunk and crushed, awards nights, CEO levels, limited editions, business trips, daily rewards, factory lines and a circuit board factory to buy later, a bank, auctions, a night market, contracts, missions, a 3D headquarters, a museum, save slots, offline earnings and rebirths. An incremental, idle, clicker, business sim and assembly simulator in one.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="description" content="Start broke in a garage, build phones, PCs and consoles by hand, and grow a tech empire.">
 <meta name="theme-color" content="#0d4650">
+<meta property="og:title" content="Device Empire"><meta property="og:description" content="Start broke in a garage. Build phones by hand. Take over the world."><meta property="og:image" content="https://ghostlygamer8856-glitch.github.io/device-empire/icons/share.png"><meta name="twitter:card" content="summary_large_image">
+<script>
+// on its own website the game can be added to the home screen and played offline
+if (/github\.io$/.test(location.hostname) || /[?&]app\b/.test(location.search)) {
+  const put = (t, a) => document.head.append(Object.assign(document.createElement(t), a));
+  put('link', {rel: 'manifest', href: 'app.webmanifest'}); put('link', {rel: 'apple-touch-icon', href: 'icons/180.png'}); put('link', {rel: 'icon', href: 'icons/192.png'}); put('meta', {name: 'apple-mobile-web-app-capable', content: 'yes'}); put('meta', {name: 'apple-mobile-web-app-title', content: 'Device Empire'});
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="tree.css">
 </head><body data-ui="load">
@@ -36,7 +45,7 @@
 </defs></svg>
 <script>
 { // fetch scripts in order with a real progress bar
-  const files = ['lib/three.min', 'js/data', 'js/extras', 'js/kit', 'js/models', 'js/dev_phones', 'js/dev_big', 'js/dev_small', 'js/econ', 'js/tree', 'js/caps', 'js/bench', 'js/hq', 'js/show', 'js/game']; let n = 0;
+  const files = ['lib/three.min', 'js/data', 'js/extras', 'js/kit', 'js/models', 'js/dev_phones', 'js/dev_big', 'js/dev_small', 'js/econ', 'js/tree', 'js/caps', 'js/bench', 'js/hq', 'js/show', 'js/more', 'js/lab', 'js/game']; let n = 0;
   const go = () => { if (n >= files.length) return; const s = document.createElement('script'); s.src = files[n] + '.js'; s.onload = () => { n++; const l = document.getElementById('loadb'); if (l) l.style.width = n / files.length * 100 + '%'; go(); }; s.onerror = () => { document.getElementById('loadt').textContent = 'Something did not load. Reopen the page to try again.'; }; document.body.append(s); }; go();
 }
 </script></body></html>
