@@ -25,11 +25,10 @@ function poster(n) { // who wrote it, and what they wrote
 }
 const PCOL = ['#7a2c2c', '#22556b', '#a5650f', '#3d3d46', '#2f6b45', '#5a3f80'], WCOL = ['#c2413b', '#2f7d5b', '#3863b8', '#a35a13', '#7a45a8', '#19788a', '#8c4a5e'];
 const yface = q => q.k ? bmk(q.k) : `<span class="av" style="background:${q.pa != null ? PCOL[q.pa] : WCOL[hash_(q.h) % WCOL.length]}">${esc(q.n.replace(/^The /, '')[0].toUpperCase())}</span>`;
-const likesOf = (n, q) => { const r = rng((n.s || 0) + 3), f = q.k ? fans(q.k) : 9e4 * Math.pow(3, S.era - 1), a = 1 - Math.exp(-Math.max(5, (now() - n.at) / 1000) / 700); return {l: Math.floor(f * (.02 + .05 * r()) * a), r: Math.floor(f * (.003 + .01 * r()) * a), c: Math.floor(f * (.002 + .006 * r()) * a)}; };
 const YL = new Set(); // likes on customer posts are forgotten when the page closes
 const liked = id => /^c/.test(id) ? YL.has(id) : !!S.yl[id];
 const who_ = (q, when) => `<span class="yw"><b>${esc(q.n)}</b>${q.k && (q.k !== 'you' || yTier() > 1) || q.pa != null || q.v ? YI.ok : ''}<small>${esc(q.h)}, ${when}</small></span>`;
-const acts = (id, c, open) => `<div class="ya">${open ? `<button data-a="${open}" aria-label="Replies">${YI.say}${fmt(c.c)}</button>` : `<span>${YI.say}${fmt(c.c)}</span>`}<span>${YI.re}${fmt(c.r)}</span><button class="${liked(id) ? 'on' : ''}" data-a="ylike:${id}" data-lk0="${c.l}" aria-pressed="${liked(id)}" aria-label="Like">${YI.up}<span>${fmt(c.l + (liked(id) ? 1 : 0))}</span></button></div>`;
+const acts = (id, c, open) => `<div class="ya" data-st="${/^c/.test(id) ? id : 'n' + id}">${open ? `<button data-a="${open}" aria-label="Comments">${YI.say}<i class="n0">${fmt(c.c)}</i></button>` : `<span>${YI.say}<i class="n0">${fmt(c.c)}</i></span>`}<span>${YI.re}<i class="n1">${fmt(c.r)}</i></span><button class="${liked(id) ? 'on' : ''}" data-a="ylike:${id}" data-lk0="${c.l}" aria-pressed="${liked(id)}" aria-label="Like">${YI.up}<span class="n2">${fmt(c.l + (liked(id) ? 1 : 0))}</span></button></div>`;
 // replies under a post
 function replies(n, q) {
   const r = rng((n.s || 0) * 3 + 11), P = a => a[Math.floor(r() * a.length) % a.length], R = RIV_[n.r], v = n.v || {}, ph = v.p || v.n || 'phone', out = [], used = new Set(), good = ['hit', 'ahead', 'new', 'win', 'pass', 'shop', 'mine', 'say'].includes(n.a), bad = ['flop', 'recall', 'party', 'lose', 'close', 'court'].includes(n.a);
@@ -49,20 +48,20 @@ const YapUI = {
     <div class="yt">${[['all', 'For you'], ['co', 'Companies'], ['you', 'About you']].map(([k, t]) => `<button data-a="yf:${k}" aria-pressed="${f === k}">${t}</button>`).join('')}</div>
     ${f === 'all' && T0.length ? top : ''}${out.join('') || '<p style="padding:18px 0">Nobody is talking about you yet. Launch something.</p>'}`;
   },
-  ypost(n) { const q = poster(n), id = nid(n), c = likesOf(n, q), {A} = artOf(n); return `<div class="yp">${q.k && q.k !== 'you' ? `<button data-a="corp:${q.k}" aria-label="About ${esc(q.n)}">${yface(q)}</button>` : yface(q)}<div style="min-width:0"><button class="yb" data-a="art:${id}">${who_(q, ago(n.at))}<span class="yx">${esc(q.t)}</span>${q.card ? `<span class="yc">${newsPic(n)}<span><small>${A.tag}</small><b>${esc(n.t)}</b></span></span>` : ''}</button>${acts(id, c, 'art:' + id)}</div></div>`; },
-  ycust(p) { const q = {n: p.who, h: '@' + p.who}, id = 'c' + hash_(p.who + p.t); return `<div class="yp">${yface(q)}<div style="min-width:0">${who_(q, 1 + hash_(p.t) % 9 + 'm ago')}<span class="yx">${esc(p.t)}</span>${acts(id, {l: p.l, r: p.l / 9 | 0, c: p.l / 6 | 0})}</div></div>`; }
+  ypost(n) { const q = poster(n), id = nid(n), c = newsStat(n, q), {A} = artOf(n); return `<div class="yp">${q.k && q.k !== 'you' ? `<button data-a="corp:${q.k}" aria-label="About ${esc(q.n)}">${yface(q)}</button>` : yface(q)}<div style="min-width:0"><button class="yb" data-a="art:${id}">${who_(q, ago(n.at))}<span class="yx">${esc(q.t)}</span>${q.card ? `<span class="yc">${newsPic(n)}<span><small>${A.tag}</small><b>${esc(n.t)}</b></span></span>` : ''}</button>${acts(id, c, 'art:' + id)}</div></div>`; },
+  ycust(p) { const q = {n: p.who, h: '@' + p.who}, id = 'c' + hash_(p.who + p.t); return `<div class="yp">${yface(q)}<div style="min-width:0">${who_(q, 1 + hash_(p.t) % 9 + 'm ago')}<span class="yx">${esc(p.t)}</span>${acts(id, talkStat(p, id))}</div></div>`; }
 };
 let YO = null;
 const YapA = {
   yf(k) { UI.yf = k; Snd.tick(); UI.render(); },
   ylike(id) { const on = !liked(id); if (/^c/.test(id)) on ? YL.add(id) : YL.delete(id); else if (on) S.yl[id] = 1; else delete S.yl[id]; on && Snd.tone(880, .06, 'sine', .08); buzz(8); $$(`[data-a="ylike:${id}"]`).forEach(b => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.querySelector('span').textContent = fmt(+b.dataset.lk0 + (on ? 1 : 0)); }); },
   art(i) { // a post opened up: the full story and the replies
-    const n = S.news.find(x => nid(x) === +i); if (!n) return; const {A, R} = artOf(n), q = poster(n), s = n.s || 0, c = likesOf(n, q), P0 = PAPER[s % PAPER.length]; let b = []; try { b = A.b(R, n.v || {}, pick_(s + 5), n); } catch (e) {}
+    const n = S.news.find(x => nid(x) === +i); if (!n) return; const {A, R} = artOf(n), q = poster(n), s = n.s || 0, c = newsStat(n, q), P0 = PAPER[s % PAPER.length]; let b = []; try { b = A.b(R, n.v || {}, pick_(s + 5), n); } catch (e) {}
     UI.modal(`<div class="yp" style="border:0;padding:0">${yface(q)}<div style="min-width:0">${who_(q, ago(n.at))}<span class="yx" style="font-size:19px">${esc(q.t)}</span></div></div>
     ${q.card || b.length ? `<div class="yc" style="margin:0">${newsPic(n, 1)}<span><small>${P0}, by ${BY[s % BY.length]}</small><b class="hd" style="margin:3px 0 9px">${esc(n.t)}</b><span class="ar" style="display:grid">${b.map(t => `<p>${esc(t)}</p>`).join('')}</span></span></div>` : ''}
     ${acts(nid(n), c)}
     ${R ? `<button class="nw" data-a="corp:${R.k}">${bmk(R.k)}<span><b>About ${R.n}</b><small>${rv_(R.k).own ? 'Part of your company' : rv_(R.k).gone ? 'Closed' : R.t}</small></span>${rv_(R.k).gone ? '' : starH(rv_(R.k).s)}</button>` : ''}
-    <h2>Replies</h2>${newsThread(n, q)}<button class="btn big" data-a="close">Close</button>`); $('#modal>div').scrollTop = 0; },
+    <h2>Comments</h2>${newsThread(n, q)}<button class="btn big" data-a="close">Close</button>`); $('#modal>div').scrollTop = 0; },
   yap() { if (S.yn > now()) return UI.toast(`Do not spam. Post again in ${dur((S.yn - now()) / 1000)}`); const p = live().slice().sort((a, b) => b.at - a.at)[0], l = league(), m = myRank(l), t = l[m - 2] || l[m], R = t && RIV_[t.k]; YO = [];
     if (p) YO.push({k: 'hype', id: p.id, e: `More hype for the ${p.name}`, t: one([`Hold a ${p.name} for ten seconds. That is the whole advert.`, `Somebody asked what makes the ${p.name} special. We made it. That is what.`, `The ${p.name} does not fold laundry yet. Everything else is covered.`])});
     YO.push({k: 'joke', e: 'More followers and a better brand', t: one(['Our office plant has better signal than all of us.', 'We asked our engineers for a smaller phone. They moved further away.', 'Our intern pressed the big red button. It orders lunch. Great button.', 'Meeting could have been an email. Email could have been silence.'])});

@@ -28,14 +28,21 @@ const YC = {}; // when each post was first opened in this visit
 // the whole thread under a post, in the order it arrives. x.at is the second it shows up after you first open the post
 function thread(p, id) {
   const h = hash_(p.t), r = rng(h % 9973 + 7), [A0, B0] = fitting(p), mix = a => { a = [...new Set(a)]; for (let i = a.length - 1; i > 0; i--) { const j = r() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }, W = mix(PEOPLE.filter(w => w[1] !== p.who)), G = mix(HCOM), L = mix(A0).slice(0, 8).concat(mix(B0).slice(0, A0.length ? 3 : 8)); while (L.length < 5) L.push(G.pop()); if (L.length < 8) L.push(G.pop());
-  const op = mix(['update: it happened again', 'yes this really happened', 'my mom is reading these, be nice', 'ok this one got me', 'i did not expect this many people to agree', 'why are you all like this']), base = (p.m || 3) < 6 ? 0 : p.m < 18 ? 1 : p.m < 45 ? 2 : 4, out = []; let t = 0;
-  L.forEach((x, i) => { if (i >= base) t += r() < .3 ? 2 + r() * 4 : 8 + r() * 20; out.push({w: W[i % W.length], t: x, at: i < base ? 0 : t}); if ((i === 2 || i === 5) && r() < .7) { t += 6 + r() * 9; out.push({w: [nameOf(p.who), p.who], own: 1, t: op.pop(), at: t}); } }); return out;
+  const op = mix(['update: it happened again', 'yes this really happened', 'my mom is reading these, be nice', 'ok this one got me', 'i did not expect this many people to agree', 'why are you all like this']), base = (p.m || 3) < 4 ? 0 : p.m < 8 ? 1 : p.m < 18 ? 3 : p.m < 45 ? 5 : L.length - 1, out = []; let t = 0;
+  L.forEach((x, i) => { if (i >= base) t += i === base ? 3 + r() * 14 : r() < .3 ? 2 + r() * 4 : 8 + r() * 20; out.push({w: W[i % W.length], t: x, at: i < base ? 0 : t}); if ((i === 2 || i === 5) && r() < .7) { if (i >= base) t += 6 + r() * 9; out.push({w: [nameOf(p.who), p.who], own: 1, t: op.pop(), at: i < base ? 0 : t}); } }); return out;
 }
+// Every number under a post comes from its real thread: the comments that have arrived so far, and likes that fit them.
+const TH = {}, listOf = (id, make) => TH[id] || (Object.keys(TH).length > 160 && Object.keys(TH).slice(0, 60).forEach(k => delete TH[k]), TH[id] = make());
+function stat(id) {
+  const l = TH[id]; if (!l) return {l: 0, r: 0, c: 0}; if (!YC[id]) YC[id] = now(); const s = (now() - YC[id]) / 1000, n = l.filter(x => x.at <= s).length, nx = l[n], pv = n ? l[n - 1].at : 0, h = hash_(id), k = nx ? clamp((s - pv) / Math.max(1, nx.at - pv), 0, 1) : 1, big = l.big || 1, a = typeof yh_ === 'function' && yh_().ans[id] ? YB[id] ? 2 : 1 : 0;
+  const L = Math.floor(h % 3 + (n + k) * (2.2 + h % 97 / 97 * 3.6) * big); return {l: L, r: Math.floor(L * (.06 + h % 13 / 110)), c: n + a};
+}
+setInterval(() => { if (document.hidden) return; $$('[data-st]').forEach(e => { const id = e.dataset.st, s = stat(id), put = (q, v) => { const x = e.querySelector(q); if (x && x.textContent !== v) x.textContent = v; }, b = e.querySelector('[data-lk0]'); put('.n0', fmt(s.c)); put('.n1', fmt(s.r)); if (b) { b.dataset.lk0 = s.l; put('.n2', fmt(s.l + (b.getAttribute('aria-pressed') === 'true' ? 1 : 0))); } }); }, 1000);
 const ANSB = {kind: ['ok wait that is actually so nice', 'crying. thank you', 'the phone company cares about me more than my ex'], fun: ['HELP the company is funny', 'whoever runs this account deserves a raise', 'i did not expect you to reply omg'], hot: ['wow ok', 'a phone company just ended my whole career', 'my lawyer will be in touch. my lawyer is my cousin']};
 // draws the thread and keeps adding to it while it is open
 const Thread = {
-  row(x, fresh) { return `<div class="yp${fresh ? ' fresh' : ''}" style="padding-bottom:9px">${x.k ? bmk(x.k) : FACE(x.w[1])}<div style="min-width:0">${who_(x.k ? {n: x.n, h: x.h, k: x.k} : {n: x.w[0], h: '@' + x.w[1] + (x.own ? ', author' : '')}, x.at ? 'just now' : '2m ago')}<span class="yx" style="margin-bottom:0">${esc(x.t)}</span></div></div>`; },
-  html(id, l) { YC[id] = YC[id] || now(); const s = (now() - YC[id]) / 1000, v = l.filter(x => x.at <= s); this.cur = {id, l, n: v.length}; return `<div id="thr">${v.map(x => this.row(x)).join('') || '<p id="thn" style="padding:4px 0">No comments yet. This was just posted.</p>'}</div><div id="typ" hidden><i></i><i></i><i></i><span></span></div>`; },
+  row(x, fresh) { return `<div class="yp${fresh ? ' fresh' : ''}" style="padding-bottom:9px">${x.k ? bmk(x.k) : FACE(x.w[1])}<div style="min-width:0">${who_(x.k ? {n: x.n, h: x.h, k: x.k} : {n: x.w[0], h: '@' + x.w[1] + (x.own ? ', author' : '')}, x.at && (now() - (YC[this.cur && this.cur.id] || 0)) / 1000 - x.at < 60 ? 'just now' : '2m ago')}<span class="yx" style="margin-bottom:0">${esc(x.t)}</span></div></div>`; },
+  html(id, l) { YC[id] = YC[id] || now(); this.cur = {id, l, n: 0}; const s = (now() - YC[id]) / 1000, v = l.filter(x => x.at <= s); this.cur = {id, l, n: v.length}; return `<div id="thr">${v.map(x => this.row(x)).join('') || '<p id="thn" style="padding:4px 0">No comments yet. This was just posted.</p>'}</div><div id="typ" hidden><i></i><i></i><i></i><span></span></div>`; },
   tick() {
     const c = this.cur, b = $('#thr'); if (!c || !b || $('#modal').hidden) { if (c && !b) this.cur = null; return; } const s = (now() - YC[c.id]) / 1000, nx = c.l[c.n], y = $('#typ'); if (!nx) { y.hidden = true; return; }
     if (nx.at <= s) { b.insertAdjacentHTML('beforeend', this.row(nx, 1)); c.n++; y.hidden = true; const k = $('#thn'); if (k) k.remove(); } else if (nx.at - s < 2.6) { y.hidden = false; const t = (nx.k ? nx.n : nx.w[0]) + ' is typing'; if (y.lastChild.textContent !== t) y.lastChild.textContent = t; } else y.hidden = true;
@@ -87,6 +94,7 @@ Object.assign(DMS, {
 Object.entries({kid: ['kid2', 'kid2'], ceo: ['ceo2', 'ceo2'], spy: ['', 'spy2'], prince: ['prince2', 'prince2'], star: ['star2', 'star2']}).forEach(([k, l]) => DMS[k].fu = l);
 for (const p of PEOPLE) if (!WHO.includes(p[1])) WHO.push(p[1]);
 // replies under news arrive with the age of the story: a new one starts nearly empty and fills up
-function newsThread(n, q) {
-  const l = replies(n, q), id = 'n' + nid(n), age = (now() - n.at) / 1000, r = rng((n.s || 0) + 41); YC[id] = n.at; let at = 3; return Thread.html(id, l.map((x, i) => { const o = x.k ? {k: x.k, n: x.n, h: x.h, t: x.t, at} : {w: [nameOf(x.n), x.n], t: x.t, at}; at += (r() < .3 ? 3 : 9) + r() * 18 + i * 2; if (o.at < age - 60) o.at = 0; return o; }));
+function newsList(n, q) {
+  const id = 'n' + nid(n); YC[id] = n.at; return listOf(id, () => { const r = rng((n.s || 0) + 41); let at = 3; const o = replies(n, q).map((x, i) => { const o = x.k ? {k: x.k, n: x.n, h: x.h, t: x.t, at} : {w: [nameOf(x.n), x.n], t: x.t, at}; at += (r() < .3 ? 3 : 9) + r() * 18 + i * 2; return o; }); o.big = q.k ? clamp(1 + Math.log10(Math.max(10, fans(q.k)) / 1e4), 1, 4) : 2; return o; });
 }
+const newsThread = (n, q) => Thread.html('n' + nid(n), newsList(n, q)), newsStat = (n, q) => { newsList(n, q); return stat('n' + nid(n)); }, talkStat = (p, id) => { listOf(id, () => thread(p, id)); return stat(id); };

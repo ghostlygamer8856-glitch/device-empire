@@ -1,6 +1,12 @@
 // Every device in the game. make(type, era, opt) returns a Dev: an ordered list of build steps plus the finished 3D object.
+// how many rear cameras a device can have; one is all you got before the modern era
+const camMax = (k, e) => k !== 'phone' && k !== 'tablet' || e < 4 ? 0 : e === 4 ? k === 'phone' ? 3 : 2 : 5;
+// Screen size [w, h, x, y, r] for the player's bezel choice inside a w by h front. Margins that hold buttons or a speaker stay.
+const BEZ = [0, .02, .05, .1, .17];
+const bezel = (D, s, w, h, min = 0, R = 0) => { const k = D.opt.bz; if (D.e < 3) return s; D.can_bz = 1; if (!k) return s; const f = Math.max(BEZ[k], min), y = s[3] || 0, t = h / 2 - y - s[1] / 2, b = h / 2 + y - s[1] / 2, q = m => m > .15 ? Math.max(m, f) : f, T_ = q(t), B__ = q(b); return [w - f * 2, h - T_ - B__, 0, (B__ - T_) / 2, Math.max(.015, Math.min(T_, B__) > .15 ? s[4] || .015 : Math.max(s[4] || .015, R - f * .8))]; };
 class Dev {
   constructor(type, e, opt = {}) {
+    const cm = camMax(type, e); if (opt.cams > cm) opt = {...opt, cams: cm};
     this.type = type; this.e = e; this.f = opt.f || 0; // f = form variant (phones have 4 per era)
     this.E = ERAS[e]; this.opt = opt; this.g = opt.g || [0, 0, 0, 0]; this.rk = opt.rs == null ? 1 : opt.rs;
     this.root = new T.Group(); this.steps = []; this.parts = []; this.spins = []; this.screens = []; this.holos = []; this.fold = null; this.sealed = false; this.seed = e * 11 + type.length * 5;
@@ -50,13 +56,13 @@ class Dev {
     this._multi(mode, name, [im], {cells, set, s, w, h, pos, view: front ? 'front' : null, ex0: 1});
   }
   // hide internals behind a closed cover so thin devices look clean
-  seal(on) { if (this.sealed === on || this.type === 'pc' || this.type === 'drone') return; this.sealed = on; const clear = this.body.transparent; this.parts.forEach(p => { if (p.cab || p.gut && p.name !== 'Camera' && p.name !== (this.opt.nm || {}).cam && (!clear || /shield/i.test(p.name))) p.obj.visible = !on; }); }
+  seal(on) { if (this.sealed === on || this.type === 'pc' || this.type === 'drone') return; this.sealed = on; const clear = this.body.transparent; this.parts.forEach(p => { if (p.cab && !(clear && p.flap) || p.gut && p.name !== 'Camera' && p.name !== (this.opt.nm || {}).cam && (!clear || /shield/i.test(p.name))) p.obj.visible = !on; }); }
   boot(pos, view = 'front') { this.pwr = pos; this.steps.push({t: 'boot', name: 'Power on', pos, view}); return this; }
   holo(o, x, y, z) { o.position.set(x, y, z * .75); o.children.forEach(c => c.scale.setScalar(.72)); o.visible = false; this.root.add(o); this.holos.push(o); }
   // k 0..1: switch screens and lights on
   power(k) { this.screens.forEach(s => s.emissiveIntensity = k * (this.e === 1 ? .8 : 1)); this.holos.forEach(h => { h.visible = k > .02; h.scale.setScalar(Math.max(.01, k)); }); }
   tick(t, k) { if (this.anim) this.anim(t, k); if (k > 0) { this.spins.forEach(s => s.rotation.z = t * 9); this.holos.forEach((h, i) => { h.rotation.y = t * .9; h.children.forEach((c, j) => { if (j) c.rotation.x = t * (.5 + j * .3); }); }); } }
-  explode(k) { const n = this.parts.length; this.parts.forEach(p => { const d = p.view === 'front' ? -1 : 1; p.obj.position.set(p.home.x + (p.ex ? p.ex[0] * k : 0), p.home.y + (p.ex ? p.ex[1] * k : 0), p.home.z + d * k * p.i * 3.4 / n * (p.ex ? .3 : 1)); }); }
+  explode(k) { const n = this.parts.length; this.parts.forEach(p => { const d = p.view === 'front' ? -1 : 1; p.obj.position.set(p.home.x + (p.ex ? p.ex[0] * k : 0), p.home.y + (p.ex ? p.ex[1] * k : 0), p.home.z + d * k * (p.xi ?? p.i) * 3.4 / n * (p.ex ? .3 : 1)); }); }
   dispose() { this.root.traverse(o => { if (o.geometry) o.geometry.dispose(); }); this.screens.forEach(s => s.dispose()); }
 }
 const clamp_ = (v, a, b) => Math.max(a, Math.min(b, v)), o3 = (o, q) => { o.position.set(...q); return o; };
@@ -72,7 +78,7 @@ function motor(r, e) { // coin motor, or a linear haptic engine from era 4
   const b = bag(); if (e < 4) { skin(b, {R: r, n: 30}, [[.01, -.045], [0, -.035], [0, .03], [.012, .045]], steel); b.cyl(r * .3, .004, dark, 0, 0, .046).box(r * .5, r * .9, .02, mat('#c98a2b', 0, .5), 0, -r * 1.05, -.03); for (const s of [-1, 1]) b.cyl(.01, r * .8, mat(s > 0 ? '#c8372c' : '#25457e', 0, .5), s * .025, -r * .9, -.01, 'y', 6); return b; }
   skin(b, {w: r * 2.4, h: r * 1.7, r: .03, k: 3}, [[.012, -.05], [0, -.038], [0, .038], [.012, .05]], mat('#c3c8ce', .95, .3)); b.plane(r * 1.6, r * .9, decal(['HAPTIC', 'X-AXIS 150 Hz'], '#4a4f56', 256, 128), 0, 0, .051); for (const s of [-1, 1]) b.rbox(r * .3, r * .5, .02, .03, steel, s * r * 1.3, 0, -.035, .004); return b; }
 function guts_(D, o) {
-  const e = D.e, L = o.h >= o.w, len = L ? o.h : o.w, wid = L ? o.w : o.h, ox = o.x || 0, oy = o.y || 0, z = o.z;
+  const e = D.e, L = o.h >= o.w, len = L ? o.h : o.w, wid = L ? o.w : o.h, ox = o.x || 0, oy = o.y || 0, z = o.z, k0 = o.k || 1;
   const P = (u, v, w = 0) => L ? [ox + v * wid, oy + u * len, z + w] : [ox + u * len, oy + v * wid, z + w], Q = (a, b) => L ? [b * wid, a * len] : [a * len, b * wid];
   const [bw, bh] = Q(.44, .96), s = Math.min(bw, bh) * .4, b0 = P(.27, 0, .05), cp = P(.19, .06, .05), rel = [cp[0] - b0[0], cp[1] - b0[1]];
   const camP = P(.41, -.27, .16), cr = Math.min(wid * .17, .24);
@@ -86,9 +92,37 @@ function guts_(D, o) {
   if (o.bottom !== 0) { const [sw, sh] = Q(.09, .5); D.part('Speaker', speaker(L ? sw : sh, L ? sh : sw, e), P(-.44, -.2, .07), L ? {} : {}); if (!L) D.parts[D.parts.length - 1].obj.rotation.z = PI / 2; }
   if (o.motor) { D.part('Vibration motor', motor(Math.min(wid * .1, .17), e), P(-.44, .28, .07)); }
   if (o.flex) D.cable('Display flex cable', P(-.4, .02, .1), P(.08, -.36, .1), e > 5 ? D.E.glow : '#c98a2b', .035);
-  if (o.cam) { const b = bag(); skin(b, {w: cr * 2.1, h: cr * 2.1, r: .04, k: 3}, [[.01, -.1], [0, -.09], [0, -.02], [.02, 0]], mat('#55585e', .7, .4)); b.box(cr * .9, cr * .6, .012, mat('#c98a2b', .1, .4), cr * .6, -cr * 1.2, -.09).box(cr * .8, cr * .3, .03, dark, cr * .6, -cr * 1.45, -.08); lens(b, cr * .85, .16, 0, 0, 0, e); D.part('Camera', b, camP); }
+  if (o.cam === 2) D.clip = [camP[0], camP[1], z + .1 * (k0 < 1 ? k0 : 1)];
+  if (o.cam === 1) { const b = bag(); skin(b, {w: cr * 2.1, h: cr * 2.1, r: .04, k: 3}, [[.01, -.1], [0, -.09], [0, -.02], [.02, 0]], mat('#55585e', .7, .4)); b.box(cr * .9, cr * .6, .012, mat('#c98a2b', .1, .4), cr * .6, -cr * 1.2, -.09).box(cr * .8, cr * .3, .03, dark, cr * .6, -cr * 1.45, -.08); lens(b, cr * .85, .16, 0, 0, 0, e); D.part('Camera', b, camP); }
   if (o.shield !== 0) { const [w2, h2] = Q(.2, .9), c = P(.19, 0, .2); const sb = bag(), sm = e > 6 ? gold : mat('#b9bec5', .95, .36), g3 = Math.min(w2, h2); skin(sb, {w: w2, h: h2, r: .04, k: 4}, [[0, -.05], [0, .004], [.012, .016]], sm); for (const q of [-1, 1]) L ? sb.box(w2 * .012, h2 * .5, .002, dark, q * w2 * .3, 0, .0165) : sb.box(w2 * .5, h2 * .012, .002, dark, 0, q * h2 * .3, .0165);
     sb.plane(g3 * .62, g3 * .31, label('SHIELD', 'EMI ' + e + '  DO NOT REMOVE', '#dfe1e3', '#33363c'), L ? 0 : -w2 * .2, L ? h2 * .2 : 0, .0185); sb.rbox(L ? w2 * .5 : g3 * .7, L ? g3 * .6 : h2 * .5, .012, .02, mat('#2b2c30', 0, .95), L ? 0 : w2 * .2, L ? -h2 * .2 : 0, .02, .003); D.part(e > 6 ? 'Field shield' : 'Shield plate', sb, c); const i = Q(.085, .4); D.screws('Screw down the shield', [[-1, -1], [1, 1], [1, -1], [-1, 1]].slice(0, o.sc || 4).map(q => [c[0] + q[0] * i[0], c[1] + q[1] * i[1], c[2] + .02]), Math.min(.05, wid * .035)); }
+}
+// The rear cameras live in the back plate. inner is the height of its inside face, dep how deep the module may go.
+function camBlock(D, b, list, inner, dep) {
+  const X0 = Math.min(...list.map(q => q[0] - q[2])) - .05, X1 = Math.max(...list.map(q => q[0] + q[2])) + .05, Y0 = Math.min(...list.map(q => q[1] - q[2])) - .05, Y1 = Math.max(...list.map(q => q[1] + q[2])) + .05, w = X1 - X0, h = Y1 - Y0, x = (X0 + X1) / 2, y = (Y0 + Y1) / 2, n = list.length, nm = D.opt.nm && D.opt.nm.cam;
+  skin(b, {w, h, r: .05, k: 3}, [[.014, -dep], [0, -dep + .012], [0, -.002], [.01, 0]], mat('#5d6168', .75, .4), x, y, inner); b.rbox(w - .07, h - .07, .008, .03, mat('#33363c', .3, .5), x, y, inner - dep - .001, .002);
+  list.forEach(q => b.cyl(q[2] * .8, .014, steel, q[0], q[1], inner - dep - .008, 'z', 28).cyl(q[2] * .62, .016, mat('#17191d', .2, .4), q[0], q[1], inner - dep - .009, 'z', 28).cyl(q[2] * .16, .018, gold, q[0], q[1], inner - dep - .01, 'z', 14));
+  const side = x > .25 ? 1 : -1, ex = side < 0 ? X0 : X1; b.rbox(.07, Math.min(h * .8, .5), .03, .01, mat('#c98a2b', .1, .4), ex + side * .02, y, inner - dep * .6, .004); if (n > 1 || nm) b.plane(Math.min(w * .9, .5), Math.min(w * .9, .5) * .2, decal([nm || n + ' CAMERAS'], '#e6e8ec', 256, 52), x, Y0 + .055, inner - dep - .012, 1); return {side, p: [ex + side * .05, y, inner - dep * .6], c: [x, y, inner - dep - .01], n};
+}
+// The back lies open next to the device while its camera ribbon is plugged in, then folds over like a book.
+function camFlap(D, lid, k) {
+  if (!D.clip) return; const c = lid.home.clone().add(lid.c), hx = c.x + k.side * (lid.size.x / 2 + .03), g = D._g; D._g = 0; const m = [lid.home.x + k.p[0], lid.home.y + k.p[1], lid.home.z + k.p[2]], dir = k.side < 0 ? PI : 0, rp = D.cable('Connect the camera ribbon', m, D.clip, '#c98a2b', .026 + k.n * .008, {da: dir, db: dir, flap: 1}); D._g = g; rp.flap = 1; rp.xi = lid.i - .5; const rib = D.steps.pop(); rib.items[1].visible = rib.items[4].visible = false; rib.a0 = m; D.steps.pop();
+  D.flap = {lid, rib, hx, hz: lid.home.z, side: k.side, k: 0, m: [lid.home.x + k.c[0], lid.home.y + k.c[1], lid.home.z + k.c[2]]}; ribShape(D); D.steps.push(rib, {t: 'close', name: 'Close the back', p: lid, flap: 1, pos: [c.x, c.y, c.z]});
+}
+// k 1 is wide open, 0 is shut
+function flapTo(D, k, off = 0) {
+  const F_ = D.flap, r = F_.rib, a = k * PI * .9, M = new T.Matrix4().makeTranslation(F_.hx + F_.side * off, 0, F_.hz + .07 * Math.min(1, k * 4)).multiply(new T.Matrix4().makeRotationY(a * F_.side)).multiply(new T.Matrix4().makeTranslation(-F_.hx, 0, -F_.hz)), o = F_.lid.obj; F_.k = k; o.position.copy(F_.lid.home).applyMatrix4(M); o.quaternion.setFromRotationMatrix(M); const p = new T.Vector3(...r.a0).applyMatrix4(M), d = new T.Vector3(F_.side, 0, 0).applyQuaternion(o.quaternion); r.a = [p.x, p.y, p.z]; r.da = [d.x, d.y, d.z]; return r;
+}
+// with the back shut the ribbon lies flat between the camera and the board, out of the way
+function ribShape(D) {
+  const F_ = D.flap, r = F_.rib, m = r.items[0]; m.geometry.dispose(); if (F_.k > .06) { m.geometry = cableShape(r, r.b, r.db); return; }
+  const g = Math.atan2(r.b[1] - F_.m[1], r.b[0] - F_.m[0]); m.geometry = cableGeo(F_.m, r.b, r.r, .01, [Math.cos(g), Math.sin(g), 0], g + PI, .04);
+}
+const cableShape = (s, e, db, hf) => cableGeo(s.a, e, s.r, .28, s.da, db, s.out, hf);
+// Lay every cable over what was installed before it.
+function routeCables(D) {
+  if (D.routed) return; D.routed = 1; const st = D.steps.filter(s => s.t === 'cable'); if (!st.length) return; D.root.updateWorldMatrix(true, true); const inv = D.root.matrixWorld.clone().invert(), b = new T.Box3(); D.parts.forEach(p => { if (!p.tool) b.union(new T.Box3(p.home.clone().add(p.c).addScaledVector(p.size, -.5), p.home.clone().add(p.c).addScaledVector(p.size, .5))); }); const H = new HeightMap(b);
+  for (const p of D.parts) { if (p.lid) continue; if (!p.tool) { H.add(p.obj, inv); continue; } const s = st.find(q => q.p === p); if (!s) continue; s.hf = H.at(Math.max(s.a[2], s.b[2]) + 1); if (s.flap) continue; const m = s.items[0]; m.geometry.dispose(); m.geometry = cableShape(s, s.b, s.db, s.hf); H.add(m, inv); }
 }
 const FL = d => -d / 2 + .1; // inner floor height of a shell of depth d
 
@@ -159,4 +193,4 @@ function handWork(D) {
 const D3 = mat('#33363d', .3, .5);
 
 function make(type, e, opt = {}) { trimCache(); // era palette is patched while building so custom colours reach every part
-  const keep = ERAS[e], nm = opt.nm || {}; ERAS[e] = {...keep, glow: opt.glow || keep.glow, pcb: opt.pcb || keep.pcb, chip: nm.chip || keep.chip, cell: nm.batt || keep.cell}; curWall = opt.wall || 0; let D; try { D = new Dev(type, e, opt); B[type](D); } finally { ERAS[e] = keep; curWall = 0; } handWork(D); D.box = new T.Box3(); D.parts.forEach(p => { if (!p.tool) { p.box = new T.Box3().setFromObject(p.obj); D.box.union(p.box); } }); D.size = D.box.getSize(new T.Vector3()); D.mid = D.box.getCenter(new T.Vector3()); if (D.extra.on) D.extra.userData.always = 1; return D; }
+  const keep = ERAS[e], nm = opt.nm || {}; ERAS[e] = {...keep, glow: opt.glow || keep.glow, pcb: opt.pcb || keep.pcb, chip: nm.chip || keep.chip, cell: nm.batt || keep.cell}; curWall = opt.wall || 0; let D; try { D = new Dev(type, e, opt); B[type](D); } finally { ERAS[e] = keep; curWall = 0; } handWork(D); if (type === 'pc' || type === 'drone') routeCables(D); D.box = new T.Box3(); D.parts.forEach(p => { if (!p.tool) { p.box = new T.Box3().setFromObject(p.obj); D.box.union(p.box); } }); D.size = D.box.getSize(new T.Vector3()); D.mid = D.box.getCenter(new T.Vector3()); if (D.extra.on) D.extra.userData.always = 1; return D; }

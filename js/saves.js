@@ -41,7 +41,7 @@ function checkSave(o, fixed) {
   const okPart = i => { try { return !!part(i); } catch (e) { return false; } };
   s.pr = arr(s.pr).filter(p => { p.mid = id('model', p.mid); if (MOD[p.mid]) return true; note('product ' + p.mid); return false; }).map(p => {
     const M = MOD[p.mid], u = uses(M.k, M.e), P0 = obj(p.parts) ? p.parts : {}, parts = {}; for (const c in u) { const i = id('part', P0[c]); parts[c] = i && okPart(i) && part(i).c === c ? i : partId(c, M.e, 0); if (parts[c] !== P0[c]) note(p.mid + ' part ' + c); }
-    const os = HASOS[M.k] ? OS_[id('os', p.os)] ? id('os', p.os) : 'os' + M.e + '0' : null; const l = {...LOOKDEF, ...(obj(p.look) ? p.look : {})}; for (const k of ['pat', 'emb', 'wall', 'rs', 'cams', 'cp']) l[k] = num(l[k], LOOKDEF[k]);
+    const os = HASOS[M.k] ? OS_[id('os', p.os)] ? id('os', p.os) : 'os' + M.e + '0' : null; const l = {...LOOKDEF, ...(obj(p.look) ? p.look : {})}; for (const k of ['pat', 'emb', 'wall', 'rs', 'cams', 'cp', 'bz', 'fc']) l[k] = num(l[k], LOOKDEF[k]);
     return {...p, name: String(p.name || M.n), parts, os, look: l, apps: (Array.isArray(p.apps) ? p.apps : []).map(a => id('app', a)).filter(a => APP_[a]), ex: (Array.isArray(p.ex) ? p.ex : []).map(a => id('extra', a)).filter(a => cat[a]), q: clamp_(num(p.q, .8), .2, 1), ver: num(p.ver, 1), stock: Math.max(0, num(p.stock)), sold: num(p.sold), rev: num(p.rev), made: num(p.made), want: num(p.want), hype: num(p.hype), at: num(p.at, now()), pf: clamp_(num(p.pf, 1), .5, 1.9), ed: obj(p.ed) && EDS[p.ed.k] ? p.ed : null, tst: obj(p.tst) ? p.tst : null};
   });
   s.pr.forEach((p, i) => { if (!num(p.id) || s.pr.findIndex(x => x.id === p.id) !== i) p.id = Math.max(0, ...s.pr.map(x => num(x.id))) + 1; }); s.pid = Math.max(s.pid, ...s.pr.map(p => p.id + 1));
