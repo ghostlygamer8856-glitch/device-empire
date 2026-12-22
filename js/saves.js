@@ -72,5 +72,8 @@ function checkSave(o, fixed) {
   keys('rs', 'model', i => MOD[i]); if (o.tut === undefined && s.st.b) s.tut = 99;
   // 3. a clock that was set wrong must not leave dates in the future
   const T0 = now(); for (const k of ['t', 'eraAt', 'nr', 'born']) s[k] = Math.min(s[k], T0); const late = (k, d) => { if (s[k] > T0 + d) s[k] = T0 + d; }; late('evAt', 6e5); late('repAt', 9e5); late('gift', 6e5); late('nev', 4e5); late('hit', 6e5); late('dcd', 6e4); late('yn', 3e5); s.fix.nx = Math.min(s.fix.nx, T0 + 9e4); s.fix.ja = Math.min(s.fix.ja, T0 + 9e5); s.app.nx = Math.min(s.app.nx, T0 + 9e4); s.app.ea = Math.min(s.app.ea, T0 + 96e4); s.app.mine.forEach(a => a.at = Math.min(a.at, T0)); if (s.app.job) s.app.job.end = Math.min(s.app.job.end || 0, T0 + 36e5); s.pr.forEach(p => p.at = Math.min(p.at, T0)); for (const k in s.riv) s.riv[k].at = Math.min(s.riv[k].at, T0 + 6e5); if (s.duel && s.duel.end > T0 + 3e5) s.duel = null; if (s.aw && s.aw.at > T0 + 9e5) s.aw.at = T0 + 9e5;
-  s.news = arr(s.news).filter(n => typeof n.t === 'string' && (n.a !== 'cr' || n.v && CREATORS[n.v.c])).map(n => ({...n, at: Math.min(T0, num(n.at, T0))})); return s;
+  s.news = arr(s.news).filter(n => typeof n.t === 'string' && (n.a !== 'cr' || n.v && CREATORS[n.v.c])).map(n => ({...n, at: Math.min(T0, num(n.at, T0))}));
+  // whatever you have built or sell, you can always build again: its kind of device stays open
+  new Set([...s.pr.map(p => p.mid), ...Object.keys(s.mus)]).forEach(i => { const M = MOD[i]; if (!M) return; const n = FOLDS[i] ? 'phone_' + M.e + 'thinge' : M.k + DEV[M.k].a; if (M.k !== 'phone' || FOLDS[i]) { if (Tree.by[n]) s.res[n] = 1; } });
+  return s;
 }
