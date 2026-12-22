@@ -23,3 +23,4 @@
 .tr-ok{display:flex;gap:8px;align-items:center;font-weight:700;color:var(--good)}.tr-ok svg{stroke-width:3}
 @media(max-width:370px){.tr-go button{font-size:14px;gap:4px}.tr-go svg{width:16px;height:16px}}
 @media(prefers-reduced-motion:reduce){.tr-card{animation:none}}
+.tr-lab.era{background:var(--deep);align-self:stretch}
