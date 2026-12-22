@@ -146,5 +146,5 @@ const veins = (D, w, h, d) => b => { const r = rng(D.seed); for (let i = 0; i < 
 
 const D3 = mat('#33363d', .3, .5);
 
-function make(type, e, opt = {}) { // era palette is patched while building so custom colours reach every part
+function make(type, e, opt = {}) { trimCache(); // era palette is patched while building so custom colours reach every part
   const keep = ERAS[e], nm = opt.nm || {}; ERAS[e] = {...keep, glow: opt.glow || keep.glow, pcb: opt.pcb || keep.pcb, chip: nm.chip || keep.chip, cell: nm.batt || keep.cell}; curWall = opt.wall || 0; let D; try { D = new Dev(type, e, opt); B[type](D); } finally { ERAS[e] = keep; curWall = 0; } D.box = new T.Box3(); D.parts.forEach(p => { if (!p.tool) { p.box = new T.Box3().setFromObject(p.obj); D.box.union(p.box); } }); D.size = D.box.getSize(new T.Vector3()); D.mid = D.box.getCenter(new T.Vector3()); if (D.extra.on) D.extra.userData.always = 1; return D; }

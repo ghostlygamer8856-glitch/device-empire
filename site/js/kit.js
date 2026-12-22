@@ -20,6 +20,11 @@ const glow = (c, i = 1.6) => mat(c, 0, .4, {emissive: c, emissiveIntensity: i});
 const glass = (c = '#cfe8ff', o = .28) => mat(c, .1, .06, {transparent: true, opacity: o, depthWrite: false, side: 2});
 const steel = mat('#c3c8ce', .95, .3), dark = mat('#17181b', .1, .55), gold = mat('#e5b54a', 1, .28), copper = mat('#c9763f', 1, .32), white = mat('#eef0f2', 0, .45), rubber = mat('#222428', 0, .9), ic = mat('#1c1d21', .1, .5), solderM = mat('#dfe3e8', 1, .18);
 
+// Phones have little memory: once many pictures are cached, drop them. Anything still on screen uploads itself again.
+function trimCache(max = 70) {
+  const ks = Object.keys(_t).filter(k => !/^(surf|mat|flash|planet|lens)/.test(k)); if (ks.length < max) return; const gone = new Set(ks.map(k => { const t = _t[k]; t.dispose(); delete _t[k]; return t; }));
+  for (const k in _m) { const m = _m[k]; if (gone.has(m.map) || gone.has(m.emissiveMap)) { m.dispose(); delete _m[k]; } }
+}
 function canvasTex(key, w, h, draw) {
   if (_t[key]) return _t[key];
   const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -374,6 +379,6 @@ function emblem(g, k, x, y, r) { // simple bold marks
 function backArt(D, b, o, z, dir = 1, oy = 0) { // o outline
   const k = D.opt, w = o.R ? o.R * 2 : o.w, h = o.R ? o.R * 2 : o.h, base = k.color || D.E.body, auto = lum(base) > .55 ? '#23262c' : '#f1f3f5';
   if (k.pat) { const g = new T.ShapeGeometry(outline(o, .05), 7), P = g.attributes.position, uv = g.attributes.uv, M = Math.max(w, h); for (let i = 0; i < P.count; i++) uv.setXY(i, P.getX(i) / M + .5, P.getY(i) / M + .5); b.add(g, patMat(k.pat, k.patc || auto), 0, oy, z, 0, dir < 0 ? PI : 0); }
-  if (k.logo || k.emb) { const s = Math.min(w, h) * .62, c = k.logoc || auto, m = texMat(['logo', k.logo, k.emb, c, k.pat ? base : ''].join('|'), 384, 256, g => { const dr = () => { if (k.emb) emblem(g, k.emb, 192, k.logo ? 88 : 128, k.logo ? 66 : 96); if (k.logo) { g.font = F(k.emb ? 58 : 84, 700); g.textAlign = 'center'; g.fillText(k.logo, 192, k.emb ? 224 : 156, 356); } }; if (k.pat) { g.fillStyle = g.strokeStyle = g.shadowColor = base; g.shadowBlur = 16; for (let i = 0; i < 7; i++) dr(); g.shadowBlur = 0; } g.fillStyle = g.strokeStyle = c; dr(); }, {transparent: true, metalness: .3, roughness: .3, polygonOffset: true, polygonOffsetFactor: -3}); const at = D.logoAt || [0, o.R ? 0 : -h * .06, s]; b.plane(at[2], at[2] * .667, m, at[0], oy + at[1], z + dir * (at[3] || .006), dir < 0); }
+  if (k.logo || k.emb) { const s = Math.min(w, h) * .62, c = k.logoc || auto, m = texMat(['logo', k.logo, k.emb, c, k.pat ? base : ''].join('|'), 384, 256, g => { const dr = () => { if (k.emb) emblem(g, k.emb, 192, k.logo ? 88 : 128, k.logo ? 66 : 96); if (k.logo) { g.font = F(k.emb ? 58 : 84, 700); g.textAlign = 'center'; g.fillText(k.logo, 192, k.emb ? 224 : 156, 356); } }; if (k.pat) { g.fillStyle = g.strokeStyle = g.shadowColor = base; g.shadowBlur = 14; g.font = F(k.emb ? 58 : 84, 700); const pw = Math.min(364, Math.max(k.logo ? g.measureText(k.logo).width : 0, k.emb ? 132 : 0) + 26), py = k.emb ? 14 : 70, ph = k.logo && k.emb ? 224 : k.emb ? 216 : 116; for (let i = 0; i < 3; i++) g.fillRect(192 - pw / 2, py, pw, ph); g.shadowBlur = 0; } g.fillStyle = g.strokeStyle = c; dr(); }, {transparent: true, metalness: .3, roughness: .3, polygonOffset: true, polygonOffsetFactor: -3}); const at = D.logoAt || [0, o.R ? 0 : -h * .06, s]; b.plane(at[2], at[2] * .667, m, at[0], oy + at[1], z + dir * (at[3] || .006), dir < 0); }
   return b;
 }

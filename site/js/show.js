@@ -54,7 +54,7 @@ const Show = {
   },
   // o: {type, e, opt, name, brand, line, scores:[[n, who]], total, key (rhythm game on), done(hits)}
   start(o) {
-    if (!this.s) this.init(); this.o = o; this.era = o.e; this.t = 0; this.at = 0; this.hits = 0; this.beat = -1; this.open = 0; Bench.clear(); Bench.mode = 'stage'; const E = ERAS[o.e]; this.calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    if (!this.s) this.init(); this.o = o; this.era = o.e; this.t = 0; this.lt = 0; this.at = 0; this.hits = 0; this.beat = -1; this.open = 0; Bench.clear(); Bench.mode = 'stage'; const E = ERAS[o.e]; this.calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
     this.tier = o.tier || 0; this.pa.forEach((p, i) => { p.l = 0; p.dr = this.tier >= 3 && i < 160 ? i : null; if (p.dr != null) { p.x = (Math.random() - .5) * 16; p.y = 9 + Math.random() * 4; p.z = -8; p.c.set(this.tier >= 5 ? '#ffcf5a' : i % 2 ? '#7fe9ff' : '#ffffff'); } }); this.dr = 160; this.lasers.forEach((m, i) => { m.material.opacity = 0; m.material.color.set(this.tier >= 5 ? '#ffc23d' : i % 3 ? E.glow : '#4dff9a'); });
     this.edge.color.set(this.tier >= 5 ? '#ffc23d' : E.glow); this.col = new T.Color(E.glow).lerp(new T.Color('#fff'), .35); if (this.tier >= 5) this.col.set('#ffc65a'); this.cm.color.set(this.tier >= 5 ? '#c98a12' : E.mat).multiplyScalar(.6); this.s.environment = Bench.env; this.s.traverse(m => { if (m.material && m.material.envMapIntensity != null && !this.isDev) m.material.envMapIntensity = .12; });
     this.hold.clear(); const D = this.D = make(o.type, o.e, o.opt); D.power(0); if (D.fold) D.fold(0); D.seal(true); D.extra.visible = true; if (!D.extra.children.length) D.extra.visible = false; const b = new T.Box3(); D.parts.forEach(p => { if (!p.tool) b.expandByObject(p.obj); }); if (D.extra.visible) b.expandByObject(D.extra);
@@ -78,7 +78,8 @@ const Show = {
   nextBeat() { this.beat++; this.bw = null; this.bt = .95 - this.beat * .06; if (this.beat >= 5) { this.beat = -1; const e = $('#show .beat'); if (e) e.hidden = true; if (this.hits === 5) this.play(this.claps(), .9); } },
   skip() { if (this.t < 8.9) { this.cue = this.cue.filter(c => c[0] >= 8.9).map(c => [c[0] - 8.9 + this.t, c[1]]); this.beams.forEach(b => b.on = 1); this.cap('', ''); } else if (!$('#show .crit.on')) { this.cue = []; this.beat = -1; const e = $('#show .beat'); if (e) e.hidden = true; this.cap('', ''); this.critics(); } const s = $('#show .skip'); if (s && this.open) s.hidden = true; },
   end() { this.hush(); this.hold.clear(); if (this.D) { this.D.dispose(); this.D = null; } $('#show').hidden = true; $('#show').innerHTML = ''; Bench.cam.fov = 30; Bench.mode = 'off'; const d = this.o.done; this.o.done = null; d && d(this.hits); },
-  frame(dt) {
+  frame(dt, live) { // live: real time, so a slow phone skips frames instead of drifting away from the sound
+    if (live) { const n = performance.now(); dt = Math.min(.25, (n - (this.lt || n)) / 1000); this.lt = n; }
     const s = this.s, o = this.o, D = this.D; if (!D) return; this.t += dt; const t = this.t, C = Bench.cam, W = Bench.W, H = Bench.H, tall = clamp(H / W, .6, 2.1);
     const due = this.cue.filter(c => c[0] <= t); if (due.length) { this.cue = this.cue.filter(c => c[0] > t); due.forEach(c => c[1]()); if (!this.D) return; }
     this.key.intensity += ((this.keyT || 0) - this.key.intensity) * Math.min(1, dt * 14); if (this.t < .85) this.keyT = 0; const r = this.roll ? clamp((t - 4.8) / 4.1, 0, 1) : 0, op = this.open ? (this.opT += dt) : 0;
