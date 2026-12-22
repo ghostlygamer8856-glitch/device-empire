@@ -428,8 +428,8 @@ const Tree = (() => {
     });
     const P = lines(X.parts), ids = (g, v) => g.filter(c => noCam(e, c)).map(c => partId(c, e, v));
     G1.forEach((g, i) => add('p' + e + '1' + i, e, 1, 0, G1C[i], ...P[i], [i ? 'p' + e + '1' + (i - 1) : 0].filter(Boolean), [.5, .8, 1, 1.2][i], {p: ids(g, 1), ic: g[g.length > 2 || !noCam(e, g[0]) ? g.length > 2 && i === 0 ? 0 : g.length - 1 : 0] === 'shell' ? 'disp' : !noCam(e, g[0]) ? 'audio' : g[0]}));
-    G2.forEach((g, i) => { const ic = noCam(e, g[0]) ? g[0] : 'audio'; add('p' + e + '2' + i, e, 1, 1, i + 1, ...P[4 + i], ['p' + e + '1' + G2P[i]], 1.2 + i * .14, {p: ids(g, 2), ic}); add('p' + e + '3' + i, e, 1, 2, i + 1, ...P[10 + i], ['p' + e + '2' + i], 1.8 + i * .16, {p: ids(g, 3), bolts: g.length > 1 ? 1 + 2 * e : 1 + e, ic});
-      [[BRUTUS, 4, 3], [LUXOR, 5, 4]].forEach(([v, r, row], j) => add('p' + e + r + i, e, 1, row, i + 1, ...DEEP[j * 6 + i], ['p' + e + (r - 1) + i], [1.5, 2.1][j] + i * .1, {p: ids(g, v), ic, bolts: j ? 2 + e : 0})); });
+    G2.forEach((g, i) => { const ic = noCam(e, g[0]) ? g[0] : 'audio'; add('p' + e + '2' + i, e, 1, 1, i + 1, ...P[4 + i], ['p' + e + '1' + G2P[i]], 1.2 + i * .14, {p: ids(g, 2), ic}); add('p' + e + '3' + i, e, 1, 2, i + 1, ...P[10 + i], ['p' + e + '2' + i], 1.8 + i * .16, {p: ids(g, 3), bolts: g.length > 1 ? 2 + (e >> 1) : 1 + (e >> 1), ic});
+      [[BRUTUS, 4, 3], [LUXOR, 5, 4]].forEach(([v, r, row], j) => add('p' + e + r + i, e, 1, row, i + 1, ...DEEP[j * 6 + i], ['p' + e + (r - 1) + i], [1.5, 2.1][j] + i * .1, {p: ids(g, v), ic, bolts: j ? 2 + (e >> 1) : 0})); });
     const Q = lines(X.soft), a = i => 'app' + e + i, os = v => ({os: ['os' + e + v], ic: 'os'}), ap = i => ({app: [a(i)], ic: 'app'});
     add('os' + e + '1', e, 2, 0, 1, Q[0][0], Q[0][1], [], 1.1, os(1)); add(a(2), e, 2, 1, 1, Q[2][0], Q[2][1], [], .45, ap(2)); add(a(3), e, 2, 1, 2, Q[3][0], Q[3][1], [a(2)], .6, ap(3)); add(a(4), e, 2, 1, 3, Q[4][0], Q[4][1], [a(3)], .9, ap(4)); add(a(5), e, 2, 1, 5, Q[5][0], Q[5][1], [a(4)], 1.3, ap(5));
     add('svc' + e, e, 2, 0, 3, Q[6][0], Q[6][1], ['os' + e + '1'], 1.2, {fx: fxOf(Q[6][2])}); add('os' + e + '2', e, 2, 0, 5, Q[1][0], Q[1][1], ['svc' + e, a(4)], 2.4, os(2));
@@ -609,8 +609,8 @@ const Tree = (() => {
 
   // ---- strip on top and card at the bottom
   function paintTop(force) {
-    const N = slots(), K = S.era < 8 ? coreOf(S.era) : [], kd = K.filter(n => has(n.id)).length, k = kd + '|' + S.era + '|' + N + '|' + S.labs.map(l => l.id + l.end).join() + '|' + S.rq.join(); if (k !== topK || force) {
-      topK = k; let h = K.length ? `<button class="tr-lab era" data-a="trStep"><b>${ERAS[S.era + 1].n}</b><span data-tre></span><i><u></u></i></button>` : ''; const sx = top_.scrollLeft;
+    const N = slots(), K = S.era < 8 ? coreOf(S.era) : [], kd = K.filter(n => has(n.id)).length, bk = typeof brainOk !== 'undefined' && brainOk(), k = bk + '|' + kd + '|' + S.era + '|' + N + '|' + S.labs.map(l => l.id + l.end).join() + '|' + S.rq.join(); if (k !== topK || force) {
+      topK = k; let h = K.length ? `<button class="tr-lab era" data-a="trStep"><b>${ERAS[S.era + 1].n}</b><span data-tre></span><i><u></u></i></button>` : ''; if (bk) h += `<button class="tr-lab spark" data-a="brain"><b>Brainstorm</b><span>Play for RP</span></button>`; const sx = top_.scrollLeft;
       S.labs.forEach(l => { h += `<button class="tr-lab" data-a="trGo:${l.id}"><b>${esc(by[l.id].n)}</b><span data-trt="${l.id}"></span><i><u data-trb="${l.id}"></u></i></button>`; });
       for (let i = S.labs.length; i < N; i++) h += `<button class="tr-lab idle" data-a="trCheap"><b>Lab ${i + 1} is free</b><span>Tap to find a project</span></button>`;
       if (S.rq.length) h += `<div class="tr-q"><small>Queue, ${S.rq.length} of ${QMAX}</small><div>${S.rq.map((id, i) => `<button data-a="trGo:${id}"><b>${i + 1}</b>${esc(by[id].n)}</button>`).join('')}</div></div>`;

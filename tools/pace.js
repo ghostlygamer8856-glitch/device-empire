@@ -1,6 +1,6 @@
 // Plays the economy with virtual time: node tools/pace.js HOURS [wide [REST]]. wide opens regions and stores early and researches a lot; REST is how many extra hours it stays in every era
 const fs=require('fs'),d=__dirname+'/../js/';let T=1.8e12;Date.now=()=>T;
-const src=['data','extras','brands','econ','tree','more','rivals','fix','store','ai'].map(f=>fs.readFileSync(d+f+'.js','utf8')).join('\n');
+const src=['data','extras','brands','econ','tree','more','rivals','fix','store','ai','fun'].map(f=>fs.readFileSync(d+f+'.js','utf8')).join('\n');
 const H=+process.argv[2]||3;globalThis.WIDE=process.argv[3]==='wide';globalThis.REST=+process.argv[4]||0;
 new Function('H','setT','addT','clamp_','clamp','onResearchHook','document','ic_','money','dur','esc','window',src+`
 ;globalThis.onResearch=n=>{S.pr.forEach(refreshProduct);if(n.next&&n.next>S.era){S.era=n.next;S.eraAt=now();log('ERA '+S.era)}};

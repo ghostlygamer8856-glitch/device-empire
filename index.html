@@ -38,7 +38,7 @@ const Loader = {
 };
 Loader.begin();
 </script>
-<header id="top"><div><b id="cash">$0</b><span id="inc">$0/s</span></div><em id="sv" aria-hidden="true"></em><div class="res"><div class="rs"><svg><use href="#i-flask"/></svg><div><b><span id="rp">0</span> RP</b><span id="rps"></span></div></div><div class="rs"><svg><use href="#i-gem"/></svg><b id="rare">0</b></div><button data-a="settings" aria-label="Settings and saves"><svg><use href="#i-gear"/></svg></button></div></header>
+<button id="fanup" aria-live="polite"></button><header id="top"><div><b id="cash">$0</b><span id="inc">$0/s</span></div><em id="sv" aria-hidden="true"></em><div class="res"><div class="rs"><svg><use href="#i-flask"/></svg><div><b><span id="rp">0</span> RP</b><span id="rps"></span></div></div><div class="rs"><svg><use href="#i-gem"/></svg><b id="rare">0</b></div><button data-a="settings" aria-label="Settings and saves"><svg><use href="#i-gear"/></svg></button></div></header>
 <div id="boostbar" hidden></div>
 <div id="fx" aria-hidden="true"></div><button id="gift" data-a="gift" hidden><svg><use href="#i-gift"/></svg>Open crate</button>
 <main id="pane"></main>
@@ -67,7 +67,7 @@ Loader.begin();
 </defs></svg>
 <script>
 { // fetch scripts in order with a real progress bar
-  const files = ['lib/three.min', 'js/data', 'js/extras', 'js/kit', 'js/models', 'js/dev_phones', 'js/dev_big', 'js/dev_small', 'js/wires', 'js/brands', 'js/econ', 'js/tree', 'js/caps', 'js/bench', 'js/hq', 'js/show', 'js/more', 'js/rivals', 'js/yapper', 'js/people', 'js/social', 'js/comments', 'js/chatter', 'js/apps', 'js/fix', 'js/store', 'js/ai', 'js/guide', 'js/saves', 'js/studio', 'js/lab', 'js/game']; let n = 0;
+  const files = ['lib/three.min', 'js/data', 'js/extras', 'js/kit', 'js/models', 'js/dev_phones', 'js/dev_big', 'js/dev_small', 'js/wires', 'js/brands', 'js/econ', 'js/tree', 'js/caps', 'js/bench', 'js/hq', 'js/show', 'js/more', 'js/rivals', 'js/yapper', 'js/people', 'js/social', 'js/comments', 'js/chatter', 'js/apps', 'js/fix', 'js/store', 'js/ai', 'js/guide', 'js/fun', 'js/saves', 'js/studio', 'js/lab', 'js/game']; let n = 0;
   // all files download at the same time but still run in this order
   for (const f of files) { const s = document.createElement('script'); s.async = false; s.src = f + '.js'; s.onload = () => { n++; Loader.part(n / files.length * .95); }; s.onerror = () => { Loader.stuck('Something did not load. Reopen the page to try again.'); }; document.body.append(s); }
 }

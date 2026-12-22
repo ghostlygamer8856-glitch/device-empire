@@ -21,6 +21,8 @@ const HOWTO = {
 const HELP = [
   ['bench', 'Building', 'Pick a device, choose its parts and put it together. A cleaner build scores higher and breaks less often. The first time you build something, it also gives extra RP.'],
   ['sell', 'Selling', 'Launched devices sell by themselves as long as they are in stock. A high score, a fair price, ads and a good brand all bring more buyers. Old devices slow down, so launch new ones.'],
+  ['fans', 'Fan levels', 'Every kind of device collects fans as you sell it. Each level adds 3% to what that kind earns and gives gems and RP. The bar is on every product in Company.'],
+  ['brain', 'Brainstorm', 'A short timing game on the Build and Research screens. Tap each idea when the ring touches it. The better your timing, the more RP you get.'],
   ['fac', 'Factory', 'Lines make your devices for you, even while you are away. If the factory shows more than 100% busy, buyers want more than you can make, so upgrade a line.'],
   ['research', 'Research', 'Spend RP on new parts, devices and upgrades. Each project takes real time. Projects with a little door on them lead to the next era, and the bar at the top shows how many are left. Everything else is optional: the Company section makes your factory, sales and lab better, and each device has its own parts section. Projects that cost gems are always optional, and their parts give you the highest scores.'],
   ['fix', 'Repairs', 'Customers bring broken devices from Y2K on. Run tests, compare the results, then pick what is wrong. A repair pays a part of what the device costs, and careful work earns a tip, RP and gems. Old wrecks can be restored and kept for income.'],
