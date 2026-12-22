@@ -313,6 +313,7 @@ let mkI = 0; const mkStop = () => { clearInterval(mkI); mkI = 0; }, mkGo = () =>
 // keyboard for computers: 1 to 5 for the pages, Escape to go back, Space to make one
 document.addEventListener('keydown', e => {
   if (typing() || e.ctrlKey || e.metaKey || e.altKey) return; const m = $('#modal'), hit = q => { const b = $(q); if (b) { e.preventDefault(); b.click(); } return b; };
+  if (UI.ui === 'show') { if (e.key === 'Escape') hit('#show [data-a="showdone"]') || hit('#show [data-a="showskip"]'); return; }
   if (e.key === 'Escape') { if (!m.hidden) hit('#modal [data-a="close"]'); else hit('#pane [data-a="back"], #pane [data-a^="appback"], [data-ui=build] #hud [data-a="quit"]'); }
   else if (UI.ui === 'home' && m.hidden && '12345'.includes(e.key)) hit(`#nav button:nth-child(${e.key})`);
   else if (e.key === ' ' && UI.ui === 'home' && UI.tab === 'bench' && m.hidden && !/BUTTON|INPUT/.test(document.activeElement.tagName)) { e.preventDefault(); if ($('#mk')) mkGo(); }

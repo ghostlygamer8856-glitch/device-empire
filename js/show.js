@@ -56,7 +56,7 @@ const Show = {
   },
   // o: {type, e, opt, name, brand, line, scores:[[n, who]], total, key (rhythm game on), done(hits)}
   start(o) {
-    this.o = o; Bench.clear(); Bench.mode = 'stage'; Bench.ps = Math.min(1, Bench.ps + .15); Bench.ratio(); const el = $('#show'); el.hidden = false; el.className = ''; el.innerHTML = '<div class="prep"><b>Getting the stage ready</b><i><u></u></i></div>'; this.D = null; this.pn_ = 0;
+    this.o = o; Bench.clear(); Bench.mode = 'stage'; Bench.ps = Math.min(1, Bench.ps + .15); Bench.ratio(); const el = $('#show'); el.hidden = false; el.className = ''; el.innerHTML = '<div class="prep"><b>Getting the stage ready</b><i><u></u></i></div>'; this.D = null; this.pn_ = 0; this.open = 0; this.sk = 0; this.watch();
     // everything slow happens here, one piece a frame, so nothing stutters once the lights go down
     this.prep = [() => {}, () => { if (!this.s) this.init(); }, () => this.murmur(), () => this.drum(4.2), () => this.claps(), () => this.crash(), () => this.setup(o), () => { this.warm(1); }, () => { this.warm(0); }, () => this.go()]; this.pn_ = this.prep.length;
   },
@@ -85,16 +85,30 @@ const Show = {
     if (this.o.key) { this.beat = 0; this.bt = 1.1; }
   },
   pop(n, w) { for (const c of this.cf) { if (n <= 0) break; if (c.l > 0) continue; n--; const s = Math.random() < .5 ? -1 : 1; c.l = 3.5 + Math.random() * 2; c.p.set(s * 3.4, .7, 1.2); c.v.set(-s * (.6 + Math.random() * 3.2) * w, 6 + Math.random() * 4.5, (Math.random() - .4) * 3); c.r.set(Math.random() * 9, Math.random() * 9, Math.random() * 9); } },
-  critics() { const o = this.o, el = $('#show .crit'); if (!el) return; el.classList.add('on'); let h = ''; o.scores.forEach(s => h += `<div class="cr"><b>${s[0]}</b><small>${esc(s[1])}</small></div>`); el.innerHTML = `<div class="crs">${h}</div><div class="tot"><b>0</b><span>out of 100</span></div><button class="btn go big" data-a="showdone">See the results</button>`; const L = [...el.querySelectorAll('.cr')], tot = el.querySelector('.tot'); this.cue = this.cue.concat(L.map((c, i) => [this.t + .3 + i * .6, () => { c.classList.add('in'); Snd.tone(300 + i * 120, .12, 'square', .07); Snd.tone(90, .2, 'triangle', .3, 50); buzz(20); }]), [[this.t + 2.3, () => { tot.classList.add('in'); this.cnt = .001; }]]); },
+  critics() { const o = this.o, el = $('#show .crit'); if (!el) return; if (el.classList.contains('on')) return; el.classList.add('on'); { const k = $('#show .skip'); if (k) k.hidden = true; } let h = ''; o.scores.forEach(s => h += `<div class="cr"><b>${s[0]}</b><small>${esc(s[1])}</small></div>`); el.innerHTML = `<div class="crs">${h}</div><div class="tot"><b>0</b><span>out of 100</span></div><button class="btn go big" data-a="showdone">See the results</button>`; const L = [...el.querySelectorAll('.cr')], tot = el.querySelector('.tot'); this.cue = this.cue.concat(L.map((c, i) => [this.t + .3 + i * .6, () => { c.classList.add('in'); Snd.tone(300 + i * 120, .12, 'square', .07); Snd.tone(90, .2, 'triangle', .3, 50); buzz(20); }]), [[this.t + 2.3, () => { tot.classList.add('in'); this.cnt = .001; }]]); },
   tap() { if (this.beat >= 0 && this.bw != null) { const ok = Math.abs(this.bw) < .22; if (ok) { this.hits++; Snd.good(this.hits); this.pop(40, 1.2); this.cap(['Nice!', 'Yes!', 'They love it!', 'Louder!', 'Standing ovation!'][this.hits - 1] || 'Wow!'); buzz(15); } else { Snd.bad(); this.cap('Off the beat'); } this.nextBeat(); } },
   nextBeat() { this.beat++; this.bw = null; this.bt = .95 - this.beat * .06; if (this.beat >= 5) { this.beat = -1; const e = $('#show .beat'); if (e) e.hidden = true; if (this.hits === 5) this.play(this.claps(), .9); } },
-  skip() { if (this.prep) return; if (this.t < 8.9) { this.cue = this.cue.filter(c => c[0] >= 8.9).map(c => [c[0] - 8.9 + this.t, c[1]]); this.beams.forEach(b => b.on = 1); this.cap('', ''); } else if (!$('#show .crit.on')) { this.cue = []; this.beat = -1; const e = $('#show .beat'); if (e) e.hidden = true; this.cap('', ''); this.critics(); } const s = $('#show .skip'); if (s && this.open) s.hidden = true; },
-  end() { this.prep = null; this.hush(); this.hold && this.hold.clear(); if (this.D) { this.D.dispose(); this.D = null; } $('#show').hidden = true; $('#show').innerHTML = ''; Bench.mode = 'off'; Bench.camReset(); Bench.ratio(); const d = this.o.done; this.o.done = null; d && d(this.hits); },
+  // the first tap jumps to the reveal, a tap after that jumps to the scores. Tapping more often changes nothing
+  skip() {
+    if (this.prep || $('#show .crit.on')) return; if (!this.open) { if (this.sk) return; this.sk = 1; this.cue = this.cue.filter(c => c[0] >= 8.9).map(c => [c[0] - 8.9 + this.t, c[1]]); this.beams.forEach(b => b.on = 1); this.cap('', ''); return; }
+    this.cue = []; this.beat = -1; const e = $('#show .beat'); if (e) e.hidden = true; this.cap('', ''); this.critics();
+  },
+  // whatever goes wrong on stage, the way out always shows up
+  watch() {
+    clearInterval(this.wt); let w = 0, op = 0; this.wt = setInterval(() => {
+      const el = $('#show'); if (el.hidden || $('#show .crit.on')) return clearInterval(this.wt); if (document.hidden) return; w += .5; if (this.open) op += .5; if (w < 28 && op < 9) return; clearInterval(this.wt); if (this.prep || !$('#show .crit')) return this.end();
+      this.cue = []; this.beat = -1; try { this.critics(); } catch (e) { console.error(e); } if (!$('#show [data-a="showdone"]')) this.end();
+    }, 500);
+  },
+  end() {
+    clearInterval(this.wt); this.prep = null; try { this.hush(); this.hold && this.hold.clear(); if (this.D) this.D.dispose(); } catch (e) { console.error(e); } this.D = null; $('#show').hidden = true; $('#show').innerHTML = ''; Bench.mode = 'off'; Bench.camReset(); Bench.ratio(); const d = this.o.done; this.o.done = null;
+    try { d && d(this.hits || 0); } catch (e) { console.error(e); } if (UI.ui === 'show') UI.home('bench');
+  },
   frame(dt, live) { // live: real time, so a slow phone skips frames instead of drifting away from the sound
     if (this.prep) { const j = this.prep.shift(), u = $('#show .prep u'); if (u) u.style.width = (1 - this.prep.length / this.pn_) * 100 + '%'; if (!this.prep.length) this.prep = null; j(); return; }
     if (live) { const n = performance.now(); dt = Math.min(.25, (n - (this.lt || n)) / 1000); this.lt = n; }
     const s = this.s, o = this.o, D = this.D; if (!D) return; this.t += dt; const t = this.t, C = Bench.cam, W = Bench.W, H = Bench.H, tall = clamp(H / W, .6, 2.1);
-    const due = this.cue.filter(c => c[0] <= t); if (due.length) { this.cue = this.cue.filter(c => c[0] > t); due.forEach(c => c[1]()); if (!this.D) return; }
+    const due = this.cue.filter(c => c[0] <= t); if (due.length) { this.cue = this.cue.filter(c => c[0] > t); due.forEach(c => { try { c[1](); } catch (e) { console.error(e); } }); if (!this.D) return; }
     this.key.intensity += ((this.keyT || 0) - this.key.intensity) * Math.min(1, dt * 14); if (this.t < .85) this.keyT = 0; const r = this.roll ? clamp((t - 4.8) / 4.1, 0, 1) : 0, op = this.open ? (this.opT += dt) : 0;
     this.beams.forEach((b, i) => { b.k += ((b.on ? 1 : 0) - b.k) * Math.min(1, dt * 7); if (t < .1) b.on = 0; const sw = this.open ? .55 : .34 * (1 - r), sp = this.open ? 1.1 : .75; b.material.uniforms.o.value = b.k * (this.open ? .42 : .3 + r * .22) * (this.calm ? 1 : 1 - r * .25 * (Math.sin(t * 9 + i) > .3)); const tx = -b.position.x / 11 * (this.open ? .25 : .4 + r * .6), tz = -b.position.z / 11 * (.5 + r * .5); b.rotation.set(-tz + Math.sin(t * sp + i * 1.7) * sw * .6, 0, tx * -1 + Math.cos(t * sp * .8 + i * 2.1) * sw); });
     const lit = Math.max(r * .6, this.open ? 1 : 0); this.rimL.color.copy(this.col); this.rimR.color.copy(this.col); this.rimL.intensity = this.rimR.intensity = lit * 3.2; this.amb.intensity = .07 + (this.open ? .16 : 0); const kl = this.key.intensity / 2.7; this.disc.material.color.setScalar(.12 + kl * .5 + lit * .5); this.floor.material.color.setScalar(.1 + kl * .3 + lit * .55); this.dk.color.setRGB(.012 + lit * .03 + kl * .015, .014 + lit * .035 + kl * .018, .02 + lit * .045 + kl * .022);

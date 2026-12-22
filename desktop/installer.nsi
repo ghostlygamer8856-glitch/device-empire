@@ -6,6 +6,7 @@ OutFile "${OUT}"
 InstallDir "$LOCALAPPDATA\Programs\Device Empire"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
+SetCompressorDictSize 64
 !define MUI_ICON "${ICON}"
 !define MUI_UNICON "${ICON}"
 !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\DeviceEmpire"

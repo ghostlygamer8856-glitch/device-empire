@@ -1,0 +1,9 @@
+// The release show must always end, however people tap Skip and even if something breaks: node tools/stage.js PORT CASE
+const {chromium}=require('playwright'),P=+process.argv[2],K=process.argv[3],srv=require('./serve')(P);
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:300,height:560}});let pe=0;p.on('pageerror',e=>{pe++;console.log('PAGE',e.message.slice(0,120))});await p.goto('http://localhost:'+P);await p.waitForFunction(()=>document.body.dataset.ui==='home');
+await p.evaluate(k=>{UI.say=()=>{};UI.close();S.tut=99;S.st.b=1;Bench.quality(0);window.DONE=0;if(k==='broken')Show.setup=()=>{throw new Error('test')};if(k==='badend')window.BAD=1;stage({small:1,type:'phone',e:1,opt:{},name:'Test',brand:'Us',line:'x',scores:[[8,'A'],[7,'B'],[9,'C']],total:80,tier:0,key:k==='beat'?1:0,done(){window.DONE++;if(window.BAD)throw new Error('test');UI.home('bench')}})},K);
+const t0=Date.now(),skip=()=>p.evaluate(()=>{const x=document.querySelector('#show .skip');if(x&&!x.hidden){x.click();return 1}return 0});let n=0;
+if(K==='mash')while(Date.now()-t0<14000&&!await p.$('#show .crit.on')){n+=await skip();await p.waitForTimeout(120)}
+if(K==='twice'){while(!await skip())await p.waitForTimeout(100);await p.waitForFunction(()=>Show.open,null,{timeout:9000});n=1+await skip()}
+await p.waitForFunction(()=>UI.ui==='home'||document.querySelector('#show [data-a="showdone"]'),null,{timeout:45000});const s=((Date.now()-t0)/1000).toFixed(1);await p.evaluate(()=>{const x=document.querySelector('#show [data-a="showdone"]');if(x)x.click()});await p.waitForTimeout(300);
+console.log(K,'skips',n,'way out after',s+'s','then',await p.evaluate(()=>UI.ui+', finished '+window.DONE+' time'),'errors',pe);await b.close();srv.close()})().catch(e=>{console.log(K,'STUCK',e.message.slice(0,200));process.exit(1)});
