@@ -195,3 +195,4 @@ body:not([data-stage]) #cv{visibility:hidden}#toast{width:max-content;max-width:
 .sh{margin-bottom:8px;align-items:center}.sh h2{line-height:1}.sl .ba{display:block;height:6px;border-radius:3px;background:#0002;overflow:hidden;margin-top:4px}.ba u{display:block;height:100%;background:var(--mat);border-radius:3px}.ba.lo u{background:var(--bad)}.nd_{display:inline-block;width:9px;height:9px;border-radius:50%;background:#d63422;margin-left:6px;vertical-align:1px}
 .md[aria-pressed=true] .th{box-shadow:0 0 0 3px var(--ink)}[data-keep=bty],[data-keep=bst]{padding-top:4px}.foot .btn.go small{color:inherit;font-weight:500}
 @media(min-width:900px){[data-ui=studio] main{padding-top:0}.tb{margin:0 -22px 14px;padding:12px 16px 8px}}
+.row.crew .btn{background:#fff}.row.crew{background:var(--soft);border-radius:12px;padding:12px;margin-top:-4px;border:0}
